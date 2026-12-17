@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Business Card Creator — VEYA Admin</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="../../ui/forms.css">
+<link rel="stylesheet" href="../../assets/fonts/documents.css">
+<link rel="stylesheet" href="guest-info-card.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/settings.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+
+</head>
+<body>
+
+<div class="Backdrop" id="Backdrop"></div>
+
+<div class="Shell">
+
+  <nav class="Sidebar" id="Sidebar" aria-label="Business Card Creator navigation">
+    <div class="SidebarBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Business Cards</span>
+    </div>
+
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Tool</span>
+        <ul class="SidebarNav" role="list">
+          <li><button class="NavItem IsActive" data-section="s-presets" onclick="NavTo('s-presets');">
+            <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+            <span class="NavItemLabel">Presets</span></button></li>
+          <li><button class="NavItem" data-section="s-style" onclick="NavTo('s-style');">
+            <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z"/></svg></span>
+            <span class="NavItemLabel">Style</span></button></li>
+          <li><button class="NavItem" data-section="s-front" onclick="NavTo('s-front');">
+            <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="6" y1="10" x2="14" y2="10"/><line x1="6" y1="14" x2="11" y2="14"/></svg></span>
+            <span class="NavItemLabel">Front</span></button></li>
+          <li><button class="NavItem" data-section="s-back" onclick="NavTo('s-back');">
+            <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="NavItemLabel">Back</span></button></li>
+          <li><button class="NavItem" data-section="s-preview" onclick="NavTo('s-preview');">
+            <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg></span>
+            <span class="NavItemLabel">Preview &amp; Print</span></button></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="MenuBtn" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="Sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible">Business Card Creator</span>
+        </div>
+      </div>
+      <div class="TopbarRight">
+        <div class="TopbarAvatar" title="VEYA" aria-hidden="true">V</div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+        <div class="BcWrap">
+
+          <div class="EditorCol">
+
+            <div class="Panel" id="SPresets">
+              <div class="PanelTitle">Presets</div>
+              <p class="Subtitle">Start from a preset, then adjust <strong>style</strong> and <strong>text</strong>. Changes save automatically. Preset text appears as grey sample text — just type over it, no need to delete anything. Picking a preset clears what you typed.</p>
+              <div class="Tiles" id="PresetTiles"></div>
+            </div>
+
+            <div class="Panel" id="SStyle">
+              <div class="PanelTitle">Style</div>
+              <div class="Tiles" id="StyleTiles" style="margin-bottom:18px"></div>
+
+              <div class="FormGrid">
+                <label>Accent Colour<input type="color" data-k="accent"></label>
+                <label>Font
+                  <select data-k="font">
+                    <option>Poppins</option><option>Montserrat</option><option>Inter</option>
+                    <option>Playfair Display</option><option>Lora</option>
+                  </select>
+                </label>
+                <label>Card Size
+                  <select data-k="size">
+                    <option value="us">US — 3.5 × 2 in</option>
+                    <option value="eu">EU — 85 × 55 mm</option>
+                  </select>
+                </label>
+              </div>
+              <div class="FormGrid2">
+                <label>Logo
+                  <select data-k="logo">
+                    <option value="veya">VEYA logo</option>
+                    <option value="custom">Upload my own</option>
+                    <option value="none">No logo</option>
+                  </select>
+                </label>
+                <div class="Field" id="LogoUploadWrap" style="display:flex;align-items:flex-end;margin:0">
+                  <label class="Btn Secondary FileBtn">Upload Logo
+                    <input type="file" id="LogoFile" accept="image/*">
+                  </label>
+                </div>
+              </div>
+              <div class="Checks">
+                <label class="Check"><input type="checkbox" data-k="rounded"> Rounded corners</label>
+                <label class="Check"><input type="checkbox" data-k="cutline"> Show cut line</label>
+              </div>
+            </div>
+
+            <div class="Panel" id="SFront">
+              <div class="PanelTitle">Front</div>
+              <div class="FormGrid">
+                <label>Company / Eyebrow<input type="text" data-k="front.eyebrow" placeholder="VEYA"></label>
+                <label>Name / Headline<input type="text" data-k="front.name" placeholder="Alex Morgan"></label>
+                <label>Title<input type="text" data-k="front.title" placeholder="Property Manager"></label>
+              </div>
+              <div class="SubLabel">Contact lines <span class="Hint" style="text-transform:none;letter-spacing:0;font-weight:400;opacity:.8">— sample text shows until you type; use Hide to drop a line</span></div>
+              <div class="FormGrid2">
+                <input type="text" data-k="front.contacts.0" placeholder="Phone">
+                <input type="text" data-k="front.contacts.1" placeholder="Email">
+                <input type="text" data-k="front.contacts.2" placeholder="Website">
+                <input type="text" data-k="front.contacts.3" placeholder="Address">
+              </div>
+            </div>
+
+            <div class="Panel" id="SBack">
+              <div class="PanelTitle">Back</div>
+              <div class="Field">
+                <label>Back Side
+                  <select data-k="back.mode">
+                    <option value="brand">Brand — logo &amp; tagline</option>
+                    <option value="info">Info guide — up to 3 columns</option>
+                    <option value="none">None — single-sided</option>
+                  </select>
+                </label>
+              </div>
+
+              <div class="Grp GrpBrand">
+                <div class="FormGrid2">
+                  <label>Heading<input type="text" data-k="back.heading" placeholder="VEYA"></label>
+                  <label>Tagline<input type="text" data-k="back.tagline" placeholder="Property Operations"></label>
+                </div>
+              </div>
+
+              <div class="Grp GrpInfo">
+                <div class="Field"><label>Header Bar<input type="text" data-k="back.infoHeader" placeholder="Information Guide"></label></div>
+                <div class="FormGrid">
+                  <label>Column 1<input type="text" data-k="back.cols.0.t" placeholder="Title"><textarea data-k="back.cols.0.b" placeholder="Text"></textarea></label>
+                  <label>Column 2<input type="text" data-k="back.cols.1.t" placeholder="Title"><textarea data-k="back.cols.1.b" placeholder="Text"></textarea></label>
+                  <label>Column 3<input type="text" data-k="back.cols.2.t" placeholder="Title"><textarea data-k="back.cols.2.b" placeholder="Text"></textarea></label>
+                </div>
+                <div class="FormGrid2">
+                  <label>Footer Heading<input type="text" data-k="back.footHead" placeholder="Need Help?"></label>
+                  <label>Footer Text<input type="text" data-k="back.footText" placeholder="Reach out through your booking platform."></label>
+                  <label>Closing Line<input type="text" data-k="back.closing" placeholder="We hope you have a wonderful stay."></label>
+                  <label>Sign-off<input type="text" data-k="back.signoff" placeholder="~ VEYA"></label>
+                </div>
+              </div>
+            </div>
+
+          </div>
+
+          <div class="PreviewCol">
+            <div class="Panel" id="SPreview">
+              <div class="PanelTitle">Preview</div>
+              <div class="Stage">
+                <div class="StageLabel">Front</div>
+                <div class="StageCard" id="PvFront"></div>
+              </div>
+              <div class="Stage">
+                <div class="StageLabel">Back</div>
+                <div class="StageCard" id="PvBack"></div>
+              </div>
+              <div class="PreviewActions">
+                <button class="Btn" onclick="window.print();">Print</button>
+                <button class="Btn Secondary" id="ResetBtn">Reset to Preset</button>
+                <span class="Toast" id="Toast">Saved</span>
+              </div>
+              <div class="PrintNote" id="PrintNote"></div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div id="PrintView">
+  <div class="Sheet" id="SheetFronts"></div>
+  <div class="Sheet" id="SheetBacks"></div>
+</div>
+
+<script>
+var Sidebar = document.getElementById('Sidebar');
+var Backdrop = document.getElementById('Backdrop');
+var MenuBtn = document.getElementById('MenuBtn');
+var Mobile = false,
+  Collapsed = false;
+function ToggleSidebar() {
+  if (Mobile) {
+    var Open = Sidebar.classList.toggle('IsOpen');
+    Backdrop.classList.toggle('IsOpen', Open);
+    MenuBtn.setAttribute('aria-expanded', String(Open));
+  } else {
+    Collapsed = !Collapsed;
+    Sidebar.classList.toggle('IsCollapsed', Collapsed);
+    MenuBtn.setAttribute('aria-expanded', String(!Collapsed));
+  }
+}
+function CloseSidebar() {
+  Sidebar.classList.remove('IsOpen');
+  Backdrop.classList.remove('IsOpen');
+  MenuBtn.setAttribute('aria-expanded', 'false');
+}
+function CheckMobile() {
+  Mobile = window.innerWidth <= 768;
+  if (!Mobile) {
+    Sidebar.classList.remove('IsOpen');
+    Backdrop.classList.remove('IsOpen');
+  }
+}
+MenuBtn.addEventListener('click', ToggleSidebar);
+Backdrop.addEventListener('click', CloseSidebar);
+window.addEventListener('resize', CheckMobile);
+CheckMobile();
+function NavTo(Id) {
+  if (Mobile) CloseSidebar();
+  var El = document.getElementById(VeyaName(Id));
+  if (El) El.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+  document.querySelectorAll('.SidebarNav .NavItem[data-section]').forEach(function (B) {
+    B.classList.toggle('IsActive', B.getAttribute('data-section') === Id);
+  });
+}
+var Store = Veya.store.Ns('business-card');
+var StorageKey = 'data';
+var SIZES = {
+  us: {
+    w: 88.9,
+    h: 50.8,
+    cols: 2,
+    rows: 5,
+    label: 'US 3.5 × 2 in'
+  },
+  eu: {
+    w: 85,
+    h: 55,
+    cols: 2,
+    rows: 4,
+    label: 'EU 85 × 55 mm'
+  }
+};
+var STYLES = {
+  classic: {
+    name: 'Classic',
+    acc: '#C9A227'
+  },
+  minimal: {
+    name: 'Minimal',
+    acc: '#2f6fed'
+  },
+  dark: {
+    name: 'Noir',
+    acc: '#C9A227'
+  },
+  split: {
+    name: 'Split',
+    acc: '#1f4e46'
+  },
+  band: {
+    name: 'Banner',
+    acc: '#a8322d'
+  },
+  edge: {
+    name: 'Edge',
+    acc: '#222222'
+  }
+};
+function BlankBack() {
+  return {
+    mode: 'brand',
+    heading: '',
+    tagline: '',
+    infoHeader: '',
+    cols: [{
+      t: '',
+      b: ''
+    }, {
+      t: '',
+      b: ''
+    }, {
+      t: '',
+      b: ''
+    }],
+    footHead: '',
+    footText: '',
+    closing: '',
+    signoff: ''
+  };
+}
+function BackWith(O) {
+  var B = BlankBack();
+  for (var K in O) B[K] = O[K];
+  return B;
+}
+var GuestInfo = {
+  infoHeader: 'Information Guide',
+  cols: [{
+    t: 'Locking the Door',
+    b: 'Press and hold “#” to lock the door. Pull the door toward you if it won’t open.'
+  }, {
+    t: 'Digital Key Fobs',
+    b: 'Hold key fob to door scanners located next to or against doorways & elevators.'
+  }, {
+    t: 'Garbage Access',
+    b: 'Garbage is located past a door labeled “Loading Dock” on main floor.'
+  }],
+  footHead: 'Need Help?',
+  footText: 'Reach out to us directly through your booking platform.',
+  closing: 'We hope you have a wonderful stay.',
+  signoff: '~ VEYA'
+};
+function BackFull(O) {
+  var B = BackWith(Clone(GuestInfo));
+  for (var K in O) B[K] = O[K];
+  return B;
+}
+var PRESETS = {
+  manager: {
+    name: 'Property Manager',
+    desc: 'Name, title and full contact block.',
+    style: 'classic',
+    front: {
+      eyebrow: 'VEYA',
+      name: 'Alex Morgan',
+      title: 'Property Manager',
+      contacts: ['(555) 010-2040', 'alex@veya.co', 'veya.co', 'Toronto, ON']
+    },
+    back: BackFull({
+      heading: 'VEYA',
+      tagline: 'Property Operations'
+    })
+  },
+  guest: {
+    name: 'Guest Welcome',
+    desc: 'Welcome front with a 3-column info guide on the back.',
+    style: 'classic',
+    front: {
+      eyebrow: 'VEYA',
+      name: 'Welcome to Our Property',
+      title: 'Your Home Away From Home',
+      contacts: ['Wi-Fi: VEYA-Guest', 'Check-out: 11:00 AM', 'Questions? Message us anytime', 'veya.co']
+    },
+    back: BackFull({
+      mode: 'info',
+      heading: 'VEYA',
+      tagline: 'Enjoy your stay'
+    })
+  },
+  maintenance: {
+    name: 'Maintenance',
+    desc: 'Bold banner with emergency line.',
+    style: 'band',
+    front: {
+      eyebrow: 'VEYA Maintenance',
+      name: 'Jordan Lee',
+      title: 'Maintenance & Repairs',
+      contacts: ['(555) 010-3355', '24/7: (555) 010-9911', 'service@veya.co', 'veya.co/requests']
+    },
+    back: BackFull({
+      heading: 'VEYA',
+      tagline: 'On call, around the clock'
+    })
+  },
+  cleaning: {
+    name: 'Housekeeping',
+    desc: 'Split layout for cleaning crews.',
+    style: 'split',
+    front: {
+      eyebrow: 'VEYA',
+      name: 'Sam Rivera',
+      title: 'Housekeeping Lead',
+      contacts: ['(555) 010-4477', 'clean@veya.co', 'veya.co', 'Toronto, ON']
+    },
+    back: BackFull({
+      heading: 'Fresh Stays',
+      tagline: 'Turnovers · Deep cleans · Linen'
+    })
+  },
+  wifi: {
+    name: 'Guest Wi-Fi',
+    desc: 'Network & password card for units.',
+    style: 'minimal',
+    front: {
+      eyebrow: 'Guest Wi-Fi',
+      name: 'VEYA-Guest',
+      title: 'Password: welcome2026',
+      contacts: ['Connect, then open any page to join.', 'Trouble? Message us through your booking app.', '5 GHz: VEYA-Guest-5G', 'Please don’t reset the router.']
+    },
+    back: BackFull({
+      mode: 'none',
+      heading: 'VEYA',
+      tagline: 'Stay connected'
+    })
+  },
+  blank: {
+    name: 'Blank',
+    desc: 'Empty card — start from scratch.',
+    style: 'edge',
+    front: {
+      eyebrow: '',
+      name: '',
+      title: '',
+      contacts: ['', '', '', '']
+    },
+    back: BackWith({
+      mode: 'none'
+    })
+  }
+};
+function Clone(O) {
+  return JSON.parse(JSON.stringify(O));
+}
+var TextPaths = ['front.eyebrow', 'front.name', 'front.title', 'front.contacts.0', 'front.contacts.1', 'front.contacts.2', 'front.contacts.3', 'back.heading', 'back.tagline', 'back.infoHeader', 'back.cols.0.t', 'back.cols.0.b', 'back.cols.1.t', 'back.cols.1.b', 'back.cols.2.t', 'back.cols.2.b', 'back.footHead', 'back.footText', 'back.closing', 'back.signoff'];
+function SampleFor(M, Path) {
+  var P = PRESETS[M.preset];
+  var V = P ? GetPath(P, Path) : '';
+  var B = Veya.store.Brand();
+  return V == null ? '' : B.own && B.name ? String(V).replace(/\bVEYA\b/g, B.name) : V;
+}
+function FromPreset(Key, Keep) {
+  var P = PRESETS[Key];
+  var M = {
+    preset: Key,
+    style: P.style,
+    accent: STYLES[P.style].acc,
+    font: 'Poppins',
+    size: 'us',
+    rounded: true,
+    cutline: true,
+    logo: 'veya',
+    logoData: '',
+    front: {
+      eyebrow: '',
+      name: '',
+      title: '',
+      contacts: ['', '', '', '']
+    },
+    back: BackWith({
+      mode: P.back.mode
+    }),
+    hidden: {}
+  };
+  if (Keep) ['font', 'size', 'rounded', 'cutline', 'logo', 'logoData'].forEach(function (K) {
+    M[K] = Keep[K];
+  });
+  return M;
+}
+function ViewModel(M) {
+  var V = Clone(M);
+  TextPaths.forEach(function (Path) {
+    var Typed = GetPath(M, Path);
+    SetPath(V, Path, M.hidden && M.hidden[Path] ? '' : Typed && Typed.trim() ? Typed : SampleFor(M, Path));
+  });
+  return V;
+}
+var Model;
+(function Load() {
+  try {
+    var Raw = Store.GetText(StorageKey);
+    if (Raw) Model = JSON.parse(Raw);
+  } catch (E) {
+    Model = null;
+  }
+  if (!Model || !Model.front || !Model.back || !STYLES[Model.style]) {
+    Model = FromPreset('manager');
+    return;
+  }
+  if (!PRESETS[Model.preset]) Model.preset = 'blank';
+  if (!Model.hidden) {
+    Model.hidden = {};
+    TextPaths.forEach(function (Path) {
+      var V = GetPath(Model, Path) || '';
+      var BrandPath = Path === 'back.heading' || Path === 'back.tagline';
+      var Shown = Path.indexOf('front.') === 0 || Model.back.mode === 'brand' && BrandPath || Model.back.mode === 'info' && Path.indexOf('back.') === 0 && !BrandPath;
+      if (V === SampleFor(Model, Path)) SetPath(Model, Path, '');else if (!V.trim() && Shown && SampleFor(Model, Path)) Model.hidden[Path] = true;
+    });
+  }
+})();
+var ToastTimer;
+function Persist() {
+  try {
+    Store.set(StorageKey, Model);
+  } catch (E) {}
+  var T = document.getElementById('Toast');
+  T.classList.add('IsOn');
+  clearTimeout(ToastTimer);
+  ToastTimer = setTimeout(function () {
+    T.classList.remove('IsOn');
+  }, 900);
+}
+function GetPath(O, Path) {
+  return Path.split('.').reduce(function (A, K) {
+    return A == null ? A : A[K];
+  }, O);
+}
+function SetPath(O, Path, V) {
+  var Ks = Path.split('.'),
+    Last = Ks.pop();
+  Ks.forEach(function (K) {
+    if (O[K] == null) O[K] = {};
+    O = O[K];
+  });
+  O[Last] = V;
+}
+function Esc(S) {
+  return String(S == null ? '' : S).replace(/[&<>"]/g, function (C) {
+    return {
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;'
+    }[C];
+  });
+}
+function LogoHTML(M) {
+  if (M.logo === 'none') return '';
+  if (M.logo === 'custom' && M.logoData) return '<img class="Logo" src="' + Esc(M.logoData) + '" alt="">';
+  var B = Veya.store.Brand();
+  if (B.own) return B.logo ? '<img class="Logo" src="' + Esc(B.logo) + '" alt="' + Esc(B.name) + '">' : '';
+  return '<svg class="Logo VeyaMark" viewBox="0 0 48 48" role="img" aria-label="VEYA"><rect class="VmTile" width="48" height="48" rx="11"/><path class="VmV" d="M12.5 13.5 L24 35 L35.5 13.5" fill="none" stroke-width="5.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+function CardAttrs(M, Side, Extra, St, Acc) {
+  return 'class="Card ' + VeyaName(Side) + ' ' + ('S' + VeyaName(St) + (Extra ? ' ' + VeyaName(Extra) : '') + (M.cutline ? ' Cut' : '')) + '" style="--acc:' + Esc(Acc) + ';--font:\'' + Esc(M.font) + '\'"';
+}
+function RenderFront(M, St, Acc) {
+  St = St || M.style;
+  Acc = Acc || M.accent;
+  var F = M.front;
+  var Contacts = (F.contacts || []).filter(function (C) {
+    return C && C.trim();
+  });
+  return '<div ' + CardAttrs(M, 'front', '', St, Acc) + '><div class="Deco"></div><div class="FBrand">' + LogoHTML(M) + (F.eyebrow ? '<span class="Eyebrow">' + Esc(F.eyebrow) + '</span>' : '') + '</div><div class="FMain">' + (F.name ? '<div class="Name">' + Esc(F.name) + '</div>' : '') + (F.title ? '<div class="Title">' + Esc(F.title) + '</div>' : '') + '<div class="Rule"></div></div>' + (Contacts.length ? '<div class="FContacts">' + Contacts.map(function (C) {
+    return '<span>' + Esc(C) + '</span>';
+  }).join('') + '</div>' : '') + '</div>';
+}
+function RenderBack(M) {
+  var B = M.back;
+  if (B.mode === 'none') return '';
+  if (B.mode === 'info') {
+    var Cols = (B.cols || []).filter(function (C) {
+      return C.t && C.t.trim() || C.b && C.b.trim();
+    });
+    return '<div ' + CardAttrs(M, 'back', 'b-info', M.style, M.accent) + '><div class="Deco"></div>' + (B.infoHeader ? '<div class="IHead">' + Esc(B.infoHeader) + '</div>' : '') + '<div class="ICols">' + Cols.map(function (C) {
+      return '<div class="ICol">' + (C.t ? '<div class="IT">' + Esc(C.t) + '</div>' : '') + (C.b ? '<div class="IB">' + Esc(C.b) + '</div>' : '') + '</div>';
+    }).join('') + '</div><div class="IFoot">' + (B.footHead ? '<div class="Eyebrow">' + Esc(B.footHead) + '</div>' : '') + (B.footText ? '<div class="IFt">' + Esc(B.footText) + '</div>' : '') + ((B.closing || B.signoff) && (B.footHead || B.footText) ? '<hr>' : '') + (B.closing ? '<div class="IFt">' + Esc(B.closing) + '</div>' : '') + (B.signoff ? '<div class="ISign">' + Esc(B.signoff) + '</div>' : '') + '</div></div>';
+  }
+  return '<div ' + CardAttrs(M, 'back', 'b-brand', M.style, M.accent) + '><div class="Deco"></div>' + LogoHTML(M) + (B.heading ? '<div class="BHead">' + Esc(B.heading) + '</div>' : '') + '<div class="Rule"></div>' + (B.tagline ? '<div class="BTag">' + Esc(B.tagline) + '</div>' : '') + '</div>';
+}
+function ApplySize() {
+  var S = SIZES[Model.size] || SIZES.us;
+  var R = document.documentElement.style;
+  R.setProperty('--cw', S.w + 'mm');
+  R.setProperty('--ch', S.h + 'mm');
+  R.setProperty('--rad', Model.rounded ? '3mm' : '0');
+  R.setProperty('--cols', S.cols);
+  return S;
+}
+function Render() {
+  var S = ApplySize();
+  var Vm = ViewModel(Model);
+  var Front = RenderFront(Vm),
+    Back = RenderBack(Vm);
+  document.getElementById('PvFront').innerHTML = Front;
+  document.getElementById('PvBack').innerHTML = Back || '<div class="StageEmpty">Single-sided — no back.</div>';
+  var N = S.cols * S.rows,
+    Fr = '',
+    Bk = '';
+  for (var I = 0; I < N; I++) {
+    Fr += Front;
+    Bk += Back;
+  }
+  document.getElementById('SheetFronts').innerHTML = Fr;
+  document.getElementById('SheetBacks').innerHTML = Bk;
+  document.getElementById('SheetBacks').style.display = Back ? '' : 'none';
+  document.getElementById('PrintNote').innerHTML = N + ' cards per Letter page (' + S.cols + ' × ' + S.rows + ', ' + S.label + ').<br>' + (Back ? 'Page 1 fronts, page 2 backs — print two-sided, flip on long edge, 100% scale.' : 'Single page — print at 100% scale.');
+  document.querySelectorAll('#PresetTiles .Tile').forEach(function (T) {
+    T.classList.toggle('IsActive', T.dataset.preset === Model.preset);
+  });
+  document.querySelectorAll('#StyleTiles .Tile').forEach(function (T) {
+    var St = T.dataset.style,
+      Active = St === Model.style;
+    T.classList.toggle('IsActive', Active);
+    T.querySelector('.TileMini').innerHTML = RenderFront(Vm, St, Active ? Model.accent : STYLES[St].acc);
+  });
+  document.querySelectorAll('.GrpBrand').forEach(function (G) {
+    G.classList.toggle('Hidden', Model.back.mode !== 'brand');
+  });
+  document.querySelectorAll('.GrpInfo').forEach(function (G) {
+    G.classList.toggle('Hidden', Model.back.mode !== 'info');
+  });
+  document.getElementById('LogoUploadWrap').classList.toggle('Hidden', Model.logo !== 'custom');
+}
+function IsText(El) {
+  return TextPaths.indexOf(El.dataset.k) !== -1;
+}
+function FillInputs() {
+  document.querySelectorAll('[data-k]').forEach(function (El) {
+    var V = GetPath(Model, El.dataset.k);
+    if (El.type === 'checkbox') {
+      El.checked = !!V;
+      return;
+    }
+    El.value = V == null ? '' : V;
+    if (IsText(El)) {
+      var Hid = !!Model.hidden[El.dataset.k];
+      El.placeholder = Hid ? 'Hidden' : SampleFor(Model, El.dataset.k) || El.dataset.ph;
+      El.parentNode.classList.toggle('IsHidden', Hid);
+      El.parentNode.querySelector('.FxHide').textContent = Hid ? 'Show' : 'Hide';
+    }
+  });
+}
+document.querySelectorAll('[data-k]').forEach(function (El) {
+  if (IsText(El)) {
+    El.dataset.ph = El.placeholder;
+    var Wrap = document.createElement('span');
+    Wrap.className = 'Fx';
+    El.parentNode.insertBefore(Wrap, El);
+    Wrap.appendChild(El);
+    var Btn = document.createElement('button');
+    Btn.type = 'button';
+    Btn.className = 'FxHide';
+    Btn.textContent = 'Hide';
+    Btn.title = 'Hide or show this line on the card';
+    Btn.addEventListener('click', function (E) {
+      E.preventDefault();
+      var K = El.dataset.k;
+      if (Model.hidden[K]) delete Model.hidden[K];else Model.hidden[K] = true;
+      FillInputs();
+      Render();
+      Persist();
+    });
+    Wrap.appendChild(Btn);
+  }
+  var Ev = El.tagName === 'SELECT' || El.type === 'checkbox' ? 'change' : 'input';
+  El.addEventListener(Ev, function () {
+    SetPath(Model, El.dataset.k, El.type === 'checkbox' ? El.checked : El.value);
+    if (IsText(El) && Model.hidden[El.dataset.k] && El.value.trim()) {
+      delete Model.hidden[El.dataset.k];
+      FillInputs();
+    }
+    Render();
+    Persist();
+  });
+});
+(function BuildTiles() {
+  var Pt = document.getElementById('PresetTiles');
+  Object.keys(PRESETS).forEach(function (K) {
+    var B = document.createElement('button');
+    B.type = 'button';
+    B.className = 'Tile';
+    B.dataset.preset = K;
+    B.innerHTML = '<span class="TileName">' + Esc(PRESETS[K].name) + '</span><span class="TileDesc">' + Esc(PRESETS[K].desc) + '</span>';
+    B.addEventListener('click', function () {
+      Model = FromPreset(K, Model);
+      FillInputs();
+      Render();
+      Persist();
+    });
+    Pt.appendChild(B);
+  });
+  var Stt = document.getElementById('StyleTiles');
+  Object.keys(STYLES).forEach(function (K) {
+    var B = document.createElement('button');
+    B.type = 'button';
+    B.className = 'Tile';
+    B.dataset.style = K;
+    B.innerHTML = '<div class="TileMini"></div><span class="TileName">' + Esc(STYLES[K].name) + '</span>';
+    B.addEventListener('click', function () {
+      if (Model.style !== K) {
+        Model.style = K;
+        Model.accent = STYLES[K].acc;
+      }
+      FillInputs();
+      Render();
+      Persist();
+    });
+    Stt.appendChild(B);
+  });
+})();
+document.getElementById('ResetBtn').addEventListener('click', function () {
+  if (!confirm('Reset text and style to the "' + PRESETS[Model.preset].name + '" preset?')) return;
+  Model = FromPreset(Model.preset, Model);
+  FillInputs();
+  Render();
+  Persist();
+});
+document.getElementById('LogoFile').addEventListener('change', function (E) {
+  var F = E.target.files && E.target.files[0];
+  if (!F) return;
+  if (F.size > 400 * 1024) {
+    alert('Please use a logo under 400 KB (SVG or PNG recommended).');
+    E.target.value = '';
+    return;
+  }
+  var R = new FileReader();
+  R.onload = function () {
+    Model.logoData = R.result;
+    Model.logo = 'custom';
+    FillInputs();
+    Render();
+    Persist();
+  };
+  R.readAsDataURL(F);
+  E.target.value = '';
+});
+if (!PRESETS[Model.preset]) Model.preset = 'blank';
+if (Veya.store.Brand().own) document.querySelector('select[data-k="logo"] option[value="veya"]').textContent = 'Company logo';
+FillInputs();
+Render();
+</script>
+
+</body>
+</html>

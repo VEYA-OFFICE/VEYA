@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VEYA Company profile</title>
+  <meta name="description" content="Turn your VEYA account into a company account.">
+  <link rel="icon" type="image/svg+xml" href="assets/veya-logo.svg">
+  <script src="core/veya-store.js"></script>
+  <script src="core/theme.js"></script>
+  <script src="core/auth.js"></script>
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
+  <link rel="stylesheet" href="ui/style.css">
+  <link rel="stylesheet" href="ui/account.css">
+  <script src="core/registry.js" defer></script>
+  <script src="core/settings.js" defer></script>
+  <script src="core/finder.js" defer></script>
+  <script src="core/tool-chrome.js" defer></script>
+  <script src="core/shell.js" defer></script>
+  <script src="core/drive.js" defer></script>
+  <script src="core/team.js" defer></script>
+  <script src="core/people.js" defer></script>
+  <script src="core/company.js" defer></script>
+</head>
+<body data-page="account">
+
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+
+  <nav class="Sidebar" id="Sidebar" aria-label="Account">
+    <a class="SidebarBrand" href="index.html" aria-label="VEYA home">
+      <img src="assets/veya-logo.svg" alt="" class="SidebarLogo" width="30" height="30">
+      <span class="SidebarTitle">VEYA</span>
+    </a>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Account</span>
+        <ul class="SidebarNav">
+          <li>
+            <a class="NavItem" href="account.html">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              <span class="NavItemLabel">Profile</span>
+            </a>
+          </li>
+          <li>
+            <a class="NavItem IsActive" href="company.html" aria-current="page">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
+              <span class="NavItemLabel">Company</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <a class="TopbarBcHome" href="account.html">Account</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible">Company</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main" id="Main" tabindex="-1">
+      <div class="View" id="View">
+        <section class="AuthStage" aria-live="polite">
+
+          <div class="AuthCard AuthWait" id="ViewLoading">
+            <span class="AuthPulse" aria-hidden="true"></span>
+            <p>Loading your account…</p>
+          </div>
+
+          <div class="AuthCard" id="ViewOut" hidden>
+            <span class="CoChip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
+            <h1 class="AuthTitle">Company profiles</h1>
+            <p class="AuthSub">Sign in first. Then you can turn your account into a company account and run it as admin.</p>
+            <div class="AuthActions"><a class="Btn AuthWide" href="account.html">Sign in</a></div>
+          </div>
+
+          <div class="AuthCard" id="ViewRelogin" hidden>
+            <span class="CoChip" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+            <h1 class="AuthTitle">One more step</h1>
+            <p class="AuthSub">VEYA keeps your company details in your account. Continue with Google once to allow it.</p>
+            <div class="AuthActions"><button type="button" class="Btn AuthWide" data-act="reauth">Continue with Google</button></div>
+          </div>
+
+          <div class="AuthCard" id="ViewError" hidden>
+            <h1 class="AuthTitle">Couldn’t load your company</h1>
+            <div class="Alert AlertError AuthAlert" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+              <span id="ErrorText"></span>
+            </div>
+            <div class="AuthActions">
+              <button type="button" class="Btn AuthWide" data-act="retry">Try again</button>
+              <a class="Btn BtnGhost AuthWide" href="account.html">Back to account</a>
+            </div>
+          </div>
+
+          <div class="AuthCard CoCard" id="ViewJoin" hidden>
+            <span class="CoChip" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/></svg></span>
+            <h1 class="AuthTitle">Join your team on VEYA</h1>
+            <p class="AuthSub" id="JoinSub">A company invited you to VEYA. Joining takes two steps, once.</p>
+            <ol class="JoinSteps">
+              <li id="JoinStep1"><b>Sign in with Google</b><span>Use the Google account the invite was sent to.</span></li>
+              <li id="JoinStep2"><b>Select the three company files</b><span>Google shows them in its file picker: select all three, then press Select.</span></li>
+            </ol>
+            <ul class="ConsentList JoinNotes">
+              <li class="IsYes"><b>The company’s files stay in the admin’s Drive.</b> VEYA reads and saves them for you; your role decides what you can change.</li>
+              <li class="IsYes"><b>VEYA also keeps your own work in a “VEYA” folder in your Drive.</b></li>            </ul>
+            <div class="Alert AlertError AuthAlert JoinError" id="JoinError" role="alert" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+              <span id="JoinErrorText"></span>
+            </div>
+            <div class="AuthActions">
+              <button type="button" class="Btn AuthWide" id="JoinGo">Continue with Google</button>
+            </div>
+          </div>
+
+          <div class="AuthCard CoCard" id="ViewForm" hidden>
+            <div id="ConvertIntro">
+              <span class="CoChip" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
+              <h1 class="AuthTitle">Convert to a company profile</h1>
+              <p class="AuthSub">Turn your account into a company account. You’ll run it as its admin.</p>
+              <ul class="ConsentList CoChanges">
+                <li class="IsYes"><b>You become the company admin.</b> You can change the company’s details and add managers.</li>
+                <li class="IsYes"><b>Managers and staff join by invitation.</b> That’s the next step after this one.</li>
+                <li class="IsYes"><b>Your existing work stays as it is.</b></li>
+                <li class="IsYes"><b>Company details are saved to your VEYA account,</b> so they follow you to any device.</li>
+              </ul>
+              <p class="CoJoinHint">Were you invited to someone else’s company? <a class="ProfileLink" href="company.html?join=">Find your invite</a></p>
+            </div>
+            <h1 class="AuthTitle CoEditTitle" id="EditTitle" hidden>Edit company details</h1>
+
+            <form class="CoForm" id="CoForm" novalidate>
+              <div class="Field">
+                <label class="FieldLabel" for="CoName">Company name <span aria-hidden="true">*</span></label>
+                <input class="Input" id="CoName" name="name" type="text" maxlength="80" autocomplete="organization" required>
+                <p class="CoFieldError" id="CoNameError" hidden>Enter the company’s name.</p>
+              </div>
+              <div class="CoGrid">
+                <div class="Field">
+                  <label class="FieldLabel" for="CoEmail">Business email</label>
+                  <input class="Input" id="CoEmail" name="email" type="email" maxlength="120" autocomplete="email">
+                  <p class="CoFieldError" id="CoEmailError" hidden>That doesn’t look like an email address.</p>
+                </div>
+                <div class="Field">
+                  <label class="FieldLabel" for="CoPhone">Phone</label>
+                  <input class="Input" id="CoPhone" name="phone" type="tel" maxlength="40" autocomplete="tel">
+                </div>
+              </div>
+              <div class="Field">
+                <label class="FieldLabel" for="CoAddress">Address</label>
+                <input class="Input" id="CoAddress" name="address" type="text" maxlength="160" autocomplete="street-address">
+              </div>
+              <div class="Field">
+                <label class="FieldLabel" for="CoWebsite">Website</label>
+                <input class="Input" id="CoWebsite" name="website" type="url" maxlength="120" placeholder="example.com" autocomplete="url">
+              </div>
+
+              <div class="Alert AlertError CoSaveError" id="SaveError" role="alert" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+                <span id="SaveErrorText"></span>
+              </div>
+
+              <div class="AuthActions">
+                <button type="button" class="Btn BtnGhost AuthWide" data-act="cancel" id="CancelBtn">Cancel</button>
+                <button type="submit" class="Btn AuthWide" id="SaveBtn">Create company profile</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="AuthCard CoCard" id="ViewCompany" hidden>
+            <div class="Alert AlertSuccess AuthAlert" id="SavedNote" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              <span id="SavedText"></span>
+            </div>
+            <div class="ProfileHead">
+              <span class="Avatar AvatarLg CoMark" id="CoMark" aria-hidden="true"></span>
+              <div class="ProfileWho">
+                <h1 class="ProfileName" id="CoTitle"></h1>
+                <p class="ProfileEmail"><span class="Badge BadgeRole BadgeRoleAdmin" id="CoRole">Company admin</span></p>
+              </div>
+            </div>
+            <dl class="ProfileList">
+              <div class="ProfileRow"><dt>Business email</dt><dd id="ShowEmail"></dd></div>
+              <div class="ProfileRow"><dt>Phone</dt><dd id="ShowPhone"></dd></div>
+              <div class="ProfileRow"><dt>Address</dt><dd id="ShowAddress"></dd></div>
+              <div class="ProfileRow"><dt>Website</dt><dd id="ShowWebsite"></dd></div>
+              <div class="ProfileRow"><dt>Company since</dt><dd id="ShowCreated"></dd></div>
+            </dl>
+
+            <section class="DrivePanel CoTeam" id="team" aria-labelledby="TeamTitle">
+              <div class="DriveHead">
+                <span class="DriveMark" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14.2a6.5 6.5 0 0 1 3.5 5.8"/></svg></span>
+                <div class="DriveWho">
+                  <h2 class="DriveTitle" id="TeamTitle">Managers &amp; staff</h2>
+                  <p class="DriveText" id="TeamText">Loading the team…</p>
+                </div>
+              </div>
+              <div class="Alert AlertError DriveAlert" id="TeamError" role="alert" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+                <span id="TeamErrorText"></span>
+              </div>
+              <div class="Alert AlertSuccess DriveAlert TeamDone" id="TeamDone" role="status" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <div>
+                  <p id="TeamDoneText"></p>
+                  <div class="TeamCopy">
+                    <button type="button" class="Btn BtnSm BtnGhost" data-team="copy-link">Copy invite link</button>
+                    <button type="button" class="Btn BtnSm BtnGhost" data-team="copy-message">Copy invite message</button>
+                  </div>
+                </div>
+              </div>
+              <ul class="TeamList" id="TeamList"></ul>
+              <form class="TeamInvite" id="TeamInvite" novalidate hidden>
+                <h3 class="TeamInviteTitle">Invite someone</h3>
+                <div class="CoGrid">
+                  <div class="Field">
+                    <label class="FieldLabel" for="InviteEmail">Their Google email <span aria-hidden="true">*</span></label>
+                    <input class="Input" id="InviteEmail" type="email" maxlength="120" autocomplete="off" placeholder="name@gmail.com" required>
+                  </div>
+                  <div class="Field">
+                    <label class="FieldLabel" for="InviteName">Name</label>
+                    <input class="Input" id="InviteName" type="text" maxlength="80" autocomplete="off">
+                  </div>
+                </div>
+                <div class="Field">
+                  <label class="FieldLabel" for="InviteRole">Role</label>
+                  <select class="Input" id="InviteRole">
+                    <option value="staff">Staff: works within what they’re given</option>
+                    <option value="manager">Manager: runs properties, buildings and staff</option>
+                  </select>
+                </div>
+                <p class="CoFieldError" id="InviteEmailError" hidden>Enter the Google email they sign in with.</p>
+                <div class="TeamInviteFoot">
+                  <p class="TeamInviteNote">Google emails them a link to join. They need a Google account.</p>
+                  <button type="submit" class="Btn" id="InviteBtn">Send invite</button>
+                </div>
+              </form>
+              <div class="DriveActions" id="TeamActions"></div>
+            </section>
+
+            <div class="AuthActions">
+              <button type="button" class="Btn BtnGhost AuthWide" data-act="edit" id="EditBtn">Edit details</button>
+              <a class="Btn AuthWide" href="index.html">Open tools</a>
+            </div>
+          </div>
+
+          <p class="AuthSecure">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span id="SecureText">Company details are stored in your VEYA account with Auth0.</span>
+          </p>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+</div>
+
+</body>
+</html>

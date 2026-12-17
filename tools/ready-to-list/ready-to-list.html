@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="../../ui/worksheet.css">
+<link rel="stylesheet" href="ready-to-list.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/settings.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEYA Ready to List</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/pdf.js" defer></script>
+<script src="ready-to-list_source.js" defer></script>
+
+</head>
+<body>
+
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+
+  <nav class="Sidebar" id="Sidebar" aria-label="Ready to List navigation">
+    <div class="SidebarBrand" id="VeyaBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Ready to List</span>
+    </div>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <ul class="SidebarNav" role="list">
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-info');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M9 5H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3"/></svg></span>
+              <span class="NavItemLabel">Unit Information</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-docs');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg></span>
+              <span class="NavItemLabel">Documents</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-essentials');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></span>
+              <span class="NavItemLabel">Unit Essentials</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-access');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg></span>
+              <span class="NavItemLabel">Access &amp; Entry</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-compliance');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg></span>
+              <span class="NavItemLabel">STR Compliance</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-listing');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2H2v10l9.3 9.3a2.4 2.4 0 0 0 3.4 0l7.3-7.3a2.4 2.4 0 0 0 0-3.4z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg></span>
+              <span class="NavItemLabel">Listing &amp; Platform</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-photos');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+              <span class="NavItemLabel">Final Photos</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" onclick="SidebarNav('s-signoff');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+              <span class="NavItemLabel">Sign-Off</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"/>
+            <line x1="3" y1="12" x2="21" y2="12"/>
+            <line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible">Ready to List</span>
+        </div>
+      </div>
+      <div class="TopbarRight">
+        <div id="ProgressBarWrap">
+          <div id="ProgressBarInner"><div id="ProgressFill"></div></div>
+          <div id="ProgressLabel">0 / 0</div>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+      <div class="RtlWrap">
+
+<div class="Section" id="SInfo">
+<h2>Unit Information</h2>
+<div class="Grid2">
+  <div class="FormGroup">
+    <label>Date</label>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="date" id="RtlDate">
+      <button type="button" onclick="document.getElementById('RtlDate').value = new Date().toLocaleDateString('en-CA'); SaveForm(true);">Today</button>
+    </div>
+  </div>
+  <div class="FormGroup">
+    <label>Property / Building</label>
+    <input type="text" id="RtlBuilding" placeholder="Property or building name">
+  </div>
+  <div class="FormGroup">
+    <label>Unit Number</label>
+    <input type="text" id="RtlUnit" placeholder="e.g. 4B">
+  </div>
+  <div class="FormGroup">
+    <label>Address</label>
+    <input type="text" id="RtlAddress" placeholder="Full address">
+  </div>
+  <div class="FormGroup">
+    <label>Authorized By</label>
+    <input type="text" id="RtlAuthorized" placeholder="Full name of person signing off">
+  </div>
+  <div class="FormGroup">
+    <label>Role / Title</label>
+    <input type="text" id="RtlRole" placeholder="e.g. Property Manager">
+  </div>
+</div>
+<div class="FormGroup">
+  <label>Notes</label>
+  <textarea id="RtlInfoNotes" placeholder="Any context or notes for this unit..."></textarea>
+</div>
+<div class="WarningBox"><strong>Complete every section before sign-off.</strong> Do not mark items checked unless they are fully verified. This document authorizes the unit for listing as a short-term rental.</div>
+</div>
+
+<div class="Section" id="SDocs">
+<h2>Documents &amp; Pre-Compliance</h2>
+<div class="InfoBox">All VEYA documentation must be completed and signed off before this unit can be listed.</div>
+
+<div class="Card">
+  <div class="CardTitle">Inspection Documents</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocInsp1" data-state=""></button><label for="DocInsp1">Inspection report has been completed for this unit</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocInsp2" data-state=""></button><label for="DocInsp2">All inspection checklist items have been fulfilled</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocInsp3" data-state=""></button><label for="DocInsp3">Inspection report has been reviewed and signed off</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Deficiency Documents</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocDef1" data-state=""></button><label for="DocDef1">Deficiency report has been completed for this unit</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocDef2" data-state=""></button><label for="DocDef2">All deficiency items have been resolved and verified</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocDef3" data-state=""></button><label for="DocDef3">Deficiency report has been reviewed and signed off</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Property Setup &amp; Records</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocExpense" data-state=""></button><label for="DocExpense">Expense sheet has been created for this property</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="DocCodes" data-state=""></button><label for="DocCodes">Codes sheet has been updated &mdash; property added</label></div>
+  </div>
+</div>
+</div>
+
+<div class="Section" id="SEssentials">
+<h2>Unit Essentials</h2>
+
+<div class="Card">
+  <div class="CardTitle">Connectivity &amp; Entertainment</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssWifi" data-state=""></button><label for="EssWifi">Unit has Wi-Fi - network is live and accessible</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssTvcn" data-state=""></button><label for="EssTvcn">TV is hooked up and on the correct input</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssTvstream" data-state=""></button><label for="EssTvstream">Streaming service confirmed working (Netflix / Prime / etc.)</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Batteries</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssBattRemote" data-state=""></button><label for="EssBattRemote">All remote control batteries are new</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssBattLock" data-state=""></button><label for="EssBattLock">Smart lock / keypad battery is sufficient (full or newly changed)</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssBattSmoke" data-state=""></button><label for="EssBattSmoke">Smoke detector batteries are new - all detectors tested</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssBattCo" data-state=""></button><label for="EssBattCo">CO detector batteries are new (if applicable)</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Inventory &amp; Linens</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssItems" data-state=""></button><label for="EssItems">All furniture and items are in the unit per inventory</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssLinens" data-state=""></button><label for="EssLinens">Linens are in the unit - sheets, towels, duvet, pillows</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssKitchen" data-state=""></button><label for="EssKitchen">Kitchen is fully stocked to standard</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Appliances</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssDw" data-state=""></button><label for="EssDw">Dishwasher works - cycle tested</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssStove" data-state=""></button><label for="EssStove">Stove works - all burners ignite</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssOven" data-state=""></button><label for="EssOven">Oven heats to temperature</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssMicrowave" data-state=""></button><label for="EssMicrowave">Microwave works - heats and timer functions</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssRangehood" data-state=""></button><label for="EssRangehood">Rangehood fan and light both work</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssWasher" data-state=""></button><label for="EssWasher">Washer fills, agitates, drains, and spins</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="EssDryer" data-state=""></button><label for="EssDryer">Dryer heats and tumbles - lint trap clean</label></div>
+  </div>
+</div>
+</div>
+
+<div class="Section" id="SAccess">
+<h2>Access &amp; Entry</h2>
+
+<div class="Card">
+  <div class="CardTitle">Smart Lock / Keypad</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccKp1" data-state=""></button><label for="AccKp1">Keypad / smart lock has been configured - codes set</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccKp2" data-state=""></button><label for="AccKp2">Guest entry code set, tested, and documented</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccKp3" data-state=""></button><label for="AccKp3">Auto-lock is enabled</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccKp4" data-state=""></button><label for="AccKp4">TTLock / smart lock gateway is online and visible in app</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Buzzer, Lockboxes &amp; Keys</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccBz1" data-state=""></button><label for="AccBz1">Buzzer / intercom system is set up and working</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccBz2" data-state=""></button><label for="AccBz2">Guest buzzer access configured and tested</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccLb1" data-state=""></button><label for="AccLb1">Lockbox(es) set with backup key - combination documented</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccLb2" data-state=""></button><label for="AccLb2">Lockbox location included in check-in instructions</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccKeys" data-state=""></button><label for="AccKeys">Physical spare keys are ready and accounted for</label></div>
+  </div>
+  <div class="CheckItem" style="margin-top:10px">
+    <button type="button" class="TriCheck" id="AccEnter" data-state=""></button>
+    <label for="AccEnter">Guest can freely enter the building</label>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Check-In Instructions</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccCi1" data-state=""></button><label for="AccCi1">Check-in instructions written and ready to send to guests</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccCi2" data-state=""></button><label for="AccCi2">Door codes documented in guest instructions</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccCi3" data-state=""></button><label for="AccCi3">Wi-Fi credentials included in guest instructions</label></div>
+
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccCi4" data-state=""></button><label for="AccCi4">Parking instructions included in guest instructions</label></div>
+    <div class="FormGroup">
+      <input type="text" id="AccCi4Note" placeholder="Note parking location(s) (e.g. stall #42, level P2)">
+    </div>
+
+    <div class="CheckItem"><button type="button" class="TriCheck" id="AccCi5" data-state=""></button><label for="AccCi5">Garbage instructions included in guest instructions</label></div>
+    <div class="FormGroup">
+      <input type="text" id="AccCi5Note" placeholder="Note garbage location (e.g. chute on each floor, P1 garbage room)">
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="Section" id="SCompliance">
+<h2>STR Compliance</h2>
+<div class="DangerBox">&#9888; All items in this section are MANDATORY before publishing a short-term rental. Do not list until every item is confirmed.</div>
+
+<div class="Card">
+  <div class="CardTitle">Legal &amp; Regulatory</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpLic1" data-state=""></button><label for="CmpLic1">Short-term rental license / permit is active and valid</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpLic2" data-state=""></button><label for="CmpLic2">STR license number is posted visibly in the unit</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpLic3" data-state=""></button><label for="CmpLic3">STR license number is accurate and displayed in the listing</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpLic4" data-state=""></button><label for="CmpLic4">Noise bylaw / quiet hours are acknowledged and posted in unit</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Safety Compliance</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpSf1" data-state=""></button><label for="CmpSf1">Fire extinguisher present, accessible, and not expired</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpSf2" data-state=""></button><label for="CmpSf2">Smoke detectors tested - functional at all required locations</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpSf3" data-state=""></button><label for="CmpSf3">CO detectors tested - functional (required if gas appliances present)</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpSf4" data-state=""></button><label for="CmpSf4">Emergency escape plan / fire exit instructions posted</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpSf5" data-state=""></button><label for="CmpSf5">Emergency contact number visible and accessible to guests</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Guest Documentation</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpGd1" data-state=""></button><label for="CmpGd1">House rules document printed and posted in unit</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpGd2" data-state=""></button><label for="CmpGd2">Welcome book / digital guest guide is complete and ready</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpGd3" data-state=""></button><label for="CmpGd3">Property-specific instructions complete (appliances, parking, bin day, etc.)</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Monitoring &amp; Technology</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpMt1" data-state=""></button><label for="CmpMt1">Noise monitoring device (Minut) is active and online</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="CmpMt2" data-state=""></button><label for="CmpMt2">Minut device is visible and reporting in dashboard</label></div>
+  </div>
+</div>
+</div>
+
+<div class="Section" id="SListing">
+<h2>Listing &amp; Platform</h2>
+<div class="WarningBox"><strong>All items in this section are required.</strong> Every box must be checked before the PDF can be exported.</div>
+
+<div class="Card">
+  <div class="CardTitle">Content &amp; Photos</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstP1" data-state=""></button><label for="LstP1">Professional / listing photos are complete</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstP2" data-state=""></button><label for="LstP2">Listing photos uploaded to all platforms</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstP3" data-state=""></button><label for="LstP3">Listing title is finalized and compelling</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstP4" data-state=""></button><label for="LstP4">Listing description is complete and accurate</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstP5" data-state=""></button><label for="LstP5">All amenities confirmed correct in the listing</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Booking Configuration</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstB1" data-state=""></button><label for="LstB1">Nightly pricing is configured</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstB2" data-state=""></button><label for="LstB2">Minimum night stay rules are set</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstB3" data-state=""></button><label for="LstB3">Check-in and check-out times are configured</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstB4" data-state=""></button><label for="LstB4">Calendar is set up and availability is accurate</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstB5" data-state=""></button><label for="LstB5">Cancellation policy set correctly</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstB6" data-state=""></button><label for="LstB6">House rules synced to all platforms</label></div>
+  </div>
+</div>
+
+<div class="Card">
+  <div class="CardTitle">Go Live</div>
+  <div class="Checklist">
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstGl1" data-state=""></button><label for="LstGl1">Listing reviewed one final time - all details confirmed correct</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstGl2" data-state=""></button><label for="LstGl2">Listing is set to active / published</label></div>
+    <div class="CheckItem"><button type="button" class="TriCheck" id="LstGl3" data-state=""></button><label for="LstGl3">Listing is accepting bookings</label></div>
+  </div>
+</div>
+</div>
+
+<div class="Section" id="SPhotos">
+<h2>Final Photos</h2>
+<div class="InfoBox">The six required photos below must be captured before sign-off. They serve as the permanent record for this listing.</div>
+
+<div class="PhotoSlot PhotoSlotRequired">
+  <div class="PhotoSlotLabel">Wi-Fi Credentials <span class="RequiredTag">REQUIRED</span></div>
+  <div class="PhotoSlotDesc">Photo clearly showing the Wi-Fi network name (SSID) and password. Must be legible.</div>
+  <div class="ImageUpload">
+    <label for="PhotoWifiCreds">Click to upload Wi-Fi credentials photo</label>
+    <input type="file" id="PhotoWifiCreds" multiple accept="image/*" onchange="HandleImg(event, 'imgWifiCreds');">
+    <div class="ImageGallery" id="ImgWifiCreds"></div>
+  </div>
+</div>
+
+<div class="PhotoSlot PhotoSlotRequired">
+  <div class="PhotoSlotLabel">Wi-Fi Router Location <span class="RequiredTag">REQUIRED</span></div>
+  <div class="PhotoSlotDesc">Photo showing where the router or modem is physically located in the unit.</div>
+  <div class="ImageUpload">
+    <label for="PhotoWifiLoc">Click to upload router location photo</label>
+    <input type="file" id="PhotoWifiLoc" multiple accept="image/*" onchange="HandleImg(event, 'imgWifiLoc');">
+    <div class="ImageGallery" id="ImgWifiLoc"></div>
+  </div>
+</div>
+
+<div class="PhotoSlot PhotoSlotRequired">
+  <div class="PhotoSlotLabel">Electrical Panel Location <span class="RequiredTag">REQUIRED</span></div>
+  <div class="PhotoSlotDesc">Photo of the electrical panel (breaker / fuse box) showing its location in the unit.</div>
+  <div class="ImageUpload">
+    <label for="PhotoPanel">Click to upload electrical panel photo</label>
+    <input type="file" id="PhotoPanel" multiple accept="image/*" onchange="HandleImg(event, 'imgPanel');">
+    <div class="ImageGallery" id="ImgPanel"></div>
+  </div>
+</div>
+
+<div class="PhotoSlot PhotoSlotRequired">
+  <div class="PhotoSlotLabel">TV / Streaming Proof <span class="RequiredTag">REQUIRED</span></div>
+  <div class="PhotoSlotDesc">Photo of the TV with a streaming service actively displayed — proof that TV and streaming are working.</div>
+  <div class="ImageUpload">
+    <label for="PhotoTV">Click to upload TV streaming proof photo</label>
+    <input type="file" id="PhotoTV" multiple accept="image/*" onchange="HandleImg(event, 'imgTV');">
+    <div class="ImageGallery" id="ImgTV"></div>
+  </div>
+</div>
+
+<div class="PhotoSlot PhotoSlotRequired">
+  <div class="PhotoSlotLabel">Parking Stall <span class="RequiredTag">REQUIRED</span></div>
+  <div class="PhotoSlotDesc">Photo of the unit's assigned parking stall(s) — showing the stall number and location.</div>
+  <div class="ImageUpload">
+    <label for="PhotoParking">Click to upload parking stall photo</label>
+    <input type="file" id="PhotoParking" multiple accept="image/*" onchange="HandleImg(event, 'imgParking');">
+    <div class="ImageGallery" id="ImgParking"></div>
+  </div>
+</div>
+
+<div class="PhotoSlot PhotoSlotRequired">
+  <div class="PhotoSlotLabel">Check-In Guide Photos <span class="RequiredTag">REQUIRED</span></div>
+  <div class="PhotoSlotDesc">Photos of entry points guests will use — front door, lobby door, parkade door, etc. Shown full-size in the exported PDF.</div>
+  <div class="ImageUpload">
+    <label for="PhotoCheckinGuide">Click to upload check-in guide photos</label>
+    <input type="file" id="PhotoCheckinGuide" multiple accept="image/*" onchange="HandleImg(event, 'imgCheckinGuide', true);">
+    <div class="ImageGallery" id="ImgCheckinGuide"></div>
+  </div>
+  <label>
+    <input type="checkbox" id="RtlIncludeCheckinPhotos" checked>
+    Include these photos in the exported PDF
+  </label>
+</div>
+
+<div id="PhotoRoomList"></div>
+<button onclick="AddPhotoRoom();">+ Add Room</button>
+</div>
+
+<div class="Section" id="SSignoff">
+<h2>Sign-Off</h2>
+
+<div class="FormGroup">
+  <label>Listing Status</label>
+  <select id="RtlStatus">
+    <option value="">Select status...</option>
+    <option value="approved">APPROVED - Unit is ready to list</option>
+    <option value="conditional">CONDITIONAL - Minor items to complete within 24h</option>
+    <option value="hold">ON HOLD - Not ready to list</option>
+  </select>
+</div>
+
+<div class="Grid2">
+  <div class="FormGroup">
+    <label>Authorization Date</label>
+    <input type="date" id="SignDate">
+  </div>
+  <div class="FormGroup">
+    <label>Target Live Date</label>
+    <input type="date" id="LiveDate">
+  </div>
+</div>
+
+<div class="FormGroup">
+  <label>Outstanding Items / Follow-Up Required</label>
+  <textarea id="FollowUp" placeholder="Any remaining items to address before or after listing goes live..."></textarea>
+</div>
+
+<div class="FormGroup">
+  <label>Sign-Off Notes</label>
+  <textarea id="SignOffNotes" placeholder="Final notes, observations, or recommendations..."></textarea>
+</div>
+</div>
+
+<div class="Footer">
+  <p>VEYA Ready to List &bull; <span id="FooterDate"></span></p>
+  <p>Auto-saves every 30 seconds &bull; Data stored locally on your device</p>
+</div>
+
+      </div>
+
+      <div class="ActionBar">
+        <button onclick="SaveForm();">Save</button>
+        <button class="Warning" onclick="ExportPDF();">Export PDF</button>
+        <button class="Danger" onclick="ResetForm();">Reset</button>
+      </div>
+
+      <div class="Toast" id="Toast"></div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  InitCheckSectionBtns();
+  document.addEventListener('click', function (E) {
+    if (E.target.classList.contains('TriCheck')) RefreshCheckSectionBtns();
+  });
+  var ViewEl = document.getElementById('ViewMain');
+  if (ViewEl && typeof ScrollTo2 !== 'undefined') {
+    ScrollTo2 = function (Id) {
+      var El = document.getElementById(VeyaName(Id));
+      if (!El) return;
+      var Vr = ViewEl.getBoundingClientRect();
+      var Er = El.getBoundingClientRect();
+      ViewEl.scrollTo({
+        top: Math.max(0, ViewEl.scrollTop + Er.top - Vr.top - 16),
+        behavior: 'smooth'
+      });
+    };
+  }
+});
+function InitCheckSectionBtns() {
+  document.querySelectorAll('.Card').forEach(function (Card) {
+    var TitleEl = Card.querySelector('.CardTitle');
+    if (!TitleEl) return;
+    var Boxes = Card.querySelectorAll('.TriCheck');
+    if (!Boxes.length) return;
+    var Btn = MakeCheckBtn();
+    Btn._csContainer = Card;
+    TitleEl.appendChild(Btn);
+    SyncCheckBtn(Btn);
+  });
+}
+function MakeCheckBtn() {
+  var Btn = document.createElement('button');
+  Btn.className = 'CheckSectionBtn';
+  Btn.textContent = 'Check All';
+  Btn.addEventListener('click', function (E) {
+    E.stopPropagation();
+    var Boxes = Btn._csContainer.querySelectorAll('.TriCheck');
+    var AllDone = Array.from(Boxes).every(function (Cb) {
+      return Cb.dataset.state === 'pass';
+    });
+    Boxes.forEach(function (Cb) {
+      Cb.dataset.state = AllDone ? '' : 'pass';
+    });
+    RefreshCheckSectionBtns();
+    if (typeof UpdateProgress === 'function') UpdateProgress();
+    if (typeof SaveForm === 'function') SaveForm(true);
+  });
+  return Btn;
+}
+function SyncCheckBtn(Btn) {
+  var Boxes = Btn._csContainer.querySelectorAll('.TriCheck');
+  if (!Boxes.length) return;
+  var AllDone = Array.from(Boxes).every(function (Cb) {
+    return Cb.dataset.state === 'pass';
+  });
+  Btn.classList.toggle('AllDone', AllDone);
+  Btn.textContent = AllDone ? 'Uncheck All' : 'Check All';
+}
+function RefreshCheckSectionBtns() {
+  document.querySelectorAll('.CheckSectionBtn').forEach(function (Btn) {
+    if (Btn._csContainer) SyncCheckBtn(Btn);
+  });
+}
+</script>
+</body>
+</html>

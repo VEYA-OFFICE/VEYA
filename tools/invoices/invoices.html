@@ -1,0 +1,1732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEYA Invoices &amp; Quotes</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="../../assets/fonts/documents.css">
+<link rel="stylesheet" href="invoices.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+<script src="../../core/veya-data.js"></script>
+<script src="../../core/veya-ui.js"></script>
+<script src="../../core/settings.js"></script>
+
+</head>
+<body>
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+  <nav class="Sidebar" id="Sidebar" aria-label="Invoices navigation">
+    <div class="SidebarBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Invoices</span>
+    </div>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Billing</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <button class="NavItem IsActive" data-view="docs">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg></span>
+              <span class="NavItemLabel">Quotes &amp; Invoices</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="outstanding">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 16 14"/></svg></span>
+              <span class="NavItemLabel">Outstanding</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="themes">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="14.5" r="2.5"/><circle cx="8.5" cy="7.5" r="2.5"/><circle cx="6.5" cy="15.5" r="2.5"/><path d="M12 22a10 10 0 1 1 0-20"/></svg></span>
+              <span class="NavItemLabel">Themes &amp; Setup</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible" id="BcPage">Invoices &amp; Quotes</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+        <div class="IvBody">
+          <div class="IvInner" id="Content"></div>
+
+          <div class="IvPaperframe" id="PaperFrame">
+            <div class="IvPaperscroll" id="PaperScroll">
+              <div class="IvPaperscale" id="PaperScale"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ActionBar">
+          <span class="AbGroup" id="AbList">
+            <button type="button" class="Btn BtnPrimary" id="NewInvoice">+ New Invoice</button>
+            <button type="button" class="Btn BtnGhost" id="NewQuote">+ New Quote</button>
+            <button type="button" class="Btn BtnGhost" id="ImportBtn">Import JSON</button>
+            <input type="file" id="ImportInput" accept=".json,application/json" hidden>
+            <button type="button" class="Btn BtnGhost" id="ExportBtn">Export JSON</button>
+          </span>
+          <span class="AbGroup" id="AbPreview" hidden>
+            <button type="button" class="Btn BtnGhost" id="PvBack">&larr; Back to documents</button>
+            <button type="button" class="Btn BtnGhost" id="PvEdit">Details&hellip;</button>
+            <button type="button" class="Btn BtnGhost" id="PvDrive" title="Make a PDF of this document and keep it in your Google Drive">Save PDF to Drive</button>
+            <button type="button" class="Btn BtnPrimary" id="PvPrint">Print / Save PDF</button>
+          </span>
+          <span class="Toast" id="Toast"></span>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+var Store = Veya.store.Ns('invoices');
+var D = Veya.data,
+  UI = Veya.ui,
+  DT = Veya.dates,
+  M = Veya.money,
+  TAX = Veya.tax,
+  REC = Veya.rec,
+  IDS = Veya.ids;
+var Docs = REC.items(Store.get('docs', {
+  v: 1,
+  items: []
+}));
+var PrefsDefault = {
+  v: 1,
+  theme: 'vellum',
+  from: {
+    name: '',
+    address: '',
+    email: '',
+    phone: '',
+    taxId: ''
+  },
+  taxRates: [{
+    code: 'GST',
+    rateBp: 500
+  }],
+  terms: 'Net 30',
+  tagline: 'Property operations',
+  numberPrefix: '',
+  legend: 'Qty is the number of units billed — nights, cleans, hours or items.\n' + 'Rate is the price per unit before tax; Amount is quantity × rate.\n' + 'Tax names the rate applied to that line. Lines with no code are not taxed.',
+  payInstructions: 'Payable by Interac e-Transfer or cheque. Please quote the invoice number with your payment.',
+  fine: 'Amounts are in CAD and due by the date shown above. Accounts unpaid 30 days past the due date may carry interest at 1.5% per month (19.56% per annum), calculated daily. Please report any discrepancy within 14 days of the issue date.',
+  showStamp: true
+};
+var THEMES = {
+  vellum: {
+    name: 'Vellum',
+    tag: 'Editorial',
+    accent: '#2d4cff',
+    desc: 'A narrow column on a wide sheet, a single-weight Caslon wordmark and a ruleless ledger. Quiet, bank-statement formality.'
+  },
+  meridian: {
+    name: 'Meridian',
+    tag: 'Swiss grid',
+    accent: '#1b63f2',
+    desc: 'Full-bleed ink band, micro uppercase labels on hairlines, a numbered line gutter and one colossal total. Corporate and unmistakable.'
+  },
+  atrium: {
+    name: 'Atrium',
+    tag: 'Soft modern',
+    accent: '#3d6df0',
+    desc: 'Rounded tinted panels, generous air and the money gathered into one accent card. Reads as friendly rather than legal.'
+  }
+};
+var Prefs = LoadPrefs();
+var VIEWS = {
+  docs: 1,
+  outstanding: 1,
+  themes: 1
+};
+var HashView = String(location.hash || '').replace('#', '');
+var View = VIEWS[HashView] ? HashView : VIEWS[Store.get('view', 'docs')] ? Store.get('view', 'docs') : 'docs';
+var FilterKind = 'all',
+  FilterStatus = 'all',
+  Search = '';
+var SortKey = 'issued',
+  SortDir = -1;
+var Editing = null,
+  Pickers = {};
+var PreviewId = null,
+  PvZoom = 'fit';
+function Esc(S) {
+  return String(S == null ? '' : S).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function LoadPrefs() {
+  var P = Store.get('prefs', null);
+  var Out = JSON.parse(JSON.stringify(PrefsDefault));
+  if (P && typeof P === 'object') {
+    Object.keys(PrefsDefault).forEach(function (K) {
+      if (P[K] !== undefined && P[K] !== null) Out[K] = P[K];
+    });
+    Out.from = {};
+    Object.keys(PrefsDefault.from).forEach(function (K) {
+      Out.from[K] = P.from && typeof P.from === 'object' && P.from[K] ? String(P.from[K]) : '';
+    });
+    Out.taxRates = Array.isArray(P.taxRates) ? P.taxRates.filter(function (R) {
+      return R && R.code;
+    }) : Out.taxRates;
+  }
+  if (!THEMES[Out.theme]) Out.theme = 'vellum';
+  return Out;
+}
+function SavePrefs() {
+  if (!Store.set('prefs', Prefs)) ShowToast('Could not save — device storage is full', true);
+}
+function Save() {
+  var Ok = Store.set('docs', {
+    v: 1,
+    items: Docs
+  });
+  if (!Ok) ShowToast('Could not save — device storage is full', true);
+  return Ok;
+}
+function ShowToast(Msg, IsError) {
+  var T = document.getElementById('Toast');
+  T.textContent = Msg;
+  T.style.display = 'inline-block';
+  T.style.color = IsError ? 'var(--c-danger-text)' : '';
+  T.style.borderColor = IsError ? 'var(--c-danger)' : '';
+  setTimeout(function () {
+    T.style.display = 'none';
+  }, IsError ? 5000 : 2000);
+}
+function Plan() {
+  var S = null;
+  try {
+    S = Veya.store.AppSettings();
+  } catch (E) {}
+  return S && S.plan === 'pro' ? 'pro' : 'free';
+}
+function IsFree() {
+  return Plan() !== 'pro';
+}
+function SetPlan(P) {
+  if (window.Veya && Veya.settings) Veya.settings.set({
+    plan: P === 'pro' ? 'pro' : 'free'
+  });else {
+    var Ap = Veya.store.Ns('app'),
+      S = Ap.get('settings', {}) || {};
+    S.plan = P === 'pro' ? 'pro' : 'free';
+    Ap.set('settings', S);
+  }
+}
+var STATUSES = [['draft', 'Draft'], ['sent', 'Sent'], ['paid', 'Paid'], ['void', 'Void']];
+function NextNumber(Issued) {
+  var N = parseInt(Store.get('counter', 1), 10);
+  if (!isFinite(N) || N < 1) N = 1;
+  var Prefix = Prefs.numberPrefix || DT.year(Issued || DT.today()) + '-';
+  var Pad = String(N);
+  while (Pad.length < 4) Pad = '0' + Pad;
+  return Prefix + Pad;
+}
+function BumpNumber() {
+  var N = parseInt(Store.get('counter', 1), 10);
+  if (!isFinite(N) || N < 1) N = 1;
+  Store.set('counter', N + 1);
+}
+function BlankLine() {
+  return {
+    desc: '',
+    note: '',
+    qty: 1,
+    unitCents: 0,
+    taxCode: Prefs.taxRates[0] && Prefs.taxRates[0].code || ''
+  };
+}
+function BlankDoc(Kind) {
+  var Today = DT.today();
+  var D = REC.envelope('invoice', {
+    kind: Kind === 'quote' ? 'quote' : 'invoice',
+    number: NextNumber(Today),
+    contactId: null,
+    billTo: {
+      name: '',
+      company: '',
+      email: '',
+      mailing: '',
+      taxId: ''
+    },
+    issued: Today,
+    due: DT.addDays(Today, 30),
+    terms: Prefs.terms || '',
+    lines: [BlankLine()],
+    subtotalCents: 0,
+    taxes: [],
+    totalCents: 0,
+    paidCents: 0,
+    status: 'draft',
+    theme: Prefs.theme
+  });
+  return D;
+}
+function QtyOf(L) {
+  var Q = parseFloat(L && L.qty);
+  return isFinite(Q) ? Q : 0;
+}
+function LineAmount(L) {
+  return Math.round(QtyOf(L) * M.Int(L && L.unitCents));
+}
+function RateFor(Code) {
+  var Hit = Prefs.taxRates.filter(function (R) {
+    return R.code === Code;
+  })[0];
+  return Hit ? parseInt(Hit.rateBp, 10) || 0 : 0;
+}
+function Totals(Doc) {
+  var Sub = 0,
+    ByCode = {},
+    Order = [];
+  (Doc.lines || []).forEach(function (L) {
+    var Amt = LineAmount(L);
+    Sub += Amt;
+    var Code = String(L.taxCode || '');
+    if (!Code) return;
+    if (ByCode[Code] === undefined) {
+      ByCode[Code] = 0;
+      Order.push(Code);
+    }
+    ByCode[Code] += Amt;
+  });
+  var Taxes = Order.map(function (Code) {
+    var Bp = RateFor(Code);
+    return {
+      code: Code,
+      rateBp: Bp,
+      amountCents: TAX.amount(ByCode[Code], Bp)
+    };
+  }).filter(function (T) {
+    return T.rateBp !== 0 || T.amountCents !== 0;
+  });
+  var Total = Sub + M.sum(Taxes, 'amountCents');
+  var Paid = M.Int(Doc.paidCents);
+  return {
+    subtotalCents: Sub,
+    taxes: Taxes,
+    totalCents: Total,
+    paidCents: Paid,
+    balanceCents: Total - Paid
+  };
+}
+function StampTotals(Doc) {
+  var T = Totals(Doc);
+  Doc.subtotalCents = T.subtotalCents;
+  Doc.taxes = T.taxes;
+  Doc.totalCents = T.totalCents;
+  return T;
+}
+function Standing(Doc) {
+  var T = Totals(Doc);
+  if (Doc.kind === 'quote') {
+    if (Doc.status === 'void') return {
+      key: 'void',
+      label: 'Declined',
+      stamp: 'Void',
+      cls: 'void'
+    };
+    if (Doc.status === 'paid') return {
+      key: 'paid',
+      label: 'Accepted',
+      stamp: 'Accepted',
+      cls: 'paid'
+    };
+    return {
+      key: 'quote',
+      label: Doc.status === 'sent' ? 'Sent' : 'Draft',
+      stamp: 'Quote',
+      cls: 'quote'
+    };
+  }
+  if (Doc.status === 'void') return {
+    key: 'void',
+    label: 'Void',
+    stamp: 'Void',
+    cls: 'void'
+  };
+  if (Doc.status === 'paid') return {
+    key: 'paid',
+    label: 'Paid',
+    stamp: 'Paid',
+    cls: 'paid'
+  };
+  if (Doc.status === 'draft') return {
+    key: 'draft',
+    label: 'Draft',
+    stamp: 'Draft',
+    cls: 'draft'
+  };
+  var Late = DT.isValid(Doc.due) && DT.isBefore(Doc.due, DT.today());
+  if (Late) return {
+    key: 'overdue',
+    label: 'Past due',
+    stamp: 'Past due',
+    cls: 'overdue',
+    days: -DT.daysUntil(Doc.due)
+  };
+  return {
+    key: 'sent',
+    label: T.paidCents > 0 ? 'Part paid' : 'Unpaid',
+    stamp: 'Unpaid',
+    cls: 'unpaid'
+  };
+}
+function IsOutstanding(Doc) {
+  return Doc.kind === 'invoice' && Doc.status === 'sent';
+}
+function SetStatus(Doc, Status) {
+  if (Status === 'paid' && Doc.status !== 'paid') Doc.paidOn = DT.today();
+  if (Status !== 'paid') delete Doc.paidOn;
+  Doc.status = Status;
+}
+function BillName(Doc) {
+  var B = Doc.billTo || {};
+  return B.name || B.company || 'No bill-to';
+}
+function DocById(Id) {
+  return Docs.filter(function (D) {
+    return D.id === Id;
+  })[0] || null;
+}
+function SetView(V) {
+  if (V !== 'preview') {
+    if (!VIEWS[V]) V = 'docs';
+    PreviewId = null;
+    Store.set('view', V);
+  }
+  View = V;
+  document.body.classList.toggle('IsPreview', V === 'preview');
+  document.getElementById('AbList').hidden = V === 'preview';
+  document.getElementById('AbPreview').hidden = V !== 'preview';
+  document.querySelectorAll('.NavItem[data-view]').forEach(function (X) {
+    var On = X.getAttribute('data-view') === V;
+    X.classList.toggle('IsActive', On);
+  });
+  document.getElementById('BcPage').textContent = V === 'outstanding' ? 'Outstanding' : V === 'themes' ? 'Themes & Setup' : V === 'preview' ? 'Document preview' : 'Invoices & Quotes';
+  Render();
+}
+function Render() {
+  if (View === 'preview') {
+    RenderPreview();
+    return;
+  }
+  document.getElementById('PaperScale').innerHTML = '';
+  if (View === 'outstanding') RenderOutstanding();else if (View === 'themes') RenderThemes();else RenderDocs();
+}
+</script>
+<script>
+function Kpis() {
+  var Today = DT.today(),
+    Out = 0,
+    Late = 0,
+    LateN = 0,
+    DraftN = 0,
+    QuoteN = 0,
+    QuoteVal = 0,
+    PaidMonth = 0;
+  var Month = DT.thisMonth();
+  Docs.forEach(function (D) {
+    var T = Totals(D);
+    if (D.kind === 'quote') {
+      if (D.status !== 'void' && D.status !== 'paid') {
+        QuoteN++;
+        QuoteVal += T.totalCents;
+      }
+      return;
+    }
+    if (D.status === 'draft') DraftN++;
+    if (IsOutstanding(D)) {
+      Out += T.balanceCents;
+      if (D.status === 'sent' && DT.isValid(D.due) && DT.isBefore(D.due, Today)) {
+        Late += T.balanceCents;
+        LateN++;
+      }
+    }
+    if (D.status === 'paid' && DT.monthKey(D.paidOn || D.issued) === Month) PaidMonth += T.totalCents;
+  });
+  return {
+    out: Out,
+    late: Late,
+    lateN: LateN,
+    draftN: DraftN,
+    quoteN: QuoteN,
+    quoteVal: QuoteVal,
+    paidMonth: PaidMonth
+  };
+}
+function RenderDocs() {
+  var K = Kpis();
+  var Html = '<div class="IvHead"><h1>Quotes &amp; Invoices</h1><p>Everything you bill out. A quote becomes an invoice by converting it — the document keeps its lines, its bill-to and its number history. Each one prints on the paper theme you choose.</p></div><div class="IvKpis">' + Kpi('Outstanding', M.format(K.out), K.draftN + ' draft' + (K.draftN === 1 ? '' : 's') + ' not yet sent') + Kpi('Past due', M.format(K.late), K.lateN + ' invoice' + (K.lateN === 1 ? '' : 's'), K.late > 0 ? 'is-alert' : '') + Kpi('Collected this month', M.format(K.paidMonth), DT.formatMonth(DT.thisMonth())) + Kpi('Open quotes', String(K.quoteN), M.format(K.quoteVal) + ' quoted', K.quoteN ? 'is-warn' : '') + '</div>';
+  if (!Docs.length) {
+    document.getElementById('Content').innerHTML = Html + EmptyState();
+    WireEmpty();
+    return;
+  }
+  Html += '<div class="IvFilters">' + Chip('kind', 'all', 'All') + Chip('kind', 'invoice', 'Invoices') + Chip('kind', 'quote', 'Quotes') + '<span style="width:0.6em"></span>' + Chip('status', 'all', 'Any status') + Chip('status', 'open', 'Unpaid') + Chip('status', 'overdue', 'Past due') + Chip('status', 'draft', 'Draft') + Chip('status', 'paid', 'Paid') + '<input class="IvSearch" id="Search" type="search" placeholder="Search number, bill-to, property, line item…" value="' + Esc(Search) + '"></div>';
+  var Rows = Docs.filter(function (D) {
+    if (FilterKind !== 'all' && D.kind !== FilterKind) return false;
+    var St = Standing(D);
+    if (FilterStatus === 'open' && !IsOutstanding(D)) return false;
+    if (FilterStatus === 'overdue' && St.key !== 'overdue') return false;
+    if (FilterStatus === 'draft' && D.status !== 'draft') return false;
+    if (FilterStatus === 'paid' && D.status !== 'paid') return false;
+    if (Search) {
+      var Hay = [D.number, BillName(D), (D.billTo || {}).company, D.unitLabel, D.notes, (D.lines || []).map(function (L) {
+        return L.desc;
+      }).join(' ')].join(' ').toLowerCase();
+      if (Hay.indexOf(Search.toLowerCase()) === -1) return false;
+    }
+    return true;
+  });
+  Rows.sort(function (A, B) {
+    var X, Y;
+    if (SortKey === 'total') {
+      X = Totals(A).totalCents;
+      Y = Totals(B).totalCents;
+      return (X - Y) * SortDir;
+    }
+    if (SortKey === 'balance') {
+      X = Totals(A).balanceCents;
+      Y = Totals(B).balanceCents;
+      return (X - Y) * SortDir;
+    }
+    if (SortKey === 'bill') {
+      X = BillName(A).toLowerCase();
+      Y = BillName(B).toLowerCase();
+    } else if (SortKey === 'number') {
+      X = String(A.number || '');
+      Y = String(B.number || '');
+    } else if (SortKey === 'due') {
+      X = String(A.due || '');
+      Y = String(B.due || '');
+    } else {
+      X = String(A.issued || '');
+      Y = String(B.issued || '');
+    }
+    return (X < Y ? -1 : X > Y ? 1 : 0) * SortDir;
+  });
+  Html += '<div class="IvTablewrap"><div class="IvScroll"><table class="IvTable"><thead><tr>' + Th('number', 'Document') + Th('bill', 'Bill to') + '<th>Property</th>' + Th('issued', 'Issued') + Th('due', 'Due') + Th('total', 'Total', 'iv-num') + Th('balance', 'Balance', 'iv-num') + '<th>Status</th><th></th></tr></thead><tbody>';
+  if (!Rows.length) {
+    Html += '<tr><td colspan="9" style="text-align:center;color:var(--c-muted);padding:2.4em">Nothing matches those filters.</td></tr>';
+  }
+  Rows.forEach(function (D) {
+    var T = Totals(D),
+      St = Standing(D);
+    Html += '<tr><td><div class="IvTitle">' + Esc(D.number || '—') + '</div><div class="IvSub">' + (D.kind === 'quote' ? 'Quote' : 'Invoice') + ' · ' + Esc(THEMES[D.theme] ? THEMES[D.theme].name : 'Vellum') + '</div></td><td><div class="IvTitle">' + Esc(BillName(D)) + '</div>' + ((D.billTo || {}).company && (D.billTo || {}).name ? '<div class="IvSub">' + Esc(D.billTo.company) + '</div>' : '') + '</td><td>' + (D.unitId || D.unitLabel ? UI.UnitCell(D) : '<span style="color:var(--c-faint)">—</span>') + '</td><td class="IvNum">' + Esc(DT.format(D.issued) || '—') + '</td><td class="IvNum">' + Esc(DT.format(D.due) || '—') + (St.key === 'overdue' ? '<div class="IvSub" style="color:var(--c-danger-text)">' + St.days + 'd late</div>' : '') + '</td><td class="IvNum">' + M.format(T.totalCents) + '</td><td class="IvNum">' + (D.status === 'paid' || D.status === 'void' ? '<span style="color:var(--c-faint)">—</span>' : M.format(T.balanceCents)) + '</td><td><span class="IvSt ' + ('IvSt' + (St.key === 'sent' ? 'Sent' : VeyaName(St.key))) + '"><i></i>' + Esc(St.label) + '</span></td><td><div class="IvActs">' + Btn(D.id, 'preview', 'Open') + Btn(D.id, 'print', 'Print') + Btn(D.id, 'edit', 'Details') + (D.kind === 'quote' ? Btn(D.id, 'convert', 'To invoice') : D.status === 'sent' ? Btn(D.id, 'markpaid', 'Mark paid') : '') + Btn(D.id, 'dup', 'Duplicate') + Btn(D.id, 'del', '&times;', 'is-danger') + '</div></td></tr>';
+  });
+  Html += '</tbody></table></div></div>';
+  document.getElementById('Content').innerHTML = Html;
+  WireList();
+}
+function Kpi(L, V, S, Cls) {
+  return '<div class="IvKpi ' + VeyaName(Cls || '') + '"><div class="IvKpiL">' + Esc(L) + '</div><div class="IvKpiV">' + V + '</div><div class="IvKpiS">' + Esc(S) + '</div></div>';
+}
+function Chip(Group, Val, Label) {
+  var On = Group === 'kind' ? FilterKind === Val : FilterStatus === Val;
+  return '<button type="button" class="' + ('IvChip' + (On ? ' IsOn' : '')) + '" data-f="' + Group + '" data-v="' + Val + '">' + Esc(Label) + '</button>';
+}
+function Th(Key, Label, Cls) {
+  var On = SortKey === Key;
+  return '<th class="IsSortable ' + VeyaName(Cls || '') + '" data-sort="' + Key + '">' + Esc(Label) + (On ? ' <span class="IvArrow">' + (SortDir > 0 ? '▲' : '▼') + '</span>' : '') + '</th>';
+}
+function Btn(Id, Act, Label, Cls) {
+  return '<button type="button" class="IvIconbtn ' + VeyaName(Cls || '') + '" data-id="' + Id + '" data-act="' + Act + '">' + Label + '</button>';
+}
+function EmptyState() {
+  return '<div class="IvEmpty"><h2>No documents yet</h2><p>Write your first invoice or quote. Bill-to details can come from a saved contact in Unit Profiles, or you can type them straight onto the document — a contact is never a prerequisite.</p><div class="IvEmptyActs"><button type="button" class="Btn BtnPrimary" data-new="invoice">+ New invoice</button><button type="button" class="Btn BtnGhost" data-new="quote">+ New quote</button><button type="button" class="Btn BtnGhost" data-go="themes">Choose a paper theme</button></div></div>';
+}
+function WireEmpty() {
+  document.querySelectorAll('[data-new]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      NewDoc(B.getAttribute('data-new'));
+    });
+  });
+  document.querySelectorAll('[data-go]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      SetView(B.getAttribute('data-go'));
+    });
+  });
+}
+function WireList() {
+  var S = document.getElementById('Search');
+  if (S) {
+    S.addEventListener('input', function () {
+      Search = S.value;
+      var At = S.selectionStart;
+      RenderDocs();
+      var N = document.getElementById('Search');
+      if (N) {
+        N.focus();
+        try {
+          N.setSelectionRange(At, At);
+        } catch (E) {}
+      }
+    });
+  }
+  document.querySelectorAll('.IvChip[data-f]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      if (B.getAttribute('data-f') === 'kind') FilterKind = B.getAttribute('data-v');else FilterStatus = B.getAttribute('data-v');
+      RenderDocs();
+    });
+  });
+  document.querySelectorAll('th[data-sort]').forEach(function (H) {
+    H.addEventListener('click', function () {
+      var K = H.getAttribute('data-sort');
+      if (SortKey === K) SortDir = -SortDir;else {
+        SortKey = K;
+        SortDir = K === 'issued' || K === 'due' || K === 'total' || K === 'balance' ? -1 : 1;
+      }
+      RenderDocs();
+    });
+  });
+  document.querySelectorAll('.IvIconbtn[data-act]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      Act(B.getAttribute('data-act'), B.getAttribute('data-id'));
+    });
+  });
+}
+function Act(A, Id) {
+  var D = DocById(Id);
+  if (!D) return;
+  if (A === 'preview') {
+    OpenPreview(Id);
+    return;
+  }
+  if (A === 'print') {
+    PrintDoc(D);
+    return;
+  }
+  if (A === 'edit') {
+    OpenEditor(D);
+    return;
+  }
+  if (A === 'markpaid') {
+    SetStatus(D, 'paid');
+    D.paidCents = Totals(D).totalCents;
+    REC.touch(D);
+    Save();
+    Render();
+    ShowToast(D.number + ' marked paid');
+    return;
+  }
+  if (A === 'convert') {
+    if (!confirm('Convert quote ' + D.number + ' into an invoice?\n\nIt keeps its lines and bill-to, and takes the next invoice number.')) return;
+    D.kind = 'invoice';
+    SetStatus(D, 'draft');
+    D.issued = DT.today();
+    D.due = DT.addDays(D.issued, 30);
+    D.number = NextNumber(D.issued);
+    BumpNumber();
+    REC.touch(D);
+    Save();
+    Render();
+    ShowToast('Quote converted to invoice ' + D.number);
+    return;
+  }
+  if (A === 'dup') {
+    var Copy = JSON.parse(JSON.stringify(D));
+    Copy.id = IDS.Make('invoice');
+    Copy.number = NextNumber(DT.today());
+    BumpNumber();
+    Copy.status = 'draft';
+    delete Copy.paidOn;
+    Copy.paidCents = 0;
+    Copy.issued = DT.today();
+    Copy.due = DT.addDays(Copy.issued, 30);
+    Copy.createdAt = Copy.updatedAt = Date.now();
+    Docs.push(Copy);
+    Save();
+    Render();
+    ShowToast('Duplicated as ' + Copy.number);
+    return;
+  }
+  if (A === 'del') {
+    if (!confirm('Delete ' + (D.kind === 'quote' ? 'quote ' : 'invoice ') + D.number + '?\n\nThis cannot be undone.')) return;
+    Docs = Docs.filter(function (X) {
+      return X.id !== Id;
+    });
+    Save();
+    Render();
+    ShowToast('Deleted');
+  }
+}
+function RenderOutstanding() {
+  var Today = DT.today();
+  var Buckets = [{
+    key: 'nodue',
+    title: 'No due date',
+    rows: []
+  }, {
+    key: 'future',
+    title: 'Not yet due',
+    rows: []
+  }, {
+    key: 'b30',
+    title: '1 – 30 days past due',
+    rows: [],
+    late: true
+  }, {
+    key: 'b60',
+    title: '31 – 60 days past due',
+    rows: [],
+    late: true
+  }, {
+    key: 'b90',
+    title: '61 – 90 days past due',
+    rows: [],
+    late: true
+  }, {
+    key: 'b90p',
+    title: 'Over 90 days past due',
+    rows: [],
+    late: true
+  }];
+  var Map = {};
+  Buckets.forEach(function (B) {
+    Map[B.key] = B;
+  });
+  Docs.filter(IsOutstanding).forEach(function (D) {
+    if (!DT.isValid(D.due)) {
+      Map.nodue.rows.push(D);
+      return;
+    }
+    var Days = DT.diffDays(D.due, Today);
+    if (Days <= 0) Map.future.rows.push(D);else if (Days <= 30) Map.b30.rows.push(D);else if (Days <= 60) Map.b60.rows.push(D);else if (Days <= 90) Map.b90.rows.push(D);else Map.b90p.rows.push(D);
+  });
+  var Grand = 0,
+    LateSum = 0;
+  Buckets.forEach(function (B) {
+    B.sum = B.rows.reduce(function (A, D) {
+      return A + Totals(D).balanceCents;
+    }, 0);
+    Grand += B.sum;
+    if (B.late) LateSum += B.sum;
+  });
+  var Html = '<div class="IvHead"><h1>Outstanding</h1><p>Every invoice still owed, aged from its due date. Quotes are excluded — nothing is owed until a quote is converted. Paid and void invoices drop out entirely.</p></div><div class="IvKpis">' + Kpi('Total owed', M.format(Grand), Docs.filter(IsOutstanding).length + ' open invoice' + (Docs.filter(IsOutstanding).length === 1 ? '' : 's')) + Kpi('Past due', M.format(LateSum), 'across ' + Buckets.filter(function (B) {
+    return B.late && B.rows.length;
+  }).length + ' aging band(s)', LateSum ? 'is-alert' : '') + Kpi('Oldest', OldestLabel(), 'by due date') + '</div>';
+  if (!Grand && !Docs.filter(IsOutstanding).length) {
+    Html += '<div class="IvEmpty"><h2>Nothing outstanding</h2><p>Every invoice you have issued is either paid or void. Quotes waiting on a decision are on the Quotes &amp; Invoices view.</p></div>';
+    document.getElementById('Content').innerHTML = Html;
+    return;
+  }
+  Buckets.forEach(function (B) {
+    if (!B.rows.length) return;
+    B.rows.sort(function (X, Y) {
+      return DT.compare(X.due, Y.due);
+    });
+    Html += '<div class="' + ('IvBucket' + (B.late ? ' IvBucketLate' : '')) + '"><div class="IvBucketHead"><h2 class="IvBucketTitle">' + Esc(B.title) + '</h2><span class="IvBucketCount">' + B.rows.length + '</span><span class="IvBucketSum">' + M.format(B.sum) + '</span></div><div class="IvTablewrap"><div class="IvScroll"><table class="IvTable"><thead><tr><th>Invoice</th><th>Bill to</th><th>Property</th><th>Due</th><th class="IvNum">Balance</th><th></th></tr></thead><tbody>';
+    B.rows.forEach(function (D) {
+      var T = Totals(D),
+        St = Standing(D);
+      Html += '<tr><td><div class="IvTitle">' + Esc(D.number) + '</div><div class="IvSub">' + Esc(DT.format(D.issued)) + '</div></td><td>' + Esc(BillName(D)) + '</td><td>' + (D.unitId || D.unitLabel ? UI.UnitCell(D) : '<span style="color:var(--c-faint)">—</span>') + '</td><td class="IvNum">' + Esc(DT.format(D.due) || '—') + (St.key === 'overdue' ? '<div class="IvSub" style="color:var(--c-danger-text)">' + St.days + 'd late</div>' : '') + '</td><td class="IvNum">' + M.format(T.balanceCents) + '</td><td><div class="IvActs">' + Btn(D.id, 'preview', 'Preview') + Btn(D.id, 'edit', 'Edit') + (D.status === 'sent' ? Btn(D.id, 'markpaid', 'Mark paid') : '') + '</div></td></tr>';
+    });
+    Html += '</tbody></table></div></div></div>';
+  });
+  document.getElementById('Content').innerHTML = Html;
+  document.querySelectorAll('.IvIconbtn[data-act]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      Act(B.getAttribute('data-act'), B.getAttribute('data-id'));
+    });
+  });
+}
+function OldestLabel() {
+  var Open = Docs.filter(function (D) {
+    return IsOutstanding(D) && DT.isValid(D.due);
+  });
+  if (!Open.length) return '—';
+  var Oldest = Open.sort(function (A, B) {
+    return DT.compare(A.due, B.due);
+  })[0];
+  var Days = DT.diffDays(Oldest.due, DT.today());
+  return Days > 0 ? Days + 'd' : '0d';
+}
+</script>
+<script>
+function SampleDoc(Theme) {
+  return {
+    id: 'sample',
+    kind: 'invoice',
+    number: '2026-0042',
+    theme: Theme,
+    contactId: null,
+    billTo: {
+      name: 'Jordan A. Fairweather',
+      company: 'Alderbrook Press',
+      email: 'ap@alderbrook.example',
+      mailing: '114 Alderbrook Lane, Unit 7\nBrantwood, ON  L4X 2P9\nCanada',
+      taxId: ''
+    },
+    unitId: null,
+    buildingId: null,
+    unitLabel: 'Unit 7 · Alderbrook',
+    issued: '2026-11-30',
+    due: '2026-12-30',
+    terms: 'Net 30',
+    lines: [{
+      desc: 'Property management fee — November',
+      note: '18% of gross booking revenue',
+      qty: 1,
+      unitCents: 112400,
+      taxCode: 'GST'
+    }, {
+      desc: 'Turnover cleans',
+      note: '6 × standard 2-bed turnover',
+      qty: 6,
+      unitCents: 11000,
+      taxCode: 'GST'
+    }, {
+      desc: 'Linen replacement — king set',
+      note: '',
+      qty: 2,
+      unitCents: 8450,
+      taxCode: 'GST'
+    }, {
+      desc: 'Smoke detector batteries (recharged to owner)',
+      note: '',
+      qty: 1,
+      unitCents: 1875,
+      taxCode: ''
+    }],
+    paidCents: 0,
+    status: 'sent',
+    notes: 'Thank you — statements for the month are attached separately.',
+    createdAt: 0,
+    updatedAt: 0
+  };
+}
+function RenderThemes() {
+  var Free = IsFree();
+  var Html = '<div class="IvHead"><h1>Themes &amp; Setup</h1><p>Three paper themes, each a complete document design rather than a colour change. Pick a default here; any single document can override it from the editor. Everything below prints — what you see in Preview is what the PDF carries.</p></div><div class="IvPanel IvPanelPlan ' + (Free ? 'IsFree' : '') + '"><h2 class="IvPanelH">Plan</h2><p class="IvPanelP">Your logo and company name are the brand on every document, on every plan. Each page also carries a small, faint “veya.ca” link above its footer.</p><div class="IvPlanRow"><span class="IvPlanBadge ' + (Free ? '' : 'IsPro') + '">' + (Free ? 'Free plan' : 'Pro plan') + '</span><span class="IvSeg"><button type="button" data-plan="free" class="' + (Free ? 'IsOn' : '') + '">Free</button><button type="button" data-plan="pro" class="' + (Free ? '' : 'IsOn') + '">Pro</button></span><span class="IvHint" style="flex:1;min-width:16rem">Stored on <code>veya:app:settings</code> and read by every tool. This is a local flag, not a licence check — a browser-only app cannot verify a subscription, so real enforcement arrives with the backend.</span></div></div><div class="IvThemes" id="ThemeGallery">';
+  Object.keys(THEMES).forEach(function (Key) {
+    var T = THEMES[Key];
+    Html += '<div class="' + ('IvTheme' + (Prefs.theme === Key ? ' IsDefault' : '')) + '"><div class="IvThemeShot" data-shot="' + Key + '"></div><div class="IvThemeBody"><div class="IvThemeName">' + Esc(T.name) + '<span class="IvThemeTag">' + Esc(T.tag) + '</span></div><p class="IvThemeDesc">' + Esc(T.desc) + '</p><div class="IvThemeActs">' + (Prefs.theme === Key ? '<button type="button" class="Btn BtnGhost BtnSm" disabled>Default theme</button>' : '<button type="button" class="Btn BtnPrimary BtnSm" data-settheme="' + Key + '">Make default</button>') + '<button type="button" class="Btn BtnGhost BtnSm" data-previewtheme="' + Key + '">Full preview</button></div></div></div>';
+  });
+  Html += '</div>';
+  Html += '<div class="IvPanel"><h2 class="IvPanelH">Defaults new documents inherit</h2><p class="IvPanelP">These fill in a new document and are editable <em>on the paper</em> afterwards — click any field in the builder and type. Editing a field there changes that one document; editing it here changes what the next one starts with. Company name, logo and accent colour come from VEYA Customization on the admin panel.</p><div class="IvGrid3">' + Field('from.name', 'Billing name', Prefs.from.name, 'text', 'Leave blank to use your company name') + Field('from.email', 'Billing email', Prefs.from.email, 'text') + Field('from.phone', 'Phone', Prefs.from.phone, 'text') + '</div><div class="IvGrid" style="margin-top:0.9em">' + Field('from.address', 'Address', Prefs.from.address, 'area') + '<div>' + Field('from.taxId', 'GST / tax number', Prefs.from.taxId, 'text') + '<div style="height:0.9em"></div>' + Field('terms', 'Default payment terms', Prefs.terms, 'text', 'e.g. Net 30, Due on receipt') + '</div></div><div class="IvGrid" style="margin-top:0.9em">' + Field('payInstructions', 'How to pay (prints on the document)', Prefs.payInstructions, 'area') + Field('fine', 'Terms / fine print', Prefs.fine, 'area') + '</div><div class="IvGrid" style="margin-top:0.9em">' + Field('legend', 'Column legend (Vellum)', Prefs.legend, 'area', 'One line each. Prints in the grey panel under the charges.') + Field('tagline', 'Tagline under your name (Meridian, Atrium)', Prefs.tagline, 'area') + '</div><div class="IvGrid" style="margin-top:0.9em">' + Field('numberPrefix', 'Number prefix', Prefs.numberPrefix, 'text', 'Blank uses the issue year — ' + Esc(NextNumber(DT.today()))) + '<div class="IvF"><span>Status stamp</span><label class="IvCheck"><input type="checkbox" id="ShowStamp"' + (Prefs.showStamp ? ' checked' : '') + '><span>Stamp the document with its standing (Draft / Unpaid / Past due / Paid)</span></label><span class="IvHint">Works the same on every plan.</span></div></div></div><div class="IvPanel"><h2 class="IvPanelH">Tax rates</h2><p class="IvPanelP">Rates are held in basis points, so 5% is stored as 500 and never survives a float round-trip. Each line item picks a code, and tax is applied to the sum of the lines carrying that code.</p><table class="IvLines" id="RateTable"><thead><tr><th>Code</th><th>Rate %</th><th></th></tr></thead><tbody>';
+  Prefs.taxRates.forEach(function (R, I) {
+    Html += '<tr><td><input type="text" data-rate="code" data-i="' + I + '" value="' + Esc(R.code) + '" maxlength="12"></td><td><input type="text" class="R" data-rate="pct" data-i="' + I + '" value="' + Esc(String(TAX.PctFromBp(R.rateBp))) + '" inputmode="decimal"></td><td class="R"><button type="button" class="IvDel" data-rate="del" data-i="' + I + '" title="Remove rate">&times;</button></td></tr>';
+  });
+  Html += '</tbody></table><button type="button" class="Btn BtnGhost BtnSm" id="AddRate" style="margin-top:0.7em">+ Add rate</button></div>';
+  document.getElementById('Content').innerHTML = Html;
+  document.querySelectorAll('[data-shot]').forEach(function (Box) {
+    var Key = Box.getAttribute('data-shot');
+    var Inner = document.createElement('div');
+    Inner.innerHTML = SheetHtml(SampleDoc(Key));
+    Box.appendChild(Inner);
+    var Sheet = Inner.firstElementChild;
+    if (Sheet) {
+      Sheet.style.boxShadow = 'none';
+      var Z = Box.clientWidth / (8.5 * 96);
+      Inner.style.transform = 'scale(' + Z + ') translateX(-50%)';
+      Inner.style.width = 8.5 * 96 + 'px';
+    }
+  });
+  document.querySelectorAll('[data-settheme]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      Prefs.theme = B.getAttribute('data-settheme');
+      SavePrefs();
+      RenderThemes();
+      ShowToast(THEMES[Prefs.theme].name + ' is now the default theme');
+    });
+  });
+  document.querySelectorAll('[data-previewtheme]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      OpenPreview(null, B.getAttribute('data-previewtheme'));
+    });
+  });
+  document.querySelectorAll('[data-plan]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      SetPlan(B.getAttribute('data-plan'));
+      RenderThemes();
+    });
+  });
+  document.querySelectorAll('[data-pref]').forEach(function (Inp) {
+    Inp.addEventListener('input', function () {
+      var Path = Inp.getAttribute('data-pref');
+      if (Path.indexOf('from.') === 0) Prefs.from[Path.slice(5)] = Inp.value;else Prefs[Path] = Inp.value;
+      SavePrefs();
+    });
+  });
+  var StampBox = document.getElementById('ShowStamp');
+  if (StampBox) StampBox.addEventListener('change', function () {
+    Prefs.showStamp = StampBox.checked;
+    SavePrefs();
+  });
+  document.querySelectorAll('[data-rate]').forEach(function (N) {
+    var I = parseInt(N.getAttribute('data-i'), 10),
+      Kind = N.getAttribute('data-rate');
+    if (Kind === 'del') {
+      N.addEventListener('click', function () {
+        Prefs.taxRates.splice(I, 1);
+        SavePrefs();
+        RenderThemes();
+      });
+      return;
+    }
+    N.addEventListener('input', function () {
+      if (Kind === 'code') Prefs.taxRates[I].code = N.value.trim();else Prefs.taxRates[I].rateBp = TAX.BpFromPct(N.value);
+      SavePrefs();
+    });
+  });
+  var AddRate = document.getElementById('AddRate');
+  if (AddRate) AddRate.addEventListener('click', function () {
+    Prefs.taxRates.push({
+      code: '',
+      rateBp: 0
+    });
+    SavePrefs();
+    RenderThemes();
+  });
+}
+function Field(Path, Label, Val, Type, Hint) {
+  var H = Hint ? '<span class="IvHint">' + Hint + '</span>' : '';
+  if (Type === 'area') {
+    return '<label class="IvF"><span>' + Esc(Label) + '</span><textarea data-pref="' + Path + '" rows="3">' + Esc(Val) + '</textarea>' + H + '</label>';
+  }
+  return '<label class="IvF"><span>' + Esc(Label) + '</span><input type="text" data-pref="' + Path + '" value="' + Esc(Val) + '">' + H + '</label>';
+}
+</script>
+<script>
+function OpenEditor(Doc) {
+  Editing = DocById(Doc.id) || Doc;
+  if (!Editing.billTo) Editing.billTo = {
+    name: '',
+    company: '',
+    email: '',
+    mailing: '',
+    taxId: ''
+  };
+  if (!Array.isArray(Editing.lines) || !Editing.lines.length) Editing.lines = [BlankLine()];
+  RenderEditor();
+}
+function CloseEditor() {
+  var WasEditing = Editing;
+  Editing = null;
+  Pickers = {};
+  var M = document.getElementById('Editor');
+  if (M) M.remove();
+  document.removeEventListener('keydown', EditorEsc);
+  if (WasEditing) {
+    StampTotals(WasEditing);
+    REC.touch(WasEditing);
+    Save();
+    if (View === 'preview') RenderPreview();else Render();
+  }
+}
+function EditorEsc(E) {
+  if (E.key === 'Escape') CloseEditor();
+}
+function RenderEditor() {
+  var Dd = Editing;
+  var Old = document.getElementById('Editor');
+  if (Old) Old.remove();
+  var ThemeOpts = Object.keys(THEMES).map(function (K) {
+    return '<option value="' + K + '"' + (Dd.theme === K ? ' selected' : '') + '>' + Esc(THEMES[K].name) + ' — ' + Esc(THEMES[K].tag) + '</option>';
+  }).join('');
+  var StatusOpts = STATUSES.map(function (S) {
+    return '<option value="' + S[0] + '"' + (Dd.status === S[0] ? ' selected' : '') + '>' + S[1] + '</option>';
+  }).join('');
+  var Wrap = document.createElement('div');
+  Wrap.className = 'IvModal';
+  Wrap.id = 'Editor';
+  Wrap.innerHTML = '<div class="IvModalVeil" data-close="1"></div><div class="IvModalBox" role="dialog" aria-modal="true" aria-label="Document details"><div class="IvModalHead"><div style="flex:1"><h2>Details · ' + Esc(Dd.number || '') + '</h2><p>The text on the page — bill-to, line items, terms, notes — is edited on the paper itself. This is for the links, the status and the dates.</p></div><span class="IvSeg"><button type="button" data-kind="invoice" class="' + (Dd.kind !== 'quote' ? 'IsOn' : '') + '">Invoice</button><button type="button" data-kind="quote" class="' + (Dd.kind === 'quote' ? 'IsOn' : '') + '">Quote</button></span></div><div class="IvModalBody"><fieldset class="IvFs"><legend class="IvFsLegend">Dates &amp; standing</legend><div class="IvGrid3"><div class="IvF" id="EIssued"></div><div class="IvF" id="EDue"></div><label class="IvF"><span>Status</span><select id="EStatus">' + StatusOpts + '</select><span class="IvHint">Past due is derived from the due date — never stored.</span></label></div></fieldset><fieldset class="IvFs"><legend class="IvFsLegend">Links</legend><div class="IvGrid"><div id="EContact"></div><div id="EUnit"></div></div><p class="IvHint" style="margin-top:0.7em">Picking a saved contact copies its details onto the page, where you can then edit them. What prints is the page, not the contact — so the document stays correct even if the contact is later changed or deleted. Leave both empty and simply type the details onto the paper.</p></fieldset><fieldset class="IvFs"><legend class="IvFsLegend">Settlement &amp; paper</legend><div class="IvGrid"><label class="IvF"><span>Amount already paid</span><input type="text" id="EPaid" inputmode="decimal" value="' + (M.Int(Dd.paidCents) ? Esc(M.plain(Dd.paidCents)) : '') + '" placeholder="0.00"><span class="IvHint">Deposits and part payments. The page prints the remaining balance.</span></label><label class="IvF"><span>Paper theme</span><select id="ETheme">' + ThemeOpts + '</select><span class="IvHint">Three complete document designs. Set the default in Themes &amp; Setup.</span></label></div></fieldset></div><div class="IvModalFoot"><button type="button" class="Btn BtnDanger" id="EDel">Delete document</button><span class="IvSpacer"></span><button type="button" class="Btn BtnPrimary" data-close="1">Done</button></div></div>';
+  document.body.appendChild(Wrap);
+  document.addEventListener('keydown', EditorEsc);
+  Pickers.issued = UI.DateInput('#e-issued', {
+    label: 'Issue date',
+    value: Dd.issued,
+    OnChange: function (V) {
+      Dd.issued = V;
+    }
+  });
+  Pickers.due = UI.DateInput('#e-due', {
+    label: 'Due date',
+    value: Dd.due,
+    OnChange: function (V) {
+      Dd.due = V;
+    }
+  });
+  Pickers.contact = UI.ContactPicker('#e-contact', {
+    label: 'Saved contact (optional)',
+    value: Dd.contactId || '',
+    placeholder: '— Type the details on the page —',
+    OnChange: function (Id) {
+      Dd.contactId = Id;
+      var C = Id ? D.contact(Id) : null;
+      if (!C) return;
+      Dd.billTo = {
+        name: C.name || '',
+        company: C.company || '',
+        email: C.email || '',
+        mailing: C.mailing || C.address || '',
+        taxId: C.taxId || ''
+      };
+      ShowToast('Copied ' + (C.name || 'contact') + ' onto the page');
+    }
+  });
+  Pickers.unit = UI.UnitPicker('#e-unit', {
+    label: 'Property (optional)',
+    value: Dd.unitId || (Dd.unitLabel ? '__custom' : ''),
+    allowCustom: true,
+    customValue: Dd.unitId ? '' : Dd.unitLabel || '',
+    unitLabel: Dd.unitLabel || '',
+    placeholder: '— Not property-specific —',
+    OnChange: function (V) {
+      Dd.unitId = V.unitId;
+      Dd.buildingId = V.buildingId;
+      Dd.unitLabel = V.unitLabel;
+    }
+  });
+  document.getElementById('EPaid').addEventListener('input', function (E) {
+    Dd.paidCents = M.parse(E.target.value);
+  });
+  document.getElementById('EPaid').addEventListener('blur', function (E) {
+    var C = M.parse(E.target.value);
+    E.target.value = C ? M.plain(C) : '';
+  });
+  document.getElementById('EStatus').addEventListener('change', function (E) {
+    SetStatus(Dd, E.target.value);
+  });
+  document.getElementById('ETheme').addEventListener('change', function (E) {
+    Dd.theme = E.target.value;
+    PreviewTheme = null;
+  });
+  Wrap.querySelectorAll('[data-kind]').forEach(function (B) {
+    B.addEventListener('click', function () {
+      Dd.kind = B.getAttribute('data-kind');
+      RenderEditor();
+    });
+  });
+  Wrap.querySelectorAll('[data-close]').forEach(function (B) {
+    B.addEventListener('click', CloseEditor);
+  });
+  document.getElementById('EDel').addEventListener('click', function () {
+    var Id = Dd.id;
+    StampTotals(Dd);
+    REC.touch(Dd);
+    Save();
+    Editing = null;
+    var M = document.getElementById('Editor');
+    if (M) M.remove();
+    if (View === 'preview') SetView('docs');
+    Act('del', Id);
+  });
+}
+function NewDoc(Kind) {
+  var D = BlankDoc(Kind);
+  D.lines = [BlankLine()];
+  Docs.push(D);
+  BumpNumber();
+  Save();
+  OpenPreview(D.id);
+  ShowToast('Started ' + D.number + ' — click any field to fill it in');
+}
+var SheetEditable = false;
+function Edt(Tag, Cls, Bind, Val, Ph, Opts) {
+  Opts = Opts || {};
+  return '<' + Tag + ' class="' + ((Cls ? VeyaName(Cls) + ' ' : '') + 'Ed' + (Opts.multi ? ' EdMulti' : '') + (Opts.num ? ' EdNum' : '')) + '" data-bind="' + Bind + '" data-kind="' + (Opts.kind || 'text') + '" data-ph="' + Esc(Ph || '') + '"' + (SheetEditable ? ' contenteditable="true"' : '') + '>' + Esc(Val == null ? '' : String(Val)) + '</' + Tag + '>';
+}
+function HeadName(V) {
+  return !SheetEditable && !String(V.fromName || '').trim() ? 'VEYA' : V.fromName;
+}
+function Ed(Cls, Bind, Val, Ph, Opts) {
+  return Edt('span', Cls, Bind, Val, Ph, Opts);
+}
+function Opt(Tag, Cls, Bind, Val, Ph, Opts) {
+  if (!SheetEditable && !String(Val == null ? '' : Val).trim()) return '';
+  return Edt(Tag, Cls, Bind, Val, Ph, Opts);
+}
+function Drv(Tag, Cls, Key, Val) {
+  return '<' + Tag + ' class="' + VeyaName(Cls || '') + '" data-derived="' + Key + '">' + Val + '</' + Tag + '>';
+}
+function RowCtl(I) {
+  return SheetEditable ? '<button type="button" class="SheetCtl" data-delline="' + I + '" title="Remove this line">&times;</button>' : '';
+}
+function AddCtl() {
+  return SheetEditable ? '<button type="button" class="SheetAdd" data-addline="1">+ Add a line</button>' : '';
+}
+function AppSet() {
+  try {
+    return Veya.store.AppSettings() || {};
+  } catch (E) {
+    return {};
+  }
+}
+function Inherit(DocVal, Fallback) {
+  return DocVal === undefined || DocVal === null || DocVal === '' ? Fallback || '' : DocVal;
+}
+function SheetData(Doc) {
+  var T = Totals(Doc),
+    St = Standing(Doc),
+    S = AppSet();
+  var Theme = THEMES[Doc.theme] ? Doc.theme : Prefs.theme;
+  var Bt = Doc.billTo || {};
+  var FromDefault = [];
+  if (Prefs.from.address) FromDefault.push(Prefs.from.address);
+  if (Prefs.from.email) FromDefault.push(Prefs.from.email);
+  if (Prefs.from.phone) FromDefault.push(Prefs.from.phone);
+  if (Prefs.from.taxId) FromDefault.push('GST/HST ' + Prefs.from.taxId);
+  return {
+    theme: Theme,
+    accent: S.accent || THEMES[Theme].accent,
+    logo: S.logo || '',
+    kind: Doc.kind,
+    kindLabel: Doc.kind === 'quote' ? 'Quote' : 'Invoice',
+    kindUpper: Doc.kind === 'quote' ? 'QUOTE' : 'INVOICE',
+    fromName: Inherit(Doc.fromName, Prefs.from.name || S.companyName || ''),
+    fromBlock: Inherit(Doc.fromBlock, FromDefault.join('\n')),
+    tagline: Inherit(Doc.tagline, Prefs.tagline),
+    number: Doc.number || '',
+    issued: DT.format(Doc.issued) || '',
+    due: DT.format(Doc.due) || '',
+    hasDue: !!DT.isValid(Doc.due),
+    terms: Doc.terms || '',
+    unitLabel: UnitLabelOf(Doc),
+    billName: Bt.name || '',
+    billCompany: Bt.company || '',
+    billMailing: Bt.mailing || '',
+    billEmail: Bt.email || '',
+    billTaxId: Bt.taxId || '',
+    billHeading: Doc.kind === 'quote' ? 'Prepared for' : 'Billed to',
+    lines: (Doc.lines || []).map(function (L, I) {
+      return {
+        i: I,
+        desc: L.desc || '',
+        note: L.note || '',
+        qty: TrimNum(QtyOf(L)),
+        rate: M.format(L.unitCents),
+        tax: L.taxCode || '',
+        amount: M.format(LineAmount(L))
+      };
+    }),
+    subtotal: M.format(T.subtotalCents),
+    taxes: T.taxes.map(function (X) {
+      return {
+        code: X.code,
+        label: X.code + ' ' + TAX.FormatRate(X.rateBp),
+        amount: M.format(X.amountCents)
+      };
+    }),
+    taxSig: T.taxes.map(function (X) {
+      return X.code + ':' + X.rateBp;
+    }).join('|'),
+    total: M.format(T.totalCents),
+    paid: M.format(T.paidCents),
+    hasPaid: T.paidCents !== 0,
+    balance: M.format(T.balanceCents),
+    dueLabel: Doc.kind === 'quote' ? 'Quote total' : T.paidCents ? 'Balance due' : 'Amount due',
+    summaryHeading: Inherit(Doc.summaryHeading, Doc.kind === 'quote' ? 'Your quote summary' : 'Your invoice summary'),
+    chargesHeading: Inherit(Doc.chargesHeading, Doc.kind === 'quote' ? 'Scope of work' : 'Charges'),
+    notes: Doc.notes || '',
+    pay: Inherit(Doc.pay, Prefs.payInstructions),
+    fine: Inherit(Doc.fine, Prefs.fine),
+    legend: Inherit(Doc.legend, Prefs.legend),
+    stamp: Prefs.showStamp ? St.stamp : '',
+    stampCls: St.cls,
+    free: false,
+    currency: M.format(0, {
+      code: true
+    }).split(' ')[1] || 'CAD'
+  };
+}
+function UnitLabelOf(Doc) {
+  if (!Doc.unitId) return Doc.unitLabel || '';
+  var R = D.resolveUnit(Doc);
+  return R.missing ? Doc.unitLabel || '' : D.unitLabel(R);
+}
+function TrimNum(N) {
+  if (N === Math.round(N)) return String(N);
+  return String(Math.round(N * 1000) / 1000);
+}
+function WmLayer(V) {
+  if (!V.free) return '';
+  var Cells = '';
+  for (var I = 0; I < 21; I++) Cells += '<span>VEYA · Free plan</span>';
+  return '<div class="Wm" aria-hidden="true"><div class="WmGrid">' + Cells + '</div></div>';
+}
+function WmBar(V) {
+  if (!V.free) return '';
+  return '<div class="WmBar">Produced with VEYA on the free plan · upgrade to remove this watermark</div>';
+}
+function StampLayer(V) {
+  if (!V.stamp) return '';
+  return '<div class="Stamp ' + ('Stamp' + VeyaName(V.stampCls)) + '" aria-hidden="true">' + Esc(V.stamp) + '</div>';
+}
+function SheetHtml(Doc) {
+  var V = SheetData(Doc);
+  var Body = V.theme === 'meridian' ? SheetMeridian(V) : V.theme === 'atrium' ? SheetAtrium(V) : SheetVellum(V);
+  return Body;
+}
+function SheetVellum(V) {
+  var Rows = '';
+  V.lines.forEach(function (L) {
+    var Dash = L.note || SheetEditable ? '<span class="VlDash"> — </span>' : '';
+    Rows += '<tr><td class="VlCDesc">' + Ed('', 'lines.' + L.i + '.desc', L.desc, 'What you are billing for') + Dash + Opt('span', '', 'lines.' + L.i + '.note', L.note, 'detail') + '</td><td class="VlCQty R">' + Ed('', 'lines.' + L.i + '.qty', L.qty, '1', {
+      num: true,
+      kind: 'qty'
+    }) + '</td><td class="VlCRate R">' + Ed('', 'lines.' + L.i + '.rate', L.rate, '$0.00', {
+      num: true,
+      kind: 'money'
+    }) + '</td><td class="VlCTax">' + Ed('', 'lines.' + L.i + '.taxCode', L.tax, '—', {
+      num: true,
+      kind: 'tax'
+    }) + '</td><td class="VlCAmt R">' + Drv('span', '', 'line' + L.i, L.amount) + RowCtl(L.i) + '</td></tr>';
+  });
+  var Foot = '<tr><td class="VlCDesc Lbl" colspan="4">Subtotal</td><td class="VlCAmt R">' + Drv('span', '', 'subtotal', V.subtotal) + '</td></tr>';
+  V.taxes.forEach(function (X) {
+    Foot += '<tr><td class="VlCDesc Lbl" colspan="4">' + Esc(X.label) + '</td><td class="VlCAmt R">' + Drv('span', '', 'tax:' + X.code, X.amount) + '</td></tr>';
+  });
+  Foot += '<tr class="IsTotal"><td class="VlCDesc Lbl" colspan="4">Total (' + Esc(V.currency) + ')</td><td class="VlCAmt R">' + Drv('span', '', 'total', V.total) + '</td></tr>';
+  if (V.hasPaid) {
+    Foot += '<tr><td class="VlCDesc Lbl" colspan="4">Less payments received</td><td class="VlCAmt R">' + Drv('span', '', 'paid', V.paid) + '</td></tr><tr class="IsTotal"><td class="VlCDesc Lbl" colspan="4">Balance due</td><td class="VlCAmt R">' + Drv('span', '', 'balance', V.balance) + '</td></tr>';
+  }
+  return '<div class="Sheet ' + ('SheetVellum' + (SheetEditable ? '' : ' SheetReadonly')) + '" style="--sheet-accent:' + Esc(V.accent) + '" data-taxsig="' + Esc(V.taxSig) + '"><div class="VlContent"><div class="VlHead"><div>' + (V.logo ? '<img class="VlLogoimg" src="' + Esc(V.logo) + '" alt="">' : '<div class="VlWordmark">' + Ed('', 'fromName', HeadName(V), 'Your company') + '<span class="Dot">.</span></div>') + '</div><div class="VlMeta"><div class="VlDoctitle">' + Esc(V.kindLabel) + ' ' + Ed('', 'number', V.number, 'Number') + '</div><div class="VlDocsub">Issued ' + Ed('', 'issued', V.issued, 'date', {
+    kind: 'date'
+  }) + (V.hasDue || SheetEditable ? ' · Due ' + Ed('', 'due', V.due, 'date', {
+    kind: 'date'
+  }) : '') + '</div></div></div><div class="VlHolder"><div class="Lab">' + Esc(V.billHeading) + '</div>' + Edt('div', 'name', 'billTo.name', V.billName, 'Account holder name') + '<div class="Addr">' + Opt('div', '', 'billTo.company', V.billCompany, 'Company') + Edt('div', '', 'billTo.mailing', V.billMailing, 'Mailing address', {
+    multi: true
+  }) + Opt('div', '', 'billTo.email', V.billEmail, 'Email') + '</div></div><div class="VlAcct">' + Esc(V.kindLabel) + ' number: ' + Ed('val', 'number', V.number, '0000-0000') + (V.unitLabel || SheetEditable ? '<span class="Sep">·</span>Property: ' + Ed('val', 'unitLabel', V.unitLabel, 'not unit-specific') : '') + (V.terms || SheetEditable ? '<span class="Sep">·</span>Terms: ' + Ed('val', 'terms', V.terms, 'Net 30') : '') + '</div><div class="VlSummary">' + Edt('h2', '', 'summaryHeading', V.summaryHeading, 'Summary heading') + '<div class="VlBal"><div class="Lab">Subtotal</div>' + Drv('div', 'amt', 'subtotal', V.subtotal) + '</div><div class="VlBal VlBalDue"><div class="Lab">' + Esc(V.dueLabel) + '</div>' + Drv('div', 'amt', 'balance', V.balance) + '</div></div>' + Edt('h2', 'vl-activity', 'chargesHeading', V.chargesHeading, 'Section heading') + '<table class="VlLedger"><thead><tr><th class="VlCDesc">Description</th><th class="VlCQty R">Qty</th><th class="VlCRate R">Rate (' + Esc(V.currency) + ')</th><th class="VlCTax">Tax</th><th class="VlCAmt R">Amount (' + Esc(V.currency) + ')</th></tr></thead><tbody>' + Rows + '</tbody><tfoot>' + Foot + '</tfoot></table>' + AddCtl() + Edt('div', 'vl-legend', 'legend', V.legend, 'Column legend', {
+    multi: true
+  }) + '<div class="VlFoot"><p><strong>' + Ed('', 'fromName', HeadName(V), 'Your company') + '</strong>' + (V.fromBlock || SheetEditable ? ' · ' : '') + Ed('', 'fromBlock', V.fromBlock, 'Address · email · phone', {
+    multi: true
+  }) + '</p>' + Opt('p', '', 'notes', V.notes, 'A note to the client') + '<p><strong>How to pay.</strong> ' + Ed('', 'pay', V.pay, 'Payment instructions', {
+    multi: true
+  }) + '</p><div class="VlFine">' + Edt('p', '', 'fine', V.fine, 'Terms / fine print', {
+    multi: true
+  }) + '</div><div class="VlMark">' + Esc(V.kindLabel) + ' ' + Esc(V.number) + ' · issued ' + Esc(V.issued) + '</div>' + WmBar(V) + '</div></div><div class="VlPagefoot"><span>' + Esc(HeadName(V)) + '</span><span class="Right">' + Esc(V.number) + '</span></div>' + StampLayer(V) + WmLayer(V) + '</div>';
+}
+function SheetMeridian(V) {
+  var Rows = '';
+  V.lines.forEach(function (L) {
+    var Ix = String(L.i + 1);
+    if (Ix.length < 2) Ix = '0' + Ix;
+    Rows += '<tr><td class="MdIx">' + Ix + '</td><td>' + Edt('div', 'md-ln-desc', 'lines.' + L.i + '.desc', L.desc, 'What you are billing for') + Opt('div', 'md-ln-note', 'lines.' + L.i + '.note', L.note, 'Detail line') + '</td><td class="MdCQty R">' + Ed('', 'lines.' + L.i + '.qty', L.qty, '1', {
+      num: true,
+      kind: 'qty'
+    }) + '</td><td class="MdCRate R">' + Ed('', 'lines.' + L.i + '.rate', L.rate, '$0.00', {
+      num: true,
+      kind: 'money'
+    }) + '</td><td class="MdCTax">' + Ed('', 'lines.' + L.i + '.taxCode', L.tax, '—', {
+      num: true,
+      kind: 'tax'
+    }) + '</td><td class="MdCAmt R">' + Drv('span', '', 'line' + L.i, L.amount) + RowCtl(L.i) + '</td></tr>';
+  });
+  var Sums = '<div class="MdSumrow"><span class="L">Subtotal</span>' + Drv('span', 'v', 'subtotal', V.subtotal) + '</div>';
+  V.taxes.forEach(function (X) {
+    Sums += '<div class="MdSumrow"><span class="L">' + Esc(X.label) + '</span>' + Drv('span', 'v', 'tax:' + X.code, X.amount) + '</div>';
+  });
+  return '<div class="Sheet ' + ('SheetMeridian' + (SheetEditable ? '' : ' SheetReadonly')) + '" style="--sheet-accent:' + Esc(V.accent) + '" data-taxsig="' + Esc(V.taxSig) + '"><div class="MdBand"><div class="MdBandTop"><div>' + (V.logo ? '<img class="MdLogoimg" src="' + Esc(V.logo) + '" alt="">' : '<div class="MdMark">' + Ed('', 'fromName', HeadName(V), 'Your company') + Edt('span', '', 'tagline', V.tagline, 'Tagline') + '</div>') + '</div><div class="MdKind"><b>' + Esc(V.kindUpper) + '</b><i>' + Ed('', 'number', V.number, 'Number') + '</i></div></div><div class="MdBandGrid"><div class="MdCell"><div class="L">Issued</div><div class="V">' + Ed('', 'issued', V.issued, 'date', {
+    kind: 'date'
+  }) + '</div></div><div class="MdCell"><div class="L">' + (V.kind === 'quote' ? 'Valid until' : 'Due') + '</div><div class="V">' + Ed('', 'due', V.due, 'date', {
+    kind: 'date'
+  }) + '</div></div><div class="MdCell"><div class="L">Terms</div><div class="V">' + Ed('', 'terms', V.terms, 'Net 30') + '</div></div><div class="MdCell"><div class="L">' + Esc(V.dueLabel) + '</div>' + Drv('div', 'v', 'balance', V.balance) + '</div></div></div><div class="MdAccent"></div><div class="MdBody"><div class="MdParties"><div><div class="MdPartyL">' + Esc(V.billHeading) + '</div>' + Edt('div', 'md-party__n', 'billTo.name', V.billName, 'Client name') + '<div class="MdPartyA">' + Opt('div', '', 'billTo.company', V.billCompany, 'Company') + Edt('div', '', 'billTo.mailing', V.billMailing, 'Mailing address', {
+    multi: true
+  }) + Opt('div', '', 'billTo.email', V.billEmail, 'Email') + '</div></div><div><div class="MdPartyL">From</div>' + Edt('div', 'md-party__n', 'fromName', V.fromName, 'Your company') + Edt('div', 'md-party__a', 'fromBlock', V.fromBlock, 'Address · email · phone', {
+    multi: true
+  }) + '</div><div><div class="MdPartyL">Property</div>' + Edt('div', 'md-party__n', 'unitLabel', V.unitLabel, 'Portfolio-wide') + '<div class="MdPartyA"><em>Reference</em> ' + Esc(V.number) + '</div></div></div><table class="MdLines"><thead><tr><th class="MdIx"></th><th>Description</th><th class="MdCQty R">Qty</th><th class="MdCRate R">Unit price</th><th class="MdCTax">Tax</th><th class="MdCAmt R">Amount</th></tr></thead><tbody>' + Rows + '</tbody></table>' + AddCtl() + '<div class="MdSums"><div class="MdSumtab">' + Sums + '<div class="MdGrand"><span class="L">' + Esc(V.dueLabel) + ' · ' + Esc(V.currency) + '</span>' + Drv('span', 'v', 'balance', V.balance) + '</div>' + (V.hasPaid ? '<div class="MdPaid"><span>Total ' + Drv('span', '', 'total', V.total) + '</span><span>Received ' + Drv('span', '', 'paid', V.paid) + '</span></div>' : '') + '</div></div><div class="MdNotes"><div><div class="MdNoteL">Payment</div>' + Edt('div', 'md-note__b', 'pay', V.pay, 'Payment instructions', {
+    multi: true
+  }) + '</div><div><div class="MdNoteL">Notes</div>' + Edt('div', 'md-note__b', 'notes', V.notes, 'A note to the client', {
+    multi: true
+  }) + '</div></div><div class="MdNotes" style="grid-template-columns:1fr;margin-top:18px"><div><div class="MdNoteL">Terms</div>' + Edt('div', 'md-note__b', 'fine', V.fine, 'Terms / fine print', {
+    multi: true
+  }) + '</div></div>' + WmBar(V) + '</div><div class="MdFoot"><span>' + Esc(HeadName(V)) + '</span><span>' + Esc(V.kindUpper) + ' ' + Esc(V.number) + '</span><span>' + Esc(V.issued) + '</span></div>' + StampLayer(V) + WmLayer(V) + '</div>';
+}
+function SheetAtrium(V) {
+  var Rows = '';
+  V.lines.forEach(function (L) {
+    Rows += '<tr><td>' + Edt('div', 'at-ln-desc', 'lines.' + L.i + '.desc', L.desc, 'What you are billing for') + Opt('div', 'at-ln-sub', 'lines.' + L.i + '.note', L.note, 'Detail line') + '</td><td class="AtCQty R">' + Ed('', 'lines.' + L.i + '.qty', L.qty, '1', {
+      num: true,
+      kind: 'qty'
+    }) + '</td><td class="AtCRate R">' + Ed('', 'lines.' + L.i + '.rate', L.rate, '$0.00', {
+      num: true,
+      kind: 'money'
+    }) + '</td><td class="AtCAmt R">' + Drv('span', '', 'line' + L.i, L.amount) + RowCtl(L.i) + '</td></tr>';
+  });
+  var Money = '<div class="AtMoneyRow"><span class="L">Subtotal</span>' + Drv('span', 'v', 'subtotal', V.subtotal) + '</div>';
+  V.taxes.forEach(function (X) {
+    Money += '<div class="AtMoneyRow"><span class="L">' + Esc(X.label) + '</span>' + Drv('span', 'v', 'tax:' + X.code, X.amount) + '</div>';
+  });
+  if (V.hasPaid) {
+    Money += '<div class="AtMoneyRow"><span class="L">Total</span>' + Drv('span', 'v', 'total', V.total) + '</div><div class="AtMoneyRow"><span class="L">Payments received</span>' + Drv('span', 'v', 'paid', V.paid) + '</div>';
+  }
+  var PillCls = V.stampCls === 'paid' ? ' is-paid' : V.stampCls === 'overdue' ? ' is-late' : '';
+  return '<div class="Sheet ' + ('SheetAtrium' + (SheetEditable ? '' : ' SheetReadonly')) + '" style="--sheet-accent:' + Esc(V.accent) + '" data-taxsig="' + Esc(V.taxSig) + '"><div class="AtHero"><div>' + (V.logo ? '<img class="AtLogoimg" src="' + Esc(V.logo) + '" alt="">' : '<div class="AtBrand">' + Ed('', 'fromName', HeadName(V), 'Your company') + Edt('span', '', 'tagline', V.tagline, 'Tagline') + '</div>') + '</div><div class="AtHeroright"><div class="AtKind">' + Esc(V.kindLabel) + '</div><div class="AtNo">' + Ed('', 'number', V.number, 'Number') + '</div>' + (V.stamp ? '<div class="' + VeyaName('at-pill' + PillCls) + '">' + Esc(V.stamp) + '</div>' : '') + '</div></div><div class="AtCards"><div class="AtCard"><div class="AtCardL">' + Esc(V.billHeading) + '</div>' + Edt('div', 'at-card__n', 'billTo.name', V.billName, 'Client name') + '<div class="AtCardA">' + Opt('div', '', 'billTo.company', V.billCompany, 'Company') + Edt('div', '', 'billTo.mailing', V.billMailing, 'Mailing address', {
+    multi: true
+  }) + Opt('div', '', 'billTo.email', V.billEmail, 'Email') + '</div></div><div class="AtCard"><div class="AtCardL">Details</div><dl class="AtDl"><dt>Issued</dt><dd>' + Ed('', 'issued', V.issued, 'date', {
+    kind: 'date'
+  }) + '</dd><dt>' + (V.kind === 'quote' ? 'Valid until' : 'Due') + '</dt><dd>' + Ed('', 'due', V.due, 'date', {
+    kind: 'date'
+  }) + '</dd><dt>Terms</dt><dd>' + Ed('', 'terms', V.terms, 'Net 30') + '</dd><dt>Property</dt><dd>' + Ed('', 'unitLabel', V.unitLabel, '—') + '</dd><dt>Currency</dt><dd>' + Esc(V.currency) + '</dd></dl></div></div><table class="AtLines"><thead><tr><th>Description</th><th class="AtCQty R">Qty</th><th class="AtCRate R">Rate</th><th class="AtCAmt R">Amount</th></tr></thead><tbody>' + Rows + '</tbody></table>' + AddCtl() + '<div class="AtBottom"><div class="AtPay"><div class="AtPayL">How to pay</div>' + Edt('div', 'at-pay__b', 'pay', V.pay, 'Payment instructions', {
+    multi: true
+  }) + Opt('div', 'at-pay__b', 'notes', V.notes, 'A note to the client', {
+    multi: true
+  }) + '</div><div class="AtMoney">' + Money + '<div class="AtMoneyDue"><span class="L">' + Esc(V.dueLabel) + '</span>' + Drv('span', 'v', 'balance', V.balance) + '</div></div></div>' + Edt('div', 'at-terms', 'fine', V.fine, 'Terms / fine print', {
+    multi: true
+  }) + WmBar(V) + '<div class="AtFoot"><b>' + Esc(HeadName(V)) + '</b>' + (V.fromBlock ? ' · ' + Esc(V.fromBlock.replace(/\n/g, ' · ')) : '') + '<br>' + Esc(V.kindLabel) + ' ' + Esc(V.number) + '</div>' + WmLayer(V) + '</div>';
+}
+var MonthNum = {
+  jan: 1,
+  feb: 2,
+  mar: 3,
+  apr: 4,
+  may: 5,
+  jun: 6,
+  jul: 7,
+  aug: 8,
+  sep: 9,
+  oct: 10,
+  nov: 11,
+  dec: 12
+};
+function ParseLooseDate(S) {
+  S = String(S == null ? '' : S).trim();
+  if (!S) return '';
+  if (DT.isValid(S)) return S;
+  var M = /^([A-Za-z]{3,9})\.?\s+(\d{1,2})(?:,)?\s+(\d{4})$/.exec(S);
+  if (M && MonthNum[M[1].slice(0, 3).toLowerCase()]) return DT.of(+M[3], MonthNum[M[1].slice(0, 3).toLowerCase()], +M[2]);
+  M = /^(\d{1,2})\s+([A-Za-z]{3,9})\.?\s+(\d{4})$/.exec(S);
+  if (M && MonthNum[M[2].slice(0, 3).toLowerCase()]) return DT.of(+M[3], MonthNum[M[2].slice(0, 3).toLowerCase()], +M[1]);
+  M = /^(\d{4})[\/.\-](\d{1,2})[\/.\-](\d{1,2})$/.exec(S);
+  if (M) return DT.of(+M[1], +M[2], +M[3]);
+  return null;
+}
+function SetPath(Doc, Path, Val) {
+  var Parts = String(Path).split('.');
+  var Node = Doc;
+  for (var I = 0; I < Parts.length - 1; I++) {
+    var K = Parts[I];
+    if (K === 'lines') {
+      Node = Node.lines = Node.lines || [];
+      continue;
+    }
+    if (/^\d+$/.test(K)) {
+      Node = Node[+K] = Node[+K] || {};
+      continue;
+    }
+    Node = Node[K] = Node[K] || {};
+  }
+  var Last = Parts[Parts.length - 1];
+  Node[/^\d+$/.test(Last) ? +Last : Last] = Val;
+}
+function BuilderDoc() {
+  return PreviewId ? DocById(PreviewId) : null;
+}
+function CommitField(Node) {
+  var D = BuilderDoc();
+  if (!D || !Node) return;
+  var Path = Node.getAttribute('data-bind');
+  var Kind = Node.getAttribute('data-kind') || 'text';
+  var Raw = Node.textContent;
+  var ReRender = false;
+  if (Kind === 'money') {
+    var Cents = M.parse(Raw);
+    SetPath(D, Path.replace(/\.rate$/, '.unitCents'), Cents);
+    Node.textContent = M.format(Cents);
+  } else if (Kind === 'qty') {
+    var Q = parseFloat(String(Raw).replace(/[^0-9.\-]/g, ''));
+    if (!isFinite(Q)) Q = 0;
+    SetPath(D, Path, Q);
+    Node.textContent = TrimNum(Q);
+  } else if (Kind === 'tax') {
+    var Code = String(Raw).trim().replace(/^—$/, '');
+    SetPath(D, Path, Code);
+    Node.textContent = Code;
+    ReRender = true;
+  } else if (Kind === 'date') {
+    var Iso = ParseLooseDate(Raw);
+    if (Iso === null) {
+      ShowToast('Use a date like 2026-11-30 or Nov 30, 2026', true);
+      Node.textContent = DT.format(D[Path]) || '';
+      return;
+    }
+    SetPath(D, Path, Iso);
+    Node.textContent = DT.format(Iso) || '';
+    ReRender = true;
+  } else {
+    var Txt = Node.textContent.replace(/ /g, ' ');
+    SetPath(D, Path, Txt);
+    if (!Txt.trim()) Node.innerHTML = '';
+    if (Path === 'unitLabel') {
+      D.unitId = null;
+      D.buildingId = null;
+    }
+  }
+  StampTotals(D);
+  REC.touch(D);
+  Save();
+  if (ReRender) RenderPreview();else RecalcSheet();
+}
+function RecalcSheet() {
+  var D = BuilderDoc();
+  if (!D) return;
+  var Host = document.getElementById('PaperScale');
+  var Sheet = Host.firstElementChild;
+  if (!Sheet) return;
+  var T = Totals(D);
+  var Sig = T.taxes.map(function (X) {
+    return X.code + ':' + X.rateBp;
+  }).join('|');
+  if (Sheet.getAttribute('data-taxsig') !== Sig) {
+    RenderPreview();
+    return;
+  }
+  var Put = function (Key, Val) {
+    Sheet.querySelectorAll('[data-derived="' + Key + '"]').forEach(function (N) {
+      N.textContent = Val;
+    });
+  };
+  (D.lines || []).forEach(function (L, I) {
+    Put('line' + I, M.format(LineAmount(L)));
+  });
+  Put('subtotal', M.format(T.subtotalCents));
+  Put('total', M.format(T.totalCents));
+  Put('paid', M.format(T.paidCents));
+  Put('balance', M.format(T.balanceCents));
+  T.taxes.forEach(function (X) {
+    Put('tax:' + X.code, M.format(X.amountCents));
+  });
+  FitPreview();
+}
+function WireSheetEditing() {
+  var Host = document.getElementById('PaperScale');
+  if (!Host || Host.getAttribute('data-wired')) return;
+  Host.setAttribute('data-wired', '1');
+  Host.addEventListener('focusout', function (E) {
+    if (E.target.hasAttribute && E.target.hasAttribute('data-bind')) CommitField(E.target);
+  });
+  Host.addEventListener('input', function (E) {
+    var N = E.target;
+    if (!N.hasAttribute || !N.hasAttribute('data-bind')) return;
+    var Kind = N.getAttribute('data-kind');
+    if (Kind !== 'money' && Kind !== 'qty') return;
+    var D = BuilderDoc();
+    if (!D) return;
+    var Path = N.getAttribute('data-bind');
+    if (Kind === 'money') SetPath(D, Path.replace(/\.rate$/, '.unitCents'), M.parse(N.textContent));else {
+      var Q = parseFloat(String(N.textContent).replace(/[^0-9.\-]/g, ''));
+      SetPath(D, Path, isFinite(Q) ? Q : 0);
+    }
+    StampTotals(D);
+    RecalcSheet();
+  });
+  Host.addEventListener('keydown', function (E) {
+    if (E.key !== 'Enter') return;
+    var N = E.target;
+    if (!N.classList || !N.hasAttribute('data-bind')) return;
+    if (N.classList.contains('EdMulti')) return;
+    E.preventDefault();
+    N.blur();
+  });
+  Host.addEventListener('paste', function (E) {
+    var N = E.target;
+    if (!N.hasAttribute || !N.hasAttribute('data-bind')) return;
+    E.preventDefault();
+    var Txt = (E.clipboardData || window.clipboardData).getData('text/plain') || '';
+    if (!N.classList.contains('EdMulti')) Txt = Txt.replace(/\s*\n\s*/g, ' ');
+    document.execCommand('insertText', false, Txt);
+  });
+  Host.addEventListener('click', function (E) {
+    var D = BuilderDoc();
+    if (!D) return;
+    var Del = E.target.closest && E.target.closest('[data-delline]');
+    if (Del) {
+      var I = parseInt(Del.getAttribute('data-delline'), 10);
+      D.lines.splice(I, 1);
+      if (!D.lines.length) D.lines.push(BlankLine());
+      StampTotals(D);
+      REC.touch(D);
+      Save();
+      RenderPreview();
+      return;
+    }
+    if (E.target.closest && E.target.closest('[data-addline]')) {
+      D.lines.push(BlankLine());
+      StampTotals(D);
+      REC.touch(D);
+      Save();
+      RenderPreview();
+      var Fresh = document.querySelectorAll('#PaperScale [data-bind$=".desc"]');
+      if (Fresh.length) Fresh[Fresh.length - 1].focus();
+    }
+  });
+}
+var PreviewTheme = null;
+function OpenPreview(Id, ThemeOverride) {
+  PreviewId = Id;
+  PreviewTheme = ThemeOverride || null;
+  SetView('preview');
+}
+function PreviewDoc() {
+  if (PreviewId) {
+    var D = DocById(PreviewId);
+    if (D) return D;
+  }
+  var S = SampleDoc(PreviewTheme || Prefs.theme);
+  return S;
+}
+function RenderPreview() {
+  var D = PreviewDoc();
+  var IsSample = !PreviewId;
+  var ThemeNow = PreviewTheme || D.theme || Prefs.theme;
+  var Opts = Object.keys(THEMES).map(function (K) {
+    return '<option value="' + K + '"' + (ThemeNow === K ? ' selected' : '') + '>' + Esc(THEMES[K].name) + '</option>';
+  }).join('');
+  var Zooms = [['fit', 'Fit'], ['1', '100%'], ['0.75', '75%'], ['0.5', '50%']].map(function (Z) {
+    return '<option value="' + Z[0] + '"' + (String(PvZoom) === Z[0] ? ' selected' : '') + '>' + Z[1] + '</option>';
+  }).join('');
+  document.getElementById('Content').innerHTML = '<div class="IvPvbar"><span class="IvPvlabel">' + (IsSample ? 'Sample document' : Esc(D.kind === 'quote' ? 'Quote ' : 'Invoice ') + Esc(D.number)) + '</span><span class="IvPvlabel">Theme</span><select id="PvTheme">' + Opts + '</select><span class="IvPvlabel">Zoom</span><select id="PvZoom">' + Zooms + '</select>' + (IsSample ? '<button type="button" class="Btn BtnPrimary BtnSm" id="PvUse">Start a document on this theme</button><span class="IvHint">A sample, so editing is off. Start a document and the paper becomes editable.</span>' : '<span class="IvHint">Click any field on the page to edit it. Changes save as you type.</span>') + '</div>';
+  var SheetDoc = IsSample ? JSON.parse(JSON.stringify(D)) : D;
+  if (IsSample) SheetDoc.theme = ThemeNow;
+  SheetEditable = !IsSample;
+  document.getElementById('PaperScale').innerHTML = SheetHtml(SheetDoc);
+  SheetEditable = false;
+  if (!IsSample) WireSheetEditing();
+  FitPreview();
+  var Use = document.getElementById('PvUse');
+  if (Use) {
+    Use.addEventListener('click', function () {
+      var Fresh = BlankDoc('invoice');
+      Fresh.theme = ThemeNow;
+      Docs.push(Fresh);
+      BumpNumber();
+      Save();
+      OpenPreview(Fresh.id);
+      ShowToast('Started ' + Fresh.number + ' on ' + THEMES[ThemeNow].name);
+    });
+  }
+  document.getElementById('PvTheme').addEventListener('change', function (E) {
+    PreviewTheme = E.target.value;
+    if (PreviewId) {
+      var Real = DocById(PreviewId);
+      if (Real) {
+        Real.theme = PreviewTheme;
+        REC.touch(Real);
+        Save();
+      }
+    }
+    RenderPreview();
+  });
+  document.getElementById('PvZoom').addEventListener('change', function (E) {
+    PvZoom = E.target.value;
+    FitPreview();
+  });
+  document.getElementById('PvEdit').disabled = IsSample;
+}
+function FitPreview() {
+  var Scroll = document.getElementById('PaperScroll');
+  var Scale = document.getElementById('PaperScale');
+  var Sheet = Scale.firstElementChild;
+  if (!Sheet) return;
+  var PageW = 8.5 * 96;
+  var Z = PvZoom === 'fit' ? Math.min(1, (Scroll.clientWidth - 28) / PageW) : parseFloat(PvZoom) || 1;
+  Scale.style.transform = 'scale(' + Z + ')';
+  Scale.style.height = Math.ceil(Sheet.offsetHeight * Z) + 'px';
+}
+function PrintDoc(Doc, ToDrive) {
+  var Host = document.getElementById('PaperScale');
+  SheetEditable = false;
+  Host.innerHTML = SheetHtml(Doc);
+  Host.style.transform = 'none';
+  Host.style.height = 'auto';
+  var WasPreview = document.body.classList.contains('IsPreview');
+  document.body.classList.add('IsPreview');
+  var Sheet = Host.firstElementChild;
+  var Pads = PRINT_PADS[Sheet && Sheet.classList.contains('SheetMeridian') ? 'meridian' : Sheet && Sheet.classList.contains('SheetAtrium') ? 'atrium' : 'vellum'];
+  if (Veya.print && Veya.print.FitSheet) Veya.print.FitSheet(Sheet, Pads);
+  var Name = Veya.print.DocName((Doc.kind === 'quote' ? 'Quote-' : 'Invoice-') + (Doc.number || DT.today()));
+  if (ToDrive) SaveToDrive(Name);
+  else {
+    Veya.print.nextName = Name;
+    window.print();
+  }
+  document.body.classList.toggle('IsPreview', WasPreview);
+  if (View === 'preview') RenderPreview();
+}
+var PRINT_PADS = {
+  vellum: { top: 0.55, bottom: 0.9, skip: '.VlPagefoot, .Stamp, .Wm' },
+  meridian: { top: 0, bottom: 0.62, skip: '.MdFoot, .Stamp, .Wm' },
+  atrium: { top: 0.5, bottom: 1.05, skip: '.AtFoot, .Stamp, .Wm' }
+};
+</script>
+<script>
+function ExportJson() {
+  var Payload = {
+    tool: 'veya-invoices',
+    v: 1,
+    exported: DT.today(),
+    prefs: Prefs,
+    docs: Docs
+  };
+  var Name = ((AppSet().docPrefix || 'VEYA') + '-Invoices-' + DT.today() + '.json').replace(/\s+/g, '-');
+  var BlobData = new Blob([JSON.stringify(Payload, null, 2)], {
+    type: 'application/json'
+  });
+  var A = document.createElement('a');
+  A.href = URL.createObjectURL(BlobData);
+  A.download = Name;
+  document.body.appendChild(A);
+  A.click();
+  A.remove();
+  setTimeout(function () {
+    URL.revokeObjectURL(A.href);
+  }, 1000);
+  ShowToast('Exported ' + Docs.length + ' document' + (Docs.length === 1 ? '' : 's'));
+}
+function ImportJson(File) {
+  var Fr = new FileReader();
+  Fr.onload = function () {
+    var Parsed;
+    try {
+      Parsed = JSON.parse(String(Fr.result));
+    } catch (E) {
+      ShowToast('That file is not valid JSON', true);
+      return;
+    }
+    var Incoming = Array.isArray(Parsed) ? Parsed : REC.items(Parsed.docs || Parsed);
+    if (!Incoming.length) {
+      ShowToast('No documents found in that file', true);
+      return;
+    }
+    var Have = {};
+    Docs.forEach(function (D) {
+      Have[D.id] = 1;
+    });
+    var Added = 0;
+    Incoming.forEach(function (D) {
+      if (!D || typeof D !== 'object') return;
+      if (!D.id || Have[D.id]) D.id = IDS.Make('invoice');
+      if (!D.billTo) D.billTo = {
+        name: '',
+        company: '',
+        email: '',
+        mailing: '',
+        taxId: ''
+      };
+      if (!Array.isArray(D.lines)) D.lines = [];
+      if (!THEMES[D.theme]) D.theme = Prefs.theme;
+      if (!D.createdAt) D.createdAt = Date.now();
+      D.updatedAt = Date.now();
+      StampTotals(D);
+      Docs.push(D);
+      Have[D.id] = 1;
+      Added++;
+    });
+    Save();
+    Render();
+    ShowToast('Imported ' + Added + ' document' + (Added === 1 ? '' : 's'));
+  };
+  Fr.onerror = function () {
+    ShowToast('Could not read that file', true);
+  };
+  Fr.readAsText(File);
+}
+document.getElementById('NewInvoice').addEventListener('click', function () {
+  NewDoc('invoice');
+});
+document.getElementById('NewQuote').addEventListener('click', function () {
+  NewDoc('quote');
+});
+document.getElementById('ExportBtn').addEventListener('click', ExportJson);
+document.getElementById('ImportBtn').addEventListener('click', function () {
+  document.getElementById('ImportInput').click();
+});
+document.getElementById('ImportInput').addEventListener('change', function (E) {
+  var F = E.target.files && E.target.files[0];
+  if (F) ImportJson(F);
+  E.target.value = '';
+});
+document.getElementById('PvBack').addEventListener('click', function () {
+  SetView('docs');
+});
+document.getElementById('PvEdit').addEventListener('click', function () {
+  var D = DocById(PreviewId);
+  if (D) OpenEditor(D);
+});
+function PreviewCopy() {
+  var Copy = JSON.parse(JSON.stringify(PreviewDoc()));
+  Copy.theme = PreviewTheme || Copy.theme || Prefs.theme;
+  return Copy;
+}
+document.getElementById('PvPrint').addEventListener('click', function () {
+  PrintDoc(PreviewCopy());
+});
+document.getElementById('PvDrive').addEventListener('click', function () {
+  PrintDoc(PreviewCopy(), true);
+});
+function SaveToDrive(Name) {
+  var Btn = document.getElementById('PvDrive');
+  if (!Veya.print.DriveOn() || !Veya.pdfFile) {
+    ShowToast('Connect Google Drive on the Account page to save PDFs there.', true);
+    return;
+  }
+  var Html = Veya.pdfFile.snapshot();
+  Btn.disabled = true;
+  Veya.print.notify('Saving the PDF to Google Drive…');
+  Veya.print.SaveToDrive(Html, Name).then(function (R) {
+    Veya.print.notify('PDF saved to Google Drive: ' + Name + '.pdf', R.link);
+  }, function (E) {
+    Veya.print.notify(Veya.print.why(E), null, true);
+  }).then(function () {
+    Btn.disabled = false;
+  });
+}
+document.querySelectorAll('.NavItem[data-view]').forEach(function (B) {
+  B.addEventListener('click', function () {
+    SetView(B.getAttribute('data-view'));
+    CloseSidebar();
+  });
+});
+window.addEventListener('resize', function () {
+  if (View === 'preview') FitPreview();
+});
+function ToggleSidebar() {
+  var S = document.getElementById('Sidebar');
+  if (window.innerWidth <= 768) {
+    var Open = S.classList.toggle('IsOpen');
+    document.getElementById('SidebarBackdrop').classList.toggle('IsOpen', Open);
+  } else S.classList.toggle('IsCollapsed');
+}
+function CloseSidebar() {
+  document.getElementById('Sidebar').classList.remove('IsOpen');
+  document.getElementById('SidebarBackdrop').classList.remove('IsOpen');
+}
+document.getElementById('SidebarBackdrop').addEventListener('click', CloseSidebar);
+Veya.store.OnWriteFail(function (E) {
+  ShowToast('Storage full — "' + E.key + '" was not saved', true);
+});
+SetView(View);
+</script>
+</body>
+</html>

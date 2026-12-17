@@ -1,0 +1,157 @@
+.WgWrap { max-width: 940px; margin: 0 auto; padding: clamp(14px, 2.4vw, 30px) 20px; }
+.Toast { display: none; color: var(--c-success-text); font-size: var(--fs-sm); font-weight: 600; }
+.Page {
+  background: #fff; color: #111827;
+  width: 816px; min-height: 1056px; max-width: 100%;
+  margin: 0 auto 32px; border-radius: 8px; overflow: hidden;
+  box-shadow: 0 12px 60px rgba(0,0,0,0.55);
+  display: flex; flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', 'Segoe UI', sans-serif;
+  color-scheme: light;
+}
+
+.Page .Header {
+  background: #06060f; padding: 28px 36px 24px;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-shrink: 0;
+}
+.Page .HeaderLeft { display: flex; align-items: flex-end; gap: 14px; }
+.Page .LogoImg  { width: 42px; height: 42px; object-fit: contain; margin-bottom: 3px; }
+.Page .Brand {
+  font-size: 8px; font-weight: 700; letter-spacing: 0.26em; text-transform: uppercase;
+  color: rgba(255,255,255,0.28); margin-bottom: 5px;
+}
+.Page .WelcomeText { font-size: 38px; font-weight: 200; color: #fff; letter-spacing: 0.02em; line-height: 1; }
+.Page .Address { text-align: right; font-size: 11px; line-height: 1.85; color: rgba(255,255,255,0.45); }
+
+.Page .Body { flex: 1; padding: 20px 26px 16px; }
+
+.SectionsGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-content: start; }
+.Section { background: #fff; border: 1px solid #e8e4f5; border-radius: 10px; padding: 15px 17px; break-inside: avoid; }
+.Section.SectionFull { grid-column: 1 / -1; }
+
+.SectionHeader { display: flex; align-items: center; gap: 9px; margin-bottom: 11px; }
+.SectionIcon { width: 28px; height: 28px; background: #f0ecfc; border-radius: 7px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.SectionIcon svg { width: 14px; height: 14px; stroke: #6d28d9; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.SectionTitle { font-size: 10px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: #1a1035; }
+
+.SectionWifi { background: #f8f6fe; border: none; padding-left: 0; padding-right: 0; }
+.SectionWifi .SectionHeader { padding: 0 17px; }
+.SectionWifi .SectionIcon { background: #6d28d9; }
+.SectionWifi .SectionIcon svg { stroke: #fff; }
+.WifiGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.WifiItem { background: #fff; border-radius: 8px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(109,40,217,0.08), 0 0 0 1px #e8e4f5; }
+.WifiLabel { font-size: 8px; font-weight: 700; letter-spacing: 0.13em; text-transform: uppercase; color: #9d8bb5; margin-bottom: 6px; }
+.WifiValue { font-size: 18px; font-weight: 700; color: #1a0a33; word-break: break-all; font-family: 'SF Mono', 'Fira Code', 'Courier New', monospace; line-height: 1.2; }
+
+.RulesList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 7px; }
+.RulesList li { display: flex; align-items: flex-start; gap: 9px; font-size: 12px; color: #374151; line-height: 1.45; }
+.RuleNum { width: 20px; height: 20px; background: #f0ecfc; border-radius: 5px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 8px; font-weight: 800; color: #6d28d9; line-height: 1; margin-top: 1px; }
+
+.MessagingBanner { display: flex; flex-direction: column; }
+.MessagingBanner > svg { display: none; }
+.MessagingText strong { display: block; font-size: 9px; font-weight: 700; letter-spacing: 0.10em; text-transform: uppercase; color: #6d28d9; margin-bottom: 5px; }
+.MessagingText, .MessagingText div { font-size: 12px; color: #374151; line-height: 1.55; }
+
+.SectionDoorlock { background: #fdfcff; border-color: #e0dbf5; }
+.SectionDoorlock .SectionIcon { background: #1a0a33; }
+.SectionDoorlock .SectionIcon svg { stroke: #c4b5fd; }
+.SectionDoorlock .MessagingText, .SectionDoorlock .MessagingText div { font-size: 13px; font-weight: 500; color: #1a0a33; line-height: 1.6; }
+
+.SectionReviews { background: transparent; border: none; padding: 2px 0 0; }
+.ReviewsBody { text-align: center; padding: 4px 0 2px; }
+.Stars { font-size: 22px; color: #f59e0b; letter-spacing: 4px; margin-bottom: 7px; }
+.ReviewsText { font-size: 12px; color: #6b7280; line-height: 1.65; max-width: 480px; margin: 0 auto; }
+
+.Page .Footer { background: #f9f7ff; border-top: 1px solid #e8e4f5; padding: 12px 26px; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0; }
+.FooterEnjoy { font-size: 11px; color: #9ca3af; font-style: italic; }
+.FooterBrand { font-size: 12px; font-weight: 800; color: #6d28d9; letter-spacing: 0.08em; }
+.Page.S2 { background: #FDFCF8; color: #1A1610; font-family: 'Montserrat', sans-serif; }
+.S2Header { background: #F4F0E4; padding: 20px 52px 18px; text-align: center; position: relative; border-bottom: 1px solid rgba(168,131,42,0.22); flex-shrink: 0; }
+.S2Header::after { content: ''; position: absolute; bottom: 0; left: 52px; right: 52px; height: 1px; background: linear-gradient(90deg, transparent, #A8832A, transparent); }
+.S2LogoWrap { display: inline-flex; margin-bottom: 8px; }
+.S2LogoImg { width: 58px; height: 58px; object-fit: contain; }
+.S2Brand { font-size: 8.5px; font-weight: 700; letter-spacing: 0.38em; text-transform: uppercase; color: #A8832A; margin-bottom: 6px; }
+.S2WelcomeText { font-family: 'Cormorant Garamond', serif; font-size: 40px; font-weight: 300; font-style: italic; color: #1A1610; line-height: 1; margin-bottom: 7px; }
+.S2Address { font-size: 9px; font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #7A6E5A; }
+
+.S2Body { padding: 0 52px 16px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; background: #FDFCF8; }
+.S2SectionsGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; flex: 1; align-content: start; }
+.S2SectionFull { grid-column: 1 / -1; }
+.S2Section { padding: 10px 0; border-bottom: 1px solid rgba(168,131,42,0.18); }
+.S2SectionHeader { display: flex; align-items: center; gap: 7px; margin-bottom: 9px; }
+.S2SectionIcon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; color: #A8832A; flex-shrink: 0; }
+.S2SectionIcon svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.S2SectionTitle { font-size: 7.5px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; color: #A8832A; }
+
+.S2WifiGrid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.S2WifiItem { background: #EDEAE0; border: 1px solid rgba(168,131,42,0.22); border-radius: 3px; padding: 9px 11px; }
+.S2WifiLabel { font-size: 7px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #7A6E5A; margin-bottom: 3px; }
+.S2WifiValue { font-size: 11.5px; font-weight: 600; color: #1A1610; word-break: break-all; }
+
+.S2RulesList { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.S2RulesList li { display: flex; align-items: flex-start; gap: 8px; font-size: 11px; font-weight: 400; color: #1A1610; line-height: 1.45; }
+.S2RuleNum { font-size: 7.5px; font-weight: 700; color: #A8832A; letter-spacing: 0.06em; margin-top: 2px; flex-shrink: 0; width: 13px; }
+
+.S2MessagingBanner { background: #EDEAE0; border: 1px solid rgba(168,131,42,0.22); border-left: 3px solid #A8832A; border-radius: 3px; padding: 10px 13px; display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.S2MessagingBanner svg { width: 15px; height: 15px; fill: none; stroke: #A8832A; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.S2MessagingText { font-size: 10.5px; font-weight: 400; color: #7A6E5A; line-height: 1.5; }
+.S2MessagingText strong { display: block; font-size: 10px; font-weight: 700; color: #1A1610; margin-bottom: 1px; }
+.S2SectionDoorlock .S2MessagingBanner { background: none; border: none; }
+
+.S2ReviewsBody { display: flex; align-items: flex-start; gap: 10px; }
+.S2Stars { display: flex; gap: 2px; flex-shrink: 0; }
+.S2Star { color: #A8832A; font-size: 12px; line-height: 1; }
+.S2ReviewsText { font-family: 'Cormorant Garamond', serif; font-size: 13.5px; font-weight: 300; font-style: italic; color: #7A6E5A; line-height: 1.55; }
+
+.S2Footer { background: #F4F0E4; padding: 12px 52px; display: flex; align-items: center; justify-content: space-between; border-top: 1px solid rgba(168,131,42,0.22); position: relative; flex-shrink: 0; }
+.S2Footer::before { content: ''; position: absolute; top: 0; left: 52px; right: 52px; height: 1px; background: linear-gradient(90deg, transparent, #A8832A, transparent); }
+.S2FooterEnjoy { font-family: 'Cormorant Garamond', serif; font-size: 17px; font-style: italic; font-weight: 300; color: #A8832A; }
+.S2FooterBrand { font-size: 8px; font-weight: 700; letter-spacing: 0.4em; text-transform: uppercase; color: #A8832A; text-align: right; }
+.Page.S3 .Brand { color: #A8832A; }
+.Page.S3 .WelcomeText { color: #A8832A; font-weight: 300; }
+.Page.S3 .Address { color: rgba(168,131,42,0.55); }
+.Page.S3 .Section { border-color: rgba(168,131,42,0.18); }
+.Page.S3 .SectionIcon { background: #FAF4E6; }
+.Page.S3 .SectionIcon svg { stroke: #A8832A; }
+.Page.S3 .SectionTitle { color: #1A1610; }
+.Page.S3 .SectionWifi { background: #fff; border-color: rgba(168,131,42,0.2); }
+.Page.S3 .SectionWifi .SectionIcon { background: #FAF4E6; }
+.Page.S3 .SectionWifi .SectionIcon svg { stroke: #A8832A; }
+.Page.S3 .WifiLabel { color: rgba(168,131,42,0.75); }
+.Page.S3 .WifiValue { color: #1A1610; }
+.Page.S3 .WifiItem { box-shadow: 0 1px 3px rgba(168,131,42,0.1), 0 0 0 1px rgba(168,131,42,0.15); }
+.Page.S3 .RuleNum { background: #FAF4E6; color: #A8832A; }
+.Page.S3 .RulesList li { color: #1A1610; }
+.Page.S3 .MessagingText strong { color: #A8832A; }
+.Page.S3 .MessagingText, .Page.S3 .MessagingText div { color: #1A1610; }
+.Page.S3 .SectionDoorlock { background: #ffffff; border-color: rgba(168,131,42,0.18); }
+.Page.S3 .SectionDoorlock .SectionIcon { background: #FAF4E6; }
+.Page.S3 .SectionDoorlock .SectionIcon svg { stroke: #A8832A; }
+.Page.S3 .SectionDoorlock .MessagingText, .Page.S3 .SectionDoorlock .MessagingText div { color: #1A1610; }
+.Page.S3 .Stars { color: #A8832A; }
+.Page.S3 .ReviewsText { color: #5a5347; }
+.Page.S3 .Footer { background: #FAF4E6; border-top-color: rgba(168,131,42,0.18); }
+.Page.S3 .FooterEnjoy { color: #A8832A; }
+.Page.S3 .FooterBrand { color: #A8832A; }
+
+@page { size: letter portrait; margin: 12mm; }
+
+@media print {
+  .Backdrop, nav.Sidebar, header.Topbar, .ActionBar, #EditorPane, .AddModalOverlay { display: none !important; }
+  html, body { margin: 0; padding: 0; background: #fff; height: auto !important; overflow: visible !important; }
+  .Shell, .ShellRight { display: block !important; position: static !important; height: auto !important; overflow: visible !important; }
+  main.Main { display: block !important; position: static !important; height: auto !important; overflow: visible !important; }
+  .View { position: static !important; overflow: visible !important; height: auto !important; }
+  .WgWrap { padding: 0; max-width: 100%; }
+  #PreviewContainer { background: none !important; padding: 0 !important; }
+  .Page { box-shadow: none; border-radius: 0; width: 100%; margin: 0; min-height: auto;
+    break-after: page; page-break-after: always; break-inside: auto; }
+  .Page:last-child { break-after: auto; page-break-after: auto; }
+  .Section, .S2Section, .WifiItem, .S2WifiItem { break-inside: avoid; }
+  .Section, .Page.S2, .S2Header, .S2Body, .S2Footer, .S2Section, .S2MessagingBanner, .S2WifiItem,
+  .Page .Header, .Page .Footer, .SectionIcon, .WifiItem, .RuleNum,
+  .Page.S3 .Section, .Page.S3 .SectionWifi, .Page.S3 .SectionDoorlock, .Page.S3 .SectionIcon,
+  .Page.S3 .WifiItem, .Page.S3 .RuleNum, .Page.S3 .Footer {
+    -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+  }
+}

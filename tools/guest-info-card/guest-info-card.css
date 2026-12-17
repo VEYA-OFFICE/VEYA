@@ -1,0 +1,141 @@
+.BcWrap { display: grid; grid-template-columns: minmax(0, 1fr) 460px; gap: 20px; align-items: start; max-width: 1280px; margin: 0 auto; padding: clamp(14px, 2.4vw, 30px) 20px; }
+.Hidden { display: none !important; }
+.SubLabel { margin: 14px 0 10px; font-size: var(--fs-sm); font-weight: 650; }
+.Checks { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-bottom: 14px; }
+.Checks .Check { display: flex; }
+.Btn.Secondary { background: var(--c-card); color: var(--c-text); border-color: var(--c-border-2); }
+.Btn.Secondary:hover { background: var(--c-card-h); }
+.Toast { color: var(--c-success-text); font-size: var(--fs-sm); font-weight: 600; opacity: 0; transition: opacity 180ms ease; }
+.Toast.IsOn { opacity: 1; }
+.Fx { position: relative; display: block; font-weight: 400; }
+.View .Fx :is(input[type="text"], textarea) { padding-right: 62px; }
+.View .FxHide { position: absolute; right: 5px; top: 5px; min-height: 32px; padding: 0 9px; border: 0; background: none; color: var(--c-faint); font-size: var(--fs-xs); }
+.View .FxHide:hover { background: var(--c-hover); color: var(--c-text); }
+.Fx.IsHidden :is(input, textarea) { opacity: 0.5; text-decoration: line-through; }
+.View .Fx.IsHidden .FxHide { color: var(--c-accent); }
+
+.Tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 175px), 1fr)); gap: 10px; }
+.View .Tile { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 3px; padding: 13px 15px; border-color: var(--c-border); white-space: normal; text-align: left; }
+.View .Tile:hover { border-color: var(--c-border-2); }
+.View .Tile.IsActive { border-color: var(--c-accent); background: var(--c-accent-soft); }
+.TileName { font-weight: 650; }
+.TileDesc { color: var(--c-muted); font-size: var(--fs-xs); font-weight: 450; line-height: 1.4; }
+.TileMini { zoom: 0.42; align-self: center; margin-bottom: 14px; pointer-events: none; }
+.TileMini .Card { box-shadow: 0 2px 10px rgba(14, 24, 48, 0.18); }
+
+.PreviewCol { position: sticky; top: 18px; }
+.Stage { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-bottom: 20px; }
+.StageLabel { align-self: flex-start; font-size: var(--fs-sm); font-weight: 600; color: var(--c-muted); }
+.StageCard { zoom: 1.2; max-width: 100%; }
+.StageCard .Card { box-shadow: var(--shadow-md), 0 0 0 1px rgba(14, 24, 48, 0.07); }
+.StageEmpty { padding: 12px 0; color: var(--c-muted); font-size: var(--fs-sm); }
+.PreviewActions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.PrintNote { margin-top: 12px; color: var(--c-muted); font-size: var(--fs-xs); }
+@media (max-width: 1080px) { .BcWrap { grid-template-columns: minmax(0, 1fr); } .PreviewCol { position: static; } }
+@media (max-width: 520px) { .StageCard { zoom: 0.92; } }
+:root { --cw: 88.9mm; --ch: 50.8mm; --rad: 3mm; }
+
+.Card {
+  width: var(--cw); height: var(--ch); position: relative; overflow: hidden; flex-shrink: 0;
+  background: #fff; color: #151515; font-family: var(--font), sans-serif;
+  border-radius: var(--rad); display: flex; flex-direction: column;
+  text-align: left; line-height: 1.25; letter-spacing: 0; text-transform: none;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.Card * { box-sizing: border-box; }
+.Card.Cut::after {
+  content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  border: 0.25mm solid rgba(128,128,128,.45);
+}
+.Card .Deco { display: none; position: absolute; }
+.Card .Logo { height: 9mm; width: auto; max-width: 30mm; object-fit: contain; display: block; }
+
+.Card .Eyebrow { font-size: 6.3pt; letter-spacing: .22em; text-transform: uppercase; font-weight: 600; color: var(--acc); }
+.Card .Name    { font-size: 12pt; font-weight: 600; line-height: 1.15; }
+.Card .Title   { font-size: 6.6pt; letter-spacing: .14em; text-transform: uppercase; font-weight: 500; color: var(--acc); margin-top: 1.2mm; }
+.Card .Rule    { width: 12mm; height: .5mm; background: var(--acc); margin-top: 2.2mm; flex-shrink: 0; }
+.Front { padding: 5mm 6mm; }
+.FBrand { display: flex; align-items: center; gap: 2mm; position: relative; z-index: 1; }
+.FBrand:empty { display: none; }
+.FMain { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 0; position: relative; z-index: 1; }
+.FContacts { font-size: 6.3pt; color: #555; line-height: 1.45; position: relative; z-index: 1; }
+.Front.SClassic, .Front.SDark { align-items: center; text-align: center; }
+.SClassic .FBrand, .SDark .FBrand { flex-direction: column; gap: 1.4mm; }
+.SClassic .FMain, .SDark .FMain { align-items: center; }
+.SClassic .FContacts, .SDark .FContacts { display: flex; flex-wrap: wrap; justify-content: center; }
+.SClassic .FContacts span + span::before,
+.SDark .FContacts span + span::before { content: '·'; margin: 0 1.6mm; color: var(--acc); }
+.Front.SDark { background: #141414; color: #f2f2f2; }
+.SDark .FContacts { color: #a9a9a9; border-top: .2mm solid rgba(255,255,255,.14); padding-top: 1.8mm; align-self: stretch; }
+.SMinimal .Logo { height: 7mm; order: 2; margin-left: auto; }
+.SMinimal .Name { font-size: 14pt; font-weight: 300; }
+.SMinimal .Title { color: #777; }
+.SMinimal .Rule { display: none; }
+.SMinimal .FContacts span { display: block; }
+.Front.SSplit { padding-left: calc(34% + 5mm); }
+.Front.SSplit .Deco { display: block; left: 0; top: 0; bottom: 0; width: 34%; background: var(--acc); }
+.SSplit .FBrand { position: absolute; left: 0; top: 0; bottom: 0; width: 34%; flex-direction: column; justify-content: center; gap: 1.6mm; text-align: center; padding: 3mm; }
+.SSplit .FBrand .Eyebrow { color: #fff; font-size: 5.8pt; }
+.SSplit .Rule { width: 8mm; }
+.SSplit .FContacts span { display: block; }
+.Front.SBand { padding-top: 14.5mm; }
+.Front.SBand .Deco { display: block; left: 0; right: 0; top: 0; height: 11mm; background: var(--acc); }
+.SBand .FBrand { position: absolute; left: 6mm; right: 6mm; top: 0; height: 11mm; }
+.SBand .FBrand .Eyebrow { color: #fff; }
+.SBand .Logo { height: 6.5mm; order: 2; margin-left: auto; }
+.SBand .Rule { display: none; }
+.SBand .FMain { justify-content: flex-start; }
+.SBand .FContacts { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3mm; }
+.Front.SEdge { padding-left: 9mm; }
+.SEdge .Deco { display: block; left: 0; top: 0; bottom: 0; width: 2.4mm; background: var(--acc); }
+.SEdge .FBrand .Logo { position: absolute; right: 0; top: 0; height: 8mm; }
+.SEdge .Rule { width: 8mm; }
+.SEdge .FContacts span { display: block; }
+.Card svg.Logo { aspect-ratio: 1 / 1; width: auto; flex-shrink: 0; }
+.VeyaMark .VmTile { fill: #4f8ef7; }
+.VeyaMark .VmV { stroke: #fff; }
+.SSplit .FBrand img.Logo, .SBand .FBrand img.Logo,
+.BBrand.SMinimal img.Logo, .BBrand.SSplit img.Logo, .BBrand.SBand img.Logo { filter: brightness(0) invert(1); }
+.SSplit .FBrand .VeyaMark .VmTile, .SBand .FBrand .VeyaMark .VmTile,
+.BBrand.SMinimal .VeyaMark .VmTile, .BBrand.SSplit .VeyaMark .VmTile, .BBrand.SBand .VeyaMark .VmTile { fill: #fff; }
+.SSplit .FBrand .VeyaMark .VmV, .SBand .FBrand .VeyaMark .VmV,
+.BBrand.SMinimal .VeyaMark .VmV, .BBrand.SSplit .VeyaMark .VmV, .BBrand.SBand .VeyaMark .VmV { stroke: var(--acc); }
+.Back.BBrand { align-items: center; justify-content: center; text-align: center; padding: 5mm; }
+.BBrand .Logo { height: 13mm; max-width: 40mm; margin-bottom: 2.2mm; position: relative; z-index: 1; }
+.BHead { font-size: 11pt; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; position: relative; z-index: 1; }
+.BBrand .Rule { margin: 2mm auto 0; }
+.BTag { font-size: 6.6pt; margin-top: 2mm; opacity: .8; letter-spacing: .06em; position: relative; z-index: 1; }
+.BBrand.SMinimal, .BBrand.SSplit, .BBrand.SBand { background: var(--acc); color: #fff; }
+.BBrand.SMinimal .Rule, .BBrand.SSplit .Rule, .BBrand.SBand .Rule { background: rgba(255,255,255,.7); }
+.Back.SDark { background: #141414; color: #f2f2f2; }
+.Back.BInfo { padding: 0; justify-content: space-between; }
+.Back.BInfo.SEdge { padding-left: 2.4mm; }
+.IHead { padding: 2.6mm 4mm 2mm; text-align: center; border-bottom: .4mm solid var(--acc);
+  font-size: 5.8pt; letter-spacing: .24em; text-transform: uppercase; color: var(--acc); font-weight: 600; }
+.ICols { display: flex; flex: 1; padding: 2.6mm 3.5mm 1.5mm; }
+.ICol { flex: 1; padding: 0 2.6mm; display: flex; flex-direction: column; gap: 1.1mm; text-align: center; }
+.ICol:first-child { padding-left: 0; }
+.ICol:last-child { padding-right: 0; }
+.ICol + .ICol { border-left: .3mm solid rgba(128,128,128,.25); }
+.IT { font-size: 5.6pt; letter-spacing: .1em; text-transform: uppercase; color: var(--acc); font-weight: 600; line-height: 1.25; }
+.IB, .IFt { font-size: 6.4pt; color: #444; line-height: 1.22; }
+.SDark .IB, .SDark .IFt { color: #bbb; }
+.IFoot { padding: 0 4mm 2.2mm; text-align: center; }
+.IFoot hr { border: none; border-top: .3mm solid rgba(128,128,128,.25); margin: 1.6mm auto; width: 55%; }
+.ISign { color: var(--acc); font-size: 6pt; margin-top: .6mm; }
+#PrintView { display: none; }
+@page {
+  size: letter portrait; margin: 8mm;
+  @bottom-center { content: 'veya.ca'; font: 500 6.5pt/1 -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; letter-spacing: .06em; color: rgba(20, 32, 58, .3); }
+}
+@media print {
+  html, body { background: #fff !important; height: auto !important; overflow: visible !important; margin: 0; padding: 0; }
+  body > *:not(#PrintView) { display: none !important; }
+  #PrintView { display: block !important; }
+  .Sheet {
+    display: grid; grid-template-columns: repeat(var(--cols), var(--cw)); grid-auto-rows: var(--ch);
+    gap: 2mm; justify-content: center; break-after: page; page-break-after: always;
+  }
+  .Sheet:last-child { break-after: auto; page-break-after: auto; }
+  * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+}

@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEYA Unit Profiles</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="unit-profiles.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/settings.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+<script src="../../core/veya-data.js"></script>
+<script src="../../core/veya-ui.js"></script>
+
+</head>
+<body>
+
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+  <nav class="Sidebar" id="Sidebar" aria-label="Unit Profiles navigation">
+    <div class="SidebarBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Unit Profiles</span>
+    </div>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Directory</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <button class="NavItem IsActive" data-view="directory">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+              <span class="NavItemLabel">Unit Directory</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="buildings">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="8" height="18" rx="1"/><rect x="13" y="8" width="8" height="13" rx="1"/><line x1="6" y1="7" x2="8" y2="7"/><line x1="6" y1="11" x2="8" y2="11"/><line x1="6" y1="15" x2="8" y2="15"/><line x1="16" y1="12" x2="18" y2="12"/><line x1="16" y1="16" x2="18" y2="16"/></svg></span>
+              <span class="NavItemLabel">Buildings</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="contacts">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span class="NavItemLabel">Contacts</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="outlook">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></span>
+              <span class="NavItemLabel">Income Outlook</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible" id="BcPage">Unit Profiles</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+        <div class="UpWrap">
+
+          <div class="UpDir">
+            <div class="UpDirHead">
+              <button type="button" class="Btn BtnPrimary" id="AddUnitBtn" style="width:100%;margin-bottom:10px">+ Add Unit</button>
+              <input type="search" class="UpSearch" id="Search" placeholder="Search units…" aria-label="Search">
+            </div>
+            <div class="UpList" id="UnitList"></div>
+          </div>
+
+          <div class="UpDetail" id="Detail"></div>
+
+        </div>
+
+        <div class="ActionBar">
+          <span class="AbGroup" id="AbDirectory">
+            <button type="button" class="Btn BtnGhost" id="ImportBtn">Import JSON</button>
+            <input type="file" id="ImportInput" accept=".json,application/json" hidden>
+            <button type="button" class="Btn BtnGhost" id="ExportBtn">Export JSON</button>
+            <button type="button" class="Btn BtnGhost" id="PrintBtn" title="Print the selected unit's fact sheet">Print Unit</button>
+            <button type="button" class="Btn BtnPrimary" id="PrintAllBtn" title="Print every unit's fact sheet, one per page">Print All</button>
+          </span>
+          <span class="AbGroup" id="AbBuildings" hidden>
+            <button type="button" class="Btn BtnGhost" id="ExportBuildingsBtn">Export JSON</button>
+          </span>
+          <span class="AbGroup" id="AbContacts" hidden>
+            <button type="button" class="Btn BtnGhost" id="ExportContactsBtn">Export JSON</button>
+          </span>
+          <span class="AbGroup" id="AbOutlook" hidden>
+            <button type="button" class="Btn BtnGhost" id="PrintOutlookBtn" title="Print this unit's investor outlook">Print Outlook</button>
+            <button type="button" class="Btn BtnPrimary" id="PrintAllOutlooksBtn" title="Print every unit's investor outlook, one unit per page">Print All Outlooks</button>
+          </span>
+          <span class="Toast" id="Toast"></span>
+        </div>
+
+        <div id="FactSheet"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+var Store = Veya.store.Ns('unit-profiles');
+var D = Veya.data,
+  UI = Veya.ui,
+  M = Veya.money;
+var Units = Store.get('units', []);
+var Buildings = Veya.rec.items(Store.get('buildings', {
+  v: 1,
+  items: []
+}));
+var Contacts = Veya.rec.items(Store.get('contacts', {
+  v: 1,
+  items: []
+}));
+var ActiveId = Store.get('active', null);
+var ActiveBuildingId = Store.get('activeBuilding', null);
+var ActiveContactId = Store.get('activeContact', null);
+var VIEWS = {
+  directory: 1,
+  buildings: 1,
+  contacts: 1,
+  outlook: 1
+};
+var HashView = String(location.hash || '').replace('#', '');
+var View = VIEWS[HashView] ? HashView : VIEWS[Store.get('view', 'directory')] ? Store.get('view', 'directory') : 'directory';
+var Search = '';
+function Uid() {
+  return Veya.ids.Make('unit');
+}
+function Esc(S) {
+  return String(S == null ? '' : S).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function Save() {
+  var Ok = Store.set('units', Units) && Store.set('buildings', {
+    v: 1,
+    items: Buildings
+  }) && Store.set('contacts', {
+    v: 1,
+    items: Contacts
+  });
+  Store.set('active', ActiveId);
+  Store.set('activeBuilding', ActiveBuildingId);
+  Store.set('activeContact', ActiveContactId);
+  if (!Ok) ShowToast('Could not save — device storage is full', true);
+  return Ok;
+}
+function NormalizeUnits() {
+  var Changed = false;
+  Units.forEach(function (U) {
+    if (!U) return;
+    if (U.buildingId === undefined) {
+      U.buildingId = null;
+      Changed = true;
+    }
+    if (U.unitNo === undefined) {
+      U.unitNo = '';
+      Changed = true;
+    }
+    if (U.sqft === undefined) {
+      U.sqft = null;
+      Changed = true;
+    }
+    if (!Array.isArray(U.listings)) {
+      U.listings = [];
+      Changed = true;
+    }
+    if (U.buildingId && !Buildings.filter(function (B) {
+      return B.id === U.buildingId;
+    }).length) {
+      U.buildingId = null;
+      Changed = true;
+    }
+  });
+  if (Changed) Save();
+}
+function NewUnit() {
+  return {
+    id: Uid(),
+    name: 'New Unit',
+    address: '',
+    cityline: '',
+    wifiNet: '',
+    wifiPass: '',
+    lockType: '',
+    lockCode: '',
+    parking: '',
+    garbage: '',
+    owner: '',
+    ownerContact: '',
+    listings: [],
+    quirks: '',
+    notes: '',
+    buildingId: null,
+    unitNo: '',
+    sqft: null
+  };
+}
+function NewBuilding() {
+  var Now = Date.now();
+  return {
+    id: Veya.ids.Make('building'),
+    name: 'New Building',
+    address: '',
+    cityline: '',
+    kind: 'multi-unit',
+    access: '',
+    parking: '',
+    garbage: '',
+    contacts: [],
+    notes: '',
+    createdAt: Now,
+    updatedAt: Now
+  };
+}
+function NewContact() {
+  var Now = Date.now();
+  return {
+    id: Veya.ids.Make('contact'),
+    name: 'New Contact',
+    company: '',
+    kind: 'individual',
+    email: '',
+    phone: '',
+    mailing: '',
+    taxId: '',
+    defaultMgmtPct: null,
+    notes: '',
+    createdAt: Now,
+    updatedAt: Now
+  };
+}
+function ActiveUnit() {
+  return Units.find(function (U) {
+    return U.id === ActiveId;
+  }) || null;
+}
+function ActiveBuilding() {
+  return Buildings.filter(function (B) {
+    return B.id === ActiveBuildingId;
+  })[0] || null;
+}
+function ActiveContact() {
+  return Contacts.filter(function (C) {
+    return C.id === ActiveContactId;
+  })[0] || null;
+}
+function BuildingOf(U) {
+  return U && U.buildingId ? Buildings.filter(function (B) {
+    return B.id === U.buildingId;
+  })[0] || null : null;
+}
+NormalizeUnits();
+function UpdateActionBar() {
+  var Pa = document.getElementById('PrintAllBtn');
+  Pa.textContent = Units.length ? 'Print All (' + Units.length + ')' : 'Print All';
+  Pa.disabled = !Units.length;
+  var WithOl = Units.filter(function (U) {
+    return U.outlook;
+  }).length;
+  var Po = document.getElementById('PrintAllOutlooksBtn');
+  Po.textContent = WithOl ? 'Print All Outlooks (' + WithOl + ')' : 'Print All Outlooks';
+  Po.disabled = !WithOl;
+  var Cur = ActiveUnit();
+  document.getElementById('PrintOutlookBtn').disabled = !(Cur && Cur.outlook);
+  document.getElementById('AbDirectory').hidden = View !== 'directory';
+  document.getElementById('AbOutlook').hidden = View !== 'outlook';
+  document.getElementById('AbBuildings').hidden = View !== 'buildings';
+  document.getElementById('AbContacts').hidden = View !== 'contacts';
+  var Add = document.getElementById('AddUnitBtn');
+  Add.textContent = View === 'buildings' ? '+ Add Building' : View === 'contacts' ? '+ Add Contact' : '+ Add Unit';
+  Add.hidden = View === 'outlook';
+  var S = document.getElementById('Search');
+  S.placeholder = View === 'buildings' ? 'Search buildings…' : View === 'contacts' ? 'Search contacts…' : 'Search units…';
+}
+function EmptyNote(Msg) {
+  return '<p style="font-size:0.86rem;color:var(--c-muted);padding:1em 0.8em;text-align:center;line-height:1.55">' + Msg + '</p>';
+}
+function RenderList() {
+  UpdateActionBar();
+  var Q = Search.trim().toLowerCase();
+  var El = document.getElementById('UnitList');
+  if (View === 'buildings') {
+    if (!Buildings.length) {
+      El.innerHTML = EmptyNote('No buildings yet. Add one to group units and share access, parking and garbage details across them.');
+      return;
+    }
+    var Bs = Buildings.filter(function (B) {
+      return !Q || ((B.name || '') + ' ' + (B.address || '')).toLowerCase().indexOf(Q) !== -1;
+    });
+    if (!Bs.length) {
+      El.innerHTML = EmptyNote('No matches.');
+      return;
+    }
+    El.innerHTML = Bs.map(function (B) {
+      var N = Units.filter(function (U) {
+        return U.buildingId === B.id;
+      }).length;
+      return '<button type="button" class="' + ('UpItem' + (B.id === ActiveBuildingId ? ' IsActive' : '')) + '" data-bid="' + Esc(B.id) + '"><div class="UpItemName">' + (Esc(B.name) || 'Untitled building') + '</div><div class="UpItemAddr">' + (Esc(B.address) || 'No address') + '</div><div class="UpItemMeta">' + N + ' unit' + (N === 1 ? '' : 's') + '</div></button>';
+    }).join('');
+    return;
+  }
+  if (View === 'contacts') {
+    if (!Contacts.length) {
+      El.innerHTML = EmptyNote('No contacts yet. Save the people and companies you bill, so an invoice can pick one instead of retyping it.');
+      return;
+    }
+    var Cs = Contacts.filter(function (C) {
+      return !Q || ((C.name || '') + ' ' + (C.company || '') + ' ' + (C.email || '')).toLowerCase().indexOf(Q) !== -1;
+    });
+    if (!Cs.length) {
+      El.innerHTML = EmptyNote('No matches.');
+      return;
+    }
+    El.innerHTML = Cs.map(function (C) {
+      return '<button type="button" class="' + ('UpItem' + (C.id === ActiveContactId ? ' IsActive' : '')) + '" data-cid="' + Esc(C.id) + '"><div class="UpItemName">' + (Esc(C.name) || 'Unnamed') + '</div><div class="UpItemAddr">' + (Esc(C.company) || Esc(C.email) || 'No company') + '</div></button>';
+    }).join('');
+    return;
+  }
+  var Shown = Units.filter(function (U) {
+    if (!Q) return true;
+    var B = BuildingOf(U);
+    return (U.name + ' ' + U.address + ' ' + (U.owner || '') + ' ' + (U.unitNo || '') + ' ' + (B ? B.name : '')).toLowerCase().indexOf(Q) !== -1;
+  });
+  if (!Units.length) {
+    El.innerHTML = EmptyNote('No units yet. Add your first unit.');
+    return;
+  }
+  if (!Shown.length) {
+    El.innerHTML = EmptyNote('No matches.');
+    return;
+  }
+  El.innerHTML = Shown.map(function (U) {
+    var Sub = View === 'outlook' ? U.outlook ? 'Owner net ≈ ' + Money0(ComputeOutlook(U.outlook).t.owner) + ' / yr' : 'No outlook yet' : Esc(U.address) || 'No address';
+    var B = BuildingOf(U);
+    return '<button type="button" class="' + ('UpItem' + (U.id === ActiveId ? ' IsActive' : '')) + '" data-id="' + U.id + '"><div class="UpItemName">' + (U.unitNo ? Esc(U.unitNo) + ' · ' : '') + (Esc(U.name) || 'Untitled') + '</div><div class="UpItemAddr">' + Sub + '</div>' + (B && View !== 'outlook' ? '<div class="UpItemMeta">' + Esc(B.name) + '</div>' : '') + '</button>';
+  }).join('');
+}
+var ViewTitle = {
+  directory: 'Unit Profiles',
+  buildings: 'Buildings',
+  contacts: 'Contacts',
+  outlook: 'Income Outlook'
+};
+function SetView(V) {
+  View = VIEWS[V] ? V : 'directory';
+  Store.set('view', View);
+  document.querySelectorAll('.NavItem[data-view]').forEach(function (B) {
+    var On = B.getAttribute('data-view') === View;
+    B.classList.toggle('IsActive', On);
+    if (On) B.setAttribute('aria-current', 'page');else B.removeAttribute('aria-current');
+  });
+  document.getElementById('BcPage').textContent = ViewTitle[View];
+  document.title = 'VEYA ' + ViewTitle[View];
+  RenderList();
+  RenderDetail();
+}
+document.querySelectorAll('.NavItem[data-view]').forEach(function (B) {
+  B.addEventListener('click', function () {
+    SetView(B.getAttribute('data-view'));
+    CloseSidebar();
+  });
+});
+function RollupHtml(UnitId) {
+  var R = D.rollup(UnitId);
+  var Has = R.receiptCount || R.utilMonths || R.assetCount || R.invoicedCents || R.nextComplianceDate || R.lapsedCount;
+  if (!Has) {
+    return '<p class="UpRollEmpty">No linked records yet. Receipts, utility bills, assets, invoices and compliance dates for this unit will summarise here once those tools are in use.</p>';
+  }
+  function Card(Label, Value, Sub, Key) {
+    return '<div class="UpRollC"' + (Key ? ' style="border-color:var(--c-accent)"' : '') + '><div class="UpRollL">' + Label + '</div><div class="UpRollV">' + Value + '</div>' + (Sub ? '<div class="UpRollS">' + Sub + '</div>' : '') + '</div>';
+  }
+  var Cards = '';
+  if (R.receiptCount) Cards += Card('Spend YTD', M.format(R.ytdSpendCents), R.receiptCount + ' receipt' + (R.receiptCount === 1 ? '' : 's') + ' · ' + M.format(R.spendCents) + ' all time');
+  if (R.utilMonths) Cards += Card('Utilities / mo', M.format(R.utilAvgCents), 'avg over ' + R.utilMonths + ' month' + (R.utilMonths === 1 ? '' : 's') + (R.utilLast ? ' · to ' + Esc(Veya.dates.formatMonth(R.utilLast)) : ''));
+  if (R.assetCount) Cards += Card('Reserve / mo', M.format(R.reserveCents), R.assetCount + ' asset' + (R.assetCount === 1 ? '' : 's') + ' · ' + M.format(R.assetValueCents) + ' at cost');
+  if (R.outstandingCents) Cards += Card('Outstanding', M.format(R.outstandingCents), 'of ' + M.format(R.invoicedCents) + ' invoiced');
+  if (R.nextComplianceDate) Cards += Card('Next expiry', UI.ExpiryBadge(R.nextComplianceDate), Esc(R.nextComplianceTitle));
+  if (R.lapsedCount) Cards += Card('Lapsed', String(R.lapsedCount), 'compliance item' + (R.lapsedCount === 1 ? '' : 's') + ' past expiry');
+  return '<div class="UpRoll">' + Cards + '</div>';
+}
+function RenderDetail() {
+  if (View === 'outlook') {
+    RenderOutlook();
+    return;
+  }
+  if (View === 'buildings') {
+    RenderBuildingDetail();
+    return;
+  }
+  if (View === 'contacts') {
+    RenderContactDetail();
+    return;
+  }
+  var U = ActiveUnit();
+  var El = document.getElementById('Detail');
+  if (!U) {
+    El.innerHTML = '<div class="UpEmptyState"><h2>No unit selected</h2><p>Pick a unit from the directory, or add a new one. Unit Profiles is the single source of truth other VEYA tools read from.</p></div>';
+    return;
+  }
+  function F(Label, Field, Ph) {
+    return '<label class="UpField">' + Label + '<input type="text" data-field="' + Field + '" value="' + Esc(U[Field]) + '" placeholder="' + (Ph || '') + '"></label>';
+  }
+  function Ta(Label, Field, Ph) {
+    return '<label class="UpField">' + Label + '<textarea data-field="' + Field + '" placeholder="' + (Ph || '') + '">' + Esc(U[Field]) + '</textarea></label>';
+  }
+  var ListingsHtml = (U.listings || []).map(function (L, I) {
+    return '<div class="UpListingRow" data-idx="' + I + '"><input type="text" class="LPlatform" value="' + Esc(L.platform) + '" placeholder="Airbnb / Vrbo"><input type="text" class="LUrl" value="' + Esc(L.url) + '" placeholder="https://…"><button type="button" class="UpRm LRm" title="Remove listing">✕</button></div>';
+  }).join('');
+  var BOpts = '<option value=""' + (!U.buildingId ? ' selected' : '') + '>Standalone — no building</option>' + Buildings.map(function (B) {
+    return '<option value="' + Esc(B.id) + '"' + (U.buildingId === B.id ? ' selected' : '') + '>' + (Esc(B.name) || 'Untitled building') + '</option>';
+  }).join('');
+  var BSelect = '<label class="UpField">Building<select data-field="buildingId" class="UpSel" style="font-family:inherit;font-size:0.97rem;font-weight:500;padding:0.62em 0.78em;border:1px solid var(--c-border);border-radius:0.46em;background:var(--c-card);color:var(--c-text);width:100%">' + BOpts + '</select></label>';
+  var Bldg = BuildingOf(U);
+  var InheritRows = [];
+  if (Bldg) {
+    if (Bldg.access) InheritRows.push('<b>Access:</b> ' + Esc(Bldg.access));
+    if (Bldg.parking) InheritRows.push('<b>Parking:</b> ' + Esc(Bldg.parking));
+    if (Bldg.garbage) InheritRows.push('<b>Garbage:</b> ' + Esc(Bldg.garbage));
+  }
+  var InheritHtml = Bldg ? '<div class="UpSection"><div class="UpSectionLabel">From ' + (Esc(Bldg.name) || 'the building') + '</div><div class="UpInherit">' + (InheritRows.length ? InheritRows.join('<br>') + '<br><em style="font-size:0.8rem">Shared by every unit in this building — edit it under Buildings.</em>' : '<em>No building-level access, parking or garbage details recorded yet. ' + 'Add them under Buildings and every unit here inherits them.</em>') + '</div></div>' : '';
+  El.innerHTML = '<div class="UpDetailTitle"><h1 id="TitleName">' + (Esc(U.name) || 'Untitled') + '</h1><button type="button" class="Btn BtnDanger BtnSm" id="DelUnitBtn">Delete unit</button></div>' + RollupHtml(U.id) + '<div class="UpSection"><div class="UpSectionLabel">Identity</div><div class="UpGrid">' + F('Unit name / nickname', 'name', 'e.g. Annex 12A') + F('Street address', 'address', 'e.g. 12A 34 ST NW') + '</div><div class="UpGrid" style="margin-top:14px">' + F('City / Province / Postal', 'cityline', 'Calgary AB  T0A 0A0') + F('Parking stall', 'parking', 'e.g. Stall 14, P2') + '</div><div class="UpGrid3" style="margin-top:14px">' + BSelect + F('Unit no. <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--c-faint)">— within the building</span>', 'unitNo', 'e.g. 12A') + '<label class="UpField">Area (sq ft)<input type="text" inputmode="numeric" data-field="sqft" value="' + Esc(U.sqft == null ? '' : U.sqft) + '" placeholder="e.g. 720"></label></div></div>' + InheritHtml + '<div class="UpSection"><div class="UpSectionLabel">Access</div><div class="UpGrid">' + F('Wi-Fi network', 'wifiNet', 'e.g. veya12A') + F('Wi-Fi password', 'wifiPass', '') + '</div><div class="UpGrid" style="margin-top:14px">' + F('Lock type', 'lockType', 'e.g. TTLock / Weiser') + F('Entry / lock code', 'lockCode', 'e.g. 1234') + '</div></div>' + (Bldg ? '' : '<div class="UpSection"><div class="UpSectionLabel">Garbage &amp; recycling</div>' + Ta('Where the bins go <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--c-faint)">— this unit isn\u2019t in a building, so its own details live here</span>', 'garbage', 'e.g. Bins at the side of the house. Garbage Tuesday, recycling Friday.') + '</div>') + '<div class="UpSection"><div class="UpSectionLabel">Ownership</div><div class="UpGrid">' + F('Owner', 'owner', 'Owner name') + F('Owner contact', 'ownerContact', 'Phone / email') + '</div></div><div class="UpSection"><div class="UpSectionLabel">Platform listings</div><div id="ListingRows">' + ListingsHtml + '</div><button type="button" class="Btn BtnGhost BtnSm" id="AddListingBtn" style="margin-top:6px">+ Add listing link</button></div><div class="UpSection"><div class="UpSectionLabel">Quirks &amp; notes</div>' + Ta('Quirks <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--c-faint)">— the little things ("dishwasher latch sticks")</span>', 'quirks', 'One per line is fine…') + '<div style="height:14px"></div>' + Ta('Internal notes', 'notes', 'Anything else worth recording…') + '</div>';
+}
+var BuildingKinds = [['multi-unit', 'Multi-unit'], ['house', 'House'], ['complex', 'Complex']];
+function RenderBuildingDetail() {
+  var B = ActiveBuilding();
+  var El = document.getElementById('Detail');
+  if (!B) {
+    El.innerHTML = '<div class="UpEmptyState"><h2>No building selected</h2><p>Buildings group units and hold what they share — lobby and fob access, parking rules and the garbage schedule — so it is entered once instead of per unit.</p></div>';
+    return;
+  }
+  function F(Label, Field, Ph) {
+    return '<label class="UpField">' + Label + '<input type="text" data-bfield="' + Field + '" value="' + Esc(B[Field]) + '" placeholder="' + (Ph || '') + '"></label>';
+  }
+  function Ta(Label, Field, Ph) {
+    return '<label class="UpField">' + Label + '<textarea data-bfield="' + Field + '" placeholder="' + (Ph || '') + '">' + Esc(B[Field]) + '</textarea></label>';
+  }
+  var KindSel = '<label class="UpField">Kind<select data-bfield="kind" style="font-family:inherit;font-size:0.97rem;font-weight:500;padding:0.62em 0.78em;border:1px solid var(--c-border);border-radius:0.46em;background:var(--c-card);color:var(--c-text);width:100%">' + BuildingKinds.map(function (K) {
+    return '<option value="' + K[0] + '"' + (B.kind === K[0] ? ' selected' : '') + '>' + K[1] + '</option>';
+  }).join('') + '</select></label>';
+  var Kids = Units.filter(function (U) {
+    return U.buildingId === B.id;
+  });
+  var Agg = D.rollupBuilding(B.id);
+  var AggHtml = Agg.ytdSpendCents || Agg.outstandingCents || Agg.lapsedCount ? '<div class="UpRoll"><div class="UpRollC"><div class="UpRollL">Spend YTD</div><div class="UpRollV">' + M.format(Agg.ytdSpendCents) + '</div><div class="UpRollS">across ' + Agg.unitCount + ' unit' + (Agg.unitCount === 1 ? '' : 's') + '</div></div>' + (Agg.utilAvgCents ? '<div class="UpRollC"><div class="UpRollL">Utilities / mo</div><div class="UpRollV">' + M.format(Agg.utilAvgCents) + '</div></div>' : '') + (Agg.outstandingCents ? '<div class="UpRollC"><div class="UpRollL">Outstanding</div><div class="UpRollV">' + M.format(Agg.outstandingCents) + '</div></div>' : '') + (Agg.lapsedCount ? '<div class="UpRollC"><div class="UpRollL">Lapsed</div><div class="UpRollV">' + Agg.lapsedCount + '</div></div>' : '') + '</div>' : '';
+  var ContactRows = (B.contacts || []).map(function (C, I) {
+    return '<div class="UpBcRow" data-bcidx="' + I + '"><input type="text" class="BcRole" value="' + Esc(C.role) + '" placeholder="Role — caretaker"><input type="text" class="BcName" value="' + Esc(C.name) + '" placeholder="Name"><input type="text" class="BcPhone" value="' + Esc(C.phone) + '" placeholder="Phone / email"><button type="button" class="UpRm BcRm" title="Remove contact">✕</button></div>';
+  }).join('');
+  El.innerHTML = '<div class="UpDetailTitle"><h1 id="TitleName">' + (Esc(B.name) || 'Untitled building') + '</h1><button type="button" class="Btn BtnDanger BtnSm" id="DelBuildingBtn">Delete building</button></div>' + AggHtml + '<div class="UpSection"><div class="UpSectionLabel">Identity</div><div class="UpGrid">' + F('Building name', 'name', 'e.g. The Annex') + F('Street address', 'address', 'e.g. 34 ST NW') + '</div><div class="UpGrid" style="margin-top:14px">' + F('City / Province / Postal', 'cityline', 'Calgary AB  T0A 0A0') + KindSel + '</div></div><div class="UpSection"><div class="UpSectionLabel">Shared by every unit here</div><p class="UpSub">Entered once. Each unit in this building shows these on its own profile.</p>' + Ta('Access <span style="font-weight:400;text-transform:none;letter-spacing:0;color:var(--c-faint)">— lobby code, fob, elevator</span>', 'access', 'Lobby 4821#, fob for P2, service elevator booked at the desk…') + '<div style="height:14px"></div>' + Ta('Parking rules', 'parking', 'Visitor stalls 1–6, permit from the desk…') + '<div style="height:14px"></div>' + Ta('Garbage &amp; recycling', 'garbage', 'Bins in P1. Recycling Tue, organics Fri…') + '</div><div class="UpSection"><div class="UpSectionLabel">Building contacts</div><div id="BContactRows">' + ContactRows + '</div><button type="button" class="Btn BtnGhost BtnSm" id="AddBContactBtn" style="margin-top:6px">+ Add contact</button></div><div class="UpSection"><div class="UpSectionLabel">Units in this building (' + Kids.length + ')</div>' + (Kids.length ? '<div class="UpInherit">' + Kids.map(function (U) {
+    return (U.unitNo ? '<b>' + Esc(U.unitNo) + '</b> · ' : '') + Esc(U.name || 'Untitled') + (U.sqft ? ' <em>· ' + Esc(U.sqft) + ' sq ft</em>' : '');
+  }).join('<br>') + '</div>' : '<p class="UpSub">None yet. Open a unit under Unit Directory and set its Building to this one.</p>') + '</div><div class="UpSection"><div class="UpSectionLabel">Notes</div>' + Ta('Internal notes', 'notes', 'Anything else worth recording…') + '</div>';
+}
+function RenderContactDetail() {
+  var C = ActiveContact();
+  var El = document.getElementById('Detail');
+  if (!C) {
+    El.innerHTML = '<div class="UpEmptyState"><h2>No contact selected</h2><p>Save the people and companies you bill or buy from. Invoices and quotes can pick one from here, or have their details typed in directly.</p></div>';
+    return;
+  }
+  function F(Label, Field, Ph) {
+    return '<label class="UpField">' + Label + '<input type="text" data-cfield="' + Field + '" value="' + Esc(C[Field]) + '" placeholder="' + (Ph || '') + '"></label>';
+  }
+  var KindSel = '<label class="UpField">Kind<select data-cfield="kind" style="font-family:inherit;font-size:0.97rem;font-weight:500;padding:0.62em 0.78em;border:1px solid var(--c-border);border-radius:0.46em;background:var(--c-card);color:var(--c-text);width:100%">' + [['individual', 'Individual'], ['company', 'Company']].map(function (K) {
+    return '<option value="' + K[0] + '"' + (C.kind === K[0] ? ' selected' : '') + '>' + K[1] + '</option>';
+  }).join('') + '</select></label>';
+  El.innerHTML = '<div class="UpDetailTitle"><h1 id="TitleName">' + (Esc(C.name) || 'Unnamed') + '</h1><button type="button" class="Btn BtnDanger BtnSm" id="DelContactBtn">Delete contact</button></div><div class="UpSection"><div class="UpSectionLabel">Identity</div><div class="UpGrid">' + F('Name', 'name', 'Full name') + KindSel + '</div><div class="UpGrid" style="margin-top:14px">' + F('Company', 'company', 'Company name, if any') + F('Tax / business no.', 'taxId', 'Shown on invoices') + '</div></div><div class="UpSection"><div class="UpSectionLabel">Reaching them</div><div class="UpGrid">' + F('Email', 'email', 'name@example.com') + F('Phone', 'phone', '') + '</div><label class="UpField" style="margin-top:14px">Mailing address<textarea data-cfield="mailing" placeholder="Street, city, province, postal">' + Esc(C.mailing) + '</textarea></label></div><div class="UpSection"><div class="UpSectionLabel">Billing defaults</div><p class="UpSub">Optional. A management percentage saved here is offered as the default when an invoice is addressed to this contact.</p><div class="UpGrid"><label class="UpField">Management %<input type="text" inputmode="decimal" data-cfield="defaultMgmtPct" value="' + Esc(C.defaultMgmtPct == null ? '' : C.defaultMgmtPct) + '" placeholder="e.g. 20"></label></div></div><div class="UpSection"><div class="UpSectionLabel">Notes</div><label class="UpField">Internal notes<textarea data-cfield="notes" placeholder="Anything else worth recording…">' + Esc(C.notes) + '</textarea></label></div>';
+}
+function CloseDeleteModal() {
+  var M = document.getElementById('UpModal');
+  if (M) M.parentNode.removeChild(M);
+}
+function ConfirmDelete(Opts) {
+  var Refs = D.linksTo(Opts.entity, Opts.id);
+  var Total = Refs.reduce(function (T, R) {
+    return T + R.count;
+  }, 0);
+  var Purgeable = Refs.reduce(function (T, R) {
+    return T + (R.detach ? 0 : R.count);
+  }, 0);
+  var M = document.createElement('div');
+  M.className = 'UpModal';
+  M.id = 'UpModal';
+  M.setAttribute('role', 'dialog');
+  M.setAttribute('aria-modal', 'true');
+  var Body = Total ? '<p><strong>' + Esc(Opts.label) + '</strong> is referenced by ' + Total + ' record' + (Total === 1 ? '' : 's') + ' in other tools. Choose what happens to them.</p><ul class="UpRefs">' + Refs.map(function (R) {
+    return '<li><span>' + Esc(R.label) + (R.detach ? ' <em style="color:var(--c-faint);font-style:normal">— kept either way</em>' : '') + '</span><b>' + R.count + '</b></li>';
+  }).join('') + '</ul>' : '<p>Nothing else references <strong>' + Esc(Opts.label) + '</strong>. This cannot be undone.</p>';
+  var Acts = Total ? '<button type="button" class="Btn BtnGhost" data-act="cancel">Cancel</button><button type="button" class="Btn BtnPrimary" data-act="keep">Delete and keep the records</button>' + (Purgeable ? '<button type="button" class="Btn BtnDanger" data-act="purge">Delete and remove ' + Purgeable + ' record' + (Purgeable === 1 ? '' : 's') + '</button>' : '') : '<button type="button" class="Btn BtnGhost" data-act="cancel">Cancel</button><button type="button" class="Btn BtnDanger" data-act="keep">Delete</button>';
+  M.innerHTML = '<div class="UpModalVeil" data-act="cancel"></div><div class="UpModalBox"><h2>Delete ' + Esc(Opts.kindLabel) + '?</h2>' + Body + '<div class="UpModalActs">' + Acts + '</div>' + (Total ? '<p class="UpModalNote">Keeping the records leaves each one labelled with this ' + Esc(Opts.kindLabel) + '’s name, so history stays readable.' + (Purgeable ? ' Removing them is permanent, including any attached photos or scans.' : '') + (Purgeable < Total ? ' Units are never deleted with a building — they simply become standalone.' : '') + '</p>' : '') + '</div>';
+  M.addEventListener('click', function (E) {
+    var Act = E.target.getAttribute('data-act');
+    if (!Act) return;
+    if (Act === 'cancel') {
+      CloseDeleteModal();
+      return;
+    }
+    CloseDeleteModal();
+    if (Act === 'purge') {
+      D.purge(Opts.entity, Opts.id).then(function (N) {
+        Opts.commit();
+        ShowToast('Deleted — ' + N + ' linked record' + (N === 1 ? '' : 's') + ' removed');
+      });
+    } else {
+      var Touched = D.orphan(Opts.entity, Opts.id);
+      Opts.commit();
+      ShowToast(Touched > 0 ? 'Deleted — ' + Touched + ' record' + (Touched === 1 ? '' : 's') + ' kept and relabelled' : 'Deleted');
+    }
+  });
+  document.body.appendChild(M);
+  var First = M.querySelector('.Btn');
+  if (First) First.focus();
+}
+document.addEventListener('keydown', function (E) {
+  if (E.key === 'Escape' && document.getElementById('UpModal')) CloseDeleteModal();
+});
+document.getElementById('UnitList').addEventListener('click', function (E) {
+  var Btn = E.target.closest('.UpItem');
+  if (!Btn) return;
+  if (Btn.hasAttribute('data-bid')) {
+    ActiveBuildingId = Btn.getAttribute('data-bid');
+    Save();
+    RenderList();
+    RenderDetail();
+    return;
+  }
+  if (Btn.hasAttribute('data-cid')) {
+    ActiveContactId = Btn.getAttribute('data-cid');
+    Save();
+    RenderList();
+    RenderDetail();
+    return;
+  }
+  ActiveId = Btn.getAttribute('data-id');
+  Save();
+  RenderList();
+  RenderDetail();
+});
+document.getElementById('Detail').addEventListener('input', function (E) {
+  var Bf = E.target.getAttribute('data-bfield');
+  if (Bf) {
+    var B = ActiveBuilding();
+    if (!B) return;
+    B[Bf] = E.target.value;
+    B.updatedAt = Date.now();
+    if (Bf === 'name') {
+      var T = document.getElementById('TitleName');
+      if (T) T.textContent = E.target.value || 'Untitled building';
+      RenderList();
+    }
+    if (Bf === 'address') RenderList();
+    Save();
+    return;
+  }
+  var Cf = E.target.getAttribute('data-cfield');
+  if (Cf) {
+    var C = ActiveContact();
+    if (!C) return;
+    if (Cf === 'defaultMgmtPct') {
+      var Pv = parseFloat(E.target.value);
+      C.defaultMgmtPct = isFinite(Pv) ? Pv : null;
+    } else {
+      C[Cf] = E.target.value;
+    }
+    C.updatedAt = Date.now();
+    if (Cf === 'name' || Cf === 'company') {
+      var T2 = document.getElementById('TitleName');
+      if (T2 && Cf === 'name') T2.textContent = E.target.value || 'Unnamed';
+      RenderList();
+    }
+    Save();
+    return;
+  }
+  var Row = E.target.closest('[data-bcidx]');
+  if (Row) {
+    var Bb = ActiveBuilding();
+    if (!Bb) return;
+    var I = parseInt(Row.getAttribute('data-bcidx'), 10);
+    Bb.contacts = Bb.contacts || [];
+    if (Bb.contacts[I]) {
+      if (E.target.classList.contains('BcRole')) Bb.contacts[I].role = E.target.value;
+      if (E.target.classList.contains('BcName')) Bb.contacts[I].name = E.target.value;
+      if (E.target.classList.contains('BcPhone')) Bb.contacts[I].phone = E.target.value;
+      Bb.updatedAt = Date.now();
+      Save();
+    }
+  }
+});
+document.getElementById('Detail').addEventListener('click', function (E) {
+  if (E.target.closest('#AddBContactBtn')) {
+    var B = ActiveBuilding();
+    if (!B) return;
+    B.contacts = B.contacts || [];
+    B.contacts.push({
+      role: '',
+      name: '',
+      phone: '',
+      email: ''
+    });
+    B.updatedAt = Date.now();
+    Save();
+    RenderBuildingDetail();
+    return;
+  }
+  var Brm = E.target.closest('.BcRm');
+  if (Brm) {
+    var Bb = ActiveBuilding();
+    if (!Bb) return;
+    var I = parseInt(Brm.closest('[data-bcidx]').getAttribute('data-bcidx'), 10);
+    Bb.contacts.splice(I, 1);
+    Bb.updatedAt = Date.now();
+    Save();
+    RenderBuildingDetail();
+    return;
+  }
+  if (E.target.closest('#DelBuildingBtn')) {
+    var Db = ActiveBuilding();
+    if (!Db) return;
+    ConfirmDelete({
+      entity: 'building',
+      id: Db.id,
+      kindLabel: 'building',
+      label: Db.name || 'this building',
+      commit: function () {
+        Buildings = Buildings.filter(function (X) {
+          return X.id !== Db.id;
+        });
+        Units.forEach(function (U) {
+          if (U.buildingId === Db.id) U.buildingId = null;
+        });
+        ActiveBuildingId = Buildings.length ? Buildings[0].id : null;
+        Save();
+        RenderList();
+        RenderDetail();
+      }
+    });
+    return;
+  }
+  if (E.target.closest('#DelContactBtn')) {
+    var Dc = ActiveContact();
+    if (!Dc) return;
+    ConfirmDelete({
+      entity: 'contact',
+      id: Dc.id,
+      kindLabel: 'contact',
+      label: Dc.name || 'this contact',
+      commit: function () {
+        Contacts = Contacts.filter(function (X) {
+          return X.id !== Dc.id;
+        });
+        ActiveContactId = Contacts.length ? Contacts[0].id : null;
+        Save();
+        RenderList();
+        RenderDetail();
+      }
+    });
+    return;
+  }
+});
+document.getElementById('ExportBuildingsBtn').addEventListener('click', function () {
+  DownloadJson({
+    v: 1,
+    items: Buildings
+  }, 'VEYA_Buildings.json');
+});
+document.getElementById('ExportContactsBtn').addEventListener('click', function () {
+  DownloadJson({
+    v: 1,
+    items: Contacts
+  }, 'VEYA_Contacts.json');
+});
+function DownloadJson(Data, Filename) {
+  var BlobData = new Blob([JSON.stringify(Data, null, 2)], {
+    type: 'application/json'
+  });
+  var A = document.createElement('a');
+  A.href = URL.createObjectURL(BlobData);
+  A.download = Filename;
+  A.click();
+  URL.revokeObjectURL(A.href);
+  ShowToast('Exported');
+}
+document.getElementById('Search').addEventListener('input', function (E) {
+  Search = E.target.value;
+  RenderList();
+});
+document.getElementById('AddUnitBtn').addEventListener('click', function () {
+  if (View === 'buildings') {
+    var B = NewBuilding();
+    Buildings.push(B);
+    ActiveBuildingId = B.id;
+    Save();
+    RenderList();
+    RenderDetail();
+    var Bi = document.querySelector('#Detail input[data-bfield="name"]');
+    if (Bi) {
+      Bi.focus();
+      Bi.select();
+    }
+    return;
+  }
+  if (View === 'contacts') {
+    var C = NewContact();
+    Contacts.push(C);
+    ActiveContactId = C.id;
+    Save();
+    RenderList();
+    RenderDetail();
+    var Ci = document.querySelector('#Detail input[data-cfield="name"]');
+    if (Ci) {
+      Ci.focus();
+      Ci.select();
+    }
+    return;
+  }
+  var U = NewUnit();
+  Units.push(U);
+  ActiveId = U.id;
+  Save();
+  RenderList();
+  RenderDetail();
+  var Inp = document.querySelector('#Detail input[data-field="name"]');
+  if (Inp) {
+    Inp.focus();
+    Inp.select();
+  }
+});
+document.getElementById('Detail').addEventListener('input', function (E) {
+  var U = ActiveUnit();
+  if (!U) return;
+  var OlPath = E.target.getAttribute('data-ol');
+  if (OlPath && U.outlook) {
+    SetPath(U.outlook, OlPath, E.target.value);
+    Save();
+    UpdateOutlookResults();
+    RenderList();
+    return;
+  }
+  var Field = E.target.getAttribute('data-field');
+  if (Field) {
+    if (Field === 'sqft') {
+      var Sv = parseFloat(String(E.target.value).replace(/[^0-9.]/g, ''));
+      U.sqft = isFinite(Sv) && Sv > 0 ? Sv : null;
+    } else {
+      U[Field] = E.target.value;
+    }
+    if (Field === 'name') {
+      var T = document.getElementById('TitleName');
+      if (T) T.textContent = E.target.value || 'Untitled';
+      RenderList();
+    }
+    if (Field === 'address' || Field === 'unitNo') RenderList();
+    if (Field === 'buildingId') {
+      U.buildingId = E.target.value || null;
+      Save();
+      RenderList();
+      RenderDetail();
+      return;
+    }
+    Save();
+    return;
+  }
+  var Row = E.target.closest('.UpListingRow');
+  if (Row) {
+    var I = parseInt(Row.getAttribute('data-idx'), 10);
+    if (U.listings[I]) {
+      if (E.target.classList.contains('LPlatform')) U.listings[I].platform = E.target.value;
+      if (E.target.classList.contains('LUrl')) U.listings[I].url = E.target.value;
+      Save();
+    }
+  }
+});
+document.getElementById('Detail').addEventListener('click', function (E) {
+  var U = ActiveUnit();
+  if (!U) return;
+  if (E.target.closest('#StartOutlookBtn')) {
+    U.outlook = DefaultOutlook();
+    Save();
+    RenderList();
+    RenderDetail();
+    ShowToast('Outlook started — replace the example figures');
+    return;
+  }
+  if (E.target.closest('#RemoveOutlookBtn')) {
+    if (!confirm('Remove the income outlook for "' + (U.name || 'this unit') + '"? Its rates and assumptions will be deleted.')) return;
+    delete U.outlook;
+    Save();
+    RenderList();
+    RenderDetail();
+    ShowToast('Outlook removed');
+    return;
+  }
+  var Mb = E.target.closest('.OlMonth');
+  if (Mb && U.outlook) {
+    var Mi = parseInt(Mb.getAttribute('data-m'), 10);
+    var Next = SeasonNext[U.outlook.months[Mi]] || 'peak';
+    U.outlook.months[Mi] = Next;
+    PaintMonth(Mb, Mi, Next);
+    Save();
+    UpdateOutlookResults();
+    RenderList();
+    return;
+  }
+  if (E.target.closest('#AddListingBtn')) {
+    U.listings = U.listings || [];
+    U.listings.push({
+      platform: '',
+      url: ''
+    });
+    Save();
+    RenderDetail();
+    return;
+  }
+  if (E.target.closest('#DelUnitBtn')) {
+    ConfirmDelete({
+      entity: 'unit',
+      id: U.id,
+      kindLabel: 'unit',
+      label: D.unitLabel(U) || U.name || 'this unit',
+      commit: function () {
+        Units = Units.filter(function (X) {
+          return X.id !== U.id;
+        });
+        ActiveId = Units.length ? Units[0].id : null;
+        Save();
+        RenderList();
+        RenderDetail();
+      }
+    });
+    return;
+  }
+  var Rm = E.target.closest('.LRm');
+  if (Rm) {
+    var I = parseInt(Rm.closest('.UpListingRow').getAttribute('data-idx'), 10);
+    U.listings.splice(I, 1);
+    Save();
+    RenderDetail();
+  }
+});
+document.getElementById('ExportBtn').addEventListener('click', function () {
+  var BlobData = new Blob([JSON.stringify(Units, null, 2)], {
+    type: 'application/json'
+  });
+  var A = document.createElement('a');
+  A.href = URL.createObjectURL(BlobData);
+  A.download = 'VEYA_Unit_Profiles.json';
+  A.click();
+  URL.revokeObjectURL(A.href);
+  ShowToast('Exported');
+});
+document.getElementById('ImportBtn').addEventListener('click', function () {
+  document.getElementById('ImportInput').click();
+});
+document.getElementById('ImportInput').addEventListener('change', function (E) {
+  var File = E.target.files[0];
+  if (!File) return;
+  var Reader = new FileReader();
+  Reader.onload = function () {
+    try {
+      var Arr = JSON.parse(Reader.result);
+      if (!Array.isArray(Arr)) throw new Error('bad');
+      Arr.forEach(function (U) {
+        if (!U.id) U.id = Uid();
+        U.listings = U.listings || [];
+      });
+      Units = Arr;
+      ActiveId = Units.length ? Units[0].id : null;
+      NormalizeUnits();
+      Save();
+      RenderList();
+      RenderDetail();
+      ShowToast('Imported ' + Units.length + ' units');
+    } catch (Err) {
+      alert('Could not read that file — expected a VEYA Unit Profiles JSON export.');
+    }
+  };
+  Reader.readAsText(File);
+  E.target.value = '';
+});
+var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+var MonthDays = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+var SEASONS = [{
+  key: 'peak',
+  name: 'Peak'
+}, {
+  key: 'shoulder',
+  name: 'Shoulder'
+}, {
+  key: 'low',
+  name: 'Low'
+}];
+var SeasonName = {
+  peak: 'Peak',
+  shoulder: 'Shoulder',
+  low: 'Low'
+};
+var SeasonShort = {
+  peak: 'Peak',
+  shoulder: 'Shld',
+  low: 'Low'
+};
+var SeasonNext = {
+  peak: 'shoulder',
+  shoulder: 'low',
+  low: 'peak'
+};
+function DefaultOutlook() {
+  return {
+    bedrooms: '',
+    bathrooms: '',
+    sleeps: '',
+    summary: '',
+    seasons: {
+      peak: {
+        rate: 220,
+        occ: 85
+      },
+      shoulder: {
+        rate: 170,
+        occ: 70
+      },
+      low: {
+        rate: 130,
+        occ: 55
+      }
+    },
+    months: ['low', 'low', 'low', 'low', 'shoulder', 'peak', 'peak', 'peak', 'shoulder', 'shoulder', 'low', 'shoulder'],
+    avgStay: 3,
+    cleanFee: 90,
+    cleanCost: 75,
+    comm: 3,
+    mgmt: 20
+  };
+}
+function Numv(V) {
+  var X = parseFloat(V);
+  return isFinite(X) ? X : 0;
+}
+function Money0(V) {
+  var R = Math.round(V);
+  return (R < 0 ? '−$' : '$') + Math.abs(R).toLocaleString('en-US');
+}
+function Pct0(V) {
+  return Math.round(V) + '%';
+}
+function SetPath(Obj, Path, Val) {
+  var Parts = Path.split('.'),
+    O = Obj;
+  for (var I = 0; I < Parts.length - 1; I++) {
+    if (typeof O[Parts[I]] !== 'object' || !O[Parts[I]]) O[Parts[I]] = {};
+    O = O[Parts[I]];
+  }
+  O[Parts[Parts.length - 1]] = Val;
+}
+function GetPath(Obj, Path) {
+  return Path.split('.').reduce(function (O, K) {
+    return O == null ? undefined : O[K];
+  }, Obj);
+}
+function ComputeOutlook(O) {
+  var Stay = Math.max(1, Numv(O.avgStay) || 1);
+  var Rows = MONTHS.map(function (Label, I) {
+    var Key = SeasonName[O.months && O.months[I]] ? O.months[I] : 'low';
+    var S = O.seasons && O.seasons[Key] || {};
+    var Rate = Math.max(0, Numv(S.rate)),
+      Occ = Math.min(100, Math.max(0, Numv(S.occ)));
+    var Nights = MonthDays[I] * Occ / 100,
+      Stays = Nights / Stay;
+    var Accom = Rate * Nights;
+    var Gross = Accom + Stays * Math.max(0, Numv(O.cleanFee));
+    var Comm = Gross * Math.max(0, Numv(O.comm)) / 100;
+    var Mgmt = Accom * Math.max(0, Numv(O.mgmt)) / 100;
+    var Clean = Stays * Math.max(0, Numv(O.cleanCost));
+    return {
+      label: Label,
+      season: Key,
+      rate: Rate,
+      occ: Occ,
+      nights: Nights,
+      accom: Accom,
+      gross: Gross,
+      comm: Comm,
+      mgmt: Mgmt,
+      clean: Clean,
+      fees: Comm + Mgmt + Clean,
+      owner: Gross - Comm - Mgmt - Clean
+    };
+  });
+  var T = {
+    nights: 0,
+    accom: 0,
+    gross: 0,
+    comm: 0,
+    mgmt: 0,
+    clean: 0,
+    owner: 0
+  };
+  Rows.forEach(function (R) {
+    for (var K in T) T[K] += R[K];
+  });
+  T.adr = T.nights ? T.accom / T.nights : 0;
+  T.occ = 100 * T.nights / 365;
+  var Seasons = SEASONS.map(function (S) {
+    var Rs = Rows.filter(function (R) {
+      return R.season === S.key;
+    });
+    var Src = O.seasons && O.seasons[S.key] || {};
+    var A = {
+      key: S.key,
+      name: S.name,
+      months: Rs.map(function (R) {
+        return R.label;
+      }),
+      rate: Math.max(0, Numv(Src.rate)),
+      occ: Math.min(100, Math.max(0, Numv(Src.occ))),
+      nights: 0,
+      gross: 0,
+      owner: 0
+    };
+    Rs.forEach(function (R) {
+      A.nights += R.nights;
+      A.gross += R.gross;
+      A.owner += R.owner;
+    });
+    return A;
+  });
+  return {
+    rows: Rows,
+    t: T,
+    seasons: Seasons
+  };
+}
+function NiceStep(Raw) {
+  if (Raw <= 0) return 250;
+  var P = Math.pow(10, Math.floor(Math.log(Raw) / Math.LN10)),
+    M = Raw / P;
+  return (M <= 1 ? 1 : M <= 2 ? 2 : M <= 2.5 ? 2.5 : M <= 5 ? 5 : 10) * P;
+}
+function AxisMoney(V, Compact) {
+  if (!Compact) return '$' + Math.round(V).toLocaleString('en-US');
+  return '$' + (Math.round(V / 100) / 10).toLocaleString('en-US') + 'K';
+}
+function RoundTopPath(X, Y, W, H, R) {
+  R = Math.min(R, H, W / 2);
+  return 'M' + X + ',' + (Y + H) + 'V' + (Y + R) + 'Q' + X + ',' + Y + ' ' + (X + R) + ',' + Y + 'H' + (X + W - R) + 'Q' + (X + W) + ',' + Y + ' ' + (X + W) + ',' + (Y + R) + 'V' + (Y + H) + 'Z';
+}
+function ChartSvg(Rows, Interactive) {
+  var W = 720,
+    H = 272,
+    L = 60,
+    R = 10,
+    T = 26,
+    B = 46,
+    Pw = W - L - R,
+    Ph = H - T - B;
+  var MaxG = Math.max.apply(null, Rows.map(function (R) {
+    return R.gross;
+  }));
+  var Step = NiceStep(MaxG / 4),
+    Max = Math.max(Step, Math.ceil(MaxG / Step) * Step);
+  var Compact = Max >= 10000;
+  function Y(V) {
+    return T + Ph * (1 - V / Max);
+  }
+  var Band = Pw / 12,
+    Bw = Math.min(24, Band * 0.56),
+    Base = Y(0);
+  var Peak = 0;
+  Rows.forEach(function (R, I) {
+    if (R.gross > Rows[Peak].gross) Peak = I;
+  });
+  var S = '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Projected revenue by month, January to December, split into owner net and fees and costs. Values are listed in the tables.">';
+  for (var V = 0; V <= Max + 1e-6; V += Step) {
+    var Yy = Y(V).toFixed(1);
+    S += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + Yy + '" y2="' + Yy + '" style="stroke:var(--ol-grid)" stroke-width="1"/>' + '<text x="' + (L - 8) + '" y="' + (+Yy + 4) + '" text-anchor="end" font-size="11" style="fill:var(--ol-axis)">' + AxisMoney(V, Compact) + '</text>';
+  }
+  Rows.forEach(function (R, I) {
+    var Cx = L + Band * I + Band / 2,
+      X = (Cx - Bw / 2).toFixed(1);
+    var Own = Math.max(0, R.owner),
+      Fees = Math.max(0, R.gross - Own);
+    var Segs = [{
+      h: Base - Y(Own),
+      c: '--ol-s1'
+    }, {
+      h: Base - Y(Own + Fees) - (Base - Y(Own)),
+      c: '--ol-s2'
+    }].filter(function (G) {
+      return G.h > 0.5;
+    });
+    var Top = Base;
+    Segs.forEach(function (G, Gi) {
+      var H = G.h;
+      if (Gi > 0) {
+        Top -= 2;
+        H = Math.max(0, H - 2);
+      }
+      var YTop = Top - H;
+      if (H > 0) {
+        S += Gi === Segs.length - 1 ? '<path d="' + RoundTopPath(+X, +YTop.toFixed(1), +Bw.toFixed(1), +H.toFixed(1), 4) + '" style="fill:var(' + G.c + ')"/>' : '<rect x="' + X + '" y="' + YTop.toFixed(1) + '" width="' + Bw.toFixed(1) + '" height="' + H.toFixed(1) + '" style="fill:var(' + G.c + ')"/>';
+      }
+      Top = YTop;
+    });
+    S += '<text x="' + Cx.toFixed(1) + '" y="' + (H - B + 17) + '" text-anchor="middle" font-size="11.5" font-weight="600" style="fill:var(--ol-text)">' + R.label + '</text>' + '<text x="' + Cx.toFixed(1) + '" y="' + (H - B + 32) + '" text-anchor="middle" font-size="10" style="fill:var(--ol-axis)">' + SeasonShort[R.season] + '</text>';
+    if (I === Peak && R.gross > 0) {
+      S += '<text x="' + Cx.toFixed(1) + '" y="' + (Y(R.gross) - 8).toFixed(1) + '" text-anchor="middle" font-size="11" font-weight="700" style="fill:var(--ol-text)">' + AxisMoney(R.gross, R.gross >= 10000) + '</text>';
+    }
+    if (Interactive) S += '<rect class="OlHit" data-i="' + I + '" x="' + (L + Band * I).toFixed(1) + '" y="' + T + '" width="' + Band.toFixed(1) + '" height="' + (Ph + B) + '" fill="transparent"/>';
+  });
+  return S + '</svg>';
+}
+function BreakdownTable(C, Cls) {
+  var T = C.t;
+  function R(Label, V, Total) {
+    return '<tr' + (Total ? ' class="IsTotal"' : '') + '><td>' + Label + '</td><td class="Num">' + Money0(V) + '</td><td class="Num">' + (T.gross ? Pct0(100 * Math.abs(V) / T.gross) : '—') + '</td></tr>';
+  }
+  return '<table class="' + VeyaName(Cls) + '"><thead><tr><th>12-month projection</th><th class="Num">Amount</th><th class="Num">Of gross</th></tr></thead><tbody>' + R('Gross revenue (stays + cleaning fees)', T.gross) + R('Platform commission', -T.comm) + R('Management fee', -T.mgmt) + R('Cleaning costs', -T.clean) + R('Owner net income', T.owner, true) + '</tbody></table>';
+}
+function SeasonTable(C, Cls) {
+  var Body = C.seasons.map(function (S) {
+    return '<tr><td>' + S.name + '</td><td>' + (S.months.length ? S.months.join(', ') : '—') + '</td><td class="Num">' + Money0(S.rate) + '</td><td class="Num">' + Pct0(S.occ) + '</td><td class="Num">' + Math.round(S.nights) + '</td><td class="Num">' + Money0(S.gross) + '</td><td class="Num">' + Money0(S.owner) + '</td></tr>';
+  }).join('');
+  var T = C.t;
+  return '<table class="' + VeyaName(Cls) + '"><thead><tr><th>Season</th><th>Months</th><th class="Num">Nightly rate</th><th class="Num">Occupancy</th><th class="Num">Nights</th><th class="Num">Gross</th><th class="Num">Owner net</th></tr></thead><tbody>' + Body + '</tbody><tfoot><tr><td>Year</td><td>12 months</td><td class="Num">' + Money0(T.adr) + ' avg</td><td class="Num">' + Pct0(T.occ) + '</td><td class="Num">' + Math.round(T.nights) + '</td><td class="Num">' + Money0(T.gross) + '</td><td class="Num">' + Money0(T.owner) + '</td></tr></tfoot></table>';
+}
+function MonthTable(C, Cls) {
+  var Body = C.rows.map(function (R) {
+    return '<tr><td>' + R.label + '</td><td>' + SeasonName[R.season] + '</td><td class="Num">' + Money0(R.rate) + '</td><td class="Num">' + Pct0(R.occ) + '</td><td class="Num">' + Math.round(R.nights) + '</td><td class="Num">' + Money0(R.gross) + '</td><td class="Num">' + Money0(R.owner) + '</td></tr>';
+  }).join('');
+  var T = C.t;
+  return '<table class="' + VeyaName(Cls) + '"><thead><tr><th>Month</th><th>Season</th><th class="Num">Nightly rate</th><th class="Num">Occupancy</th><th class="Num">Nights</th><th class="Num">Gross</th><th class="Num">Owner net</th></tr></thead><tbody>' + Body + '</tbody><tfoot><tr><td>Total</td><td></td><td class="Num">' + Money0(T.adr) + ' avg</td><td class="Num">' + Pct0(T.occ) + '</td><td class="Num">' + Math.round(T.nights) + '</td><td class="Num">' + Money0(T.gross) + '</td><td class="Num">' + Money0(T.owner) + '</td></tr></tfoot></table>';
+}
+function KpiList(C) {
+  var T = C.t;
+  return [{
+    l: 'Projected gross revenue',
+    v: Money0(T.gross),
+    s: '12 months, before fees'
+  }, {
+    l: 'Projected owner net',
+    v: Money0(T.owner),
+    s: (T.gross ? Pct0(100 * T.owner / T.gross) : '0%') + ' of gross',
+    key: true
+  }, {
+    l: 'Average nightly rate',
+    v: Money0(T.adr),
+    s: 'weighted by nights booked'
+  }, {
+    l: 'Occupancy',
+    v: Pct0(T.occ),
+    s: Math.round(T.nights) + ' of 365 nights'
+  }];
+}
+var OlLast = null;
+function OlNum(Label, Path, O, Attrs) {
+  var V = GetPath(O, Path);
+  return '<label class="UpField">' + Label + '<input type="number" inputmode="decimal" min="0" ' + (Attrs || 'step="any"') + ' data-ol="' + Path + '" value="' + Esc(V == null ? '' : V) + '"></label>';
+}
+function OlText(Label, Path, O, Ph) {
+  return '<label class="UpField">' + Label + '<input type="text" data-ol="' + Path + '" value="' + Esc(GetPath(O, Path) || '') + '" placeholder="' + (Ph || '') + '"></label>';
+}
+function MonthLabel(I, Key) {
+  return MONTHS[I] + ': ' + SeasonName[Key] + ' season. Activate to change.';
+}
+function PaintMonth(Btn, I, Key) {
+  Btn.setAttribute('data-s', Key);
+  Btn.setAttribute('aria-label', MonthLabel(I, Key));
+  Btn.querySelector('span').textContent = SeasonName[Key];
+}
+function RenderOutlook() {
+  var U = ActiveUnit(),
+    El = document.getElementById('Detail');
+  OlLast = null;
+  if (!U) {
+    El.innerHTML = '<div class="UpEmptyState"><h2>No unit selected</h2><p>Pick a unit from the directory to build its income outlook.</p></div>';
+    return;
+  }
+  var Head = '<div class="UpDetailTitle"><div><h1>' + (Esc(U.name) || 'Untitled') + '</h1><div class="OlHeadSub">Income Outlook · 12-month projection</div></div>' + (U.outlook ? '<button type="button" class="Btn BtnDanger BtnSm" id="RemoveOutlookBtn">Remove outlook</button>' : '') + '</div>';
+  if (!U.outlook) {
+    El.innerHTML = Head + '<div class="UpEmptyState"><h2>No income outlook yet</h2><p>Add seasonal rates, occupancy and costs to project this unit’s income for the year, then print an investor-ready outlook. It starts with example figures for you to replace.</p><button type="button" class="Btn BtnPrimary" id="StartOutlookBtn" style="margin-top:18px">Start income outlook</button></div>';
+    return;
+  }
+  var O = U.outlook;
+  if (!Array.isArray(O.months) || O.months.length !== 12) O.months = DefaultOutlook().months;
+  var SeasonsHtml = SEASONS.map(function (S) {
+    return '<div class="OlSeasonRow"><div class="OlSeasonRowName">' + S.name + '<small id="' + ('OlCount' + VeyaName(S.key)) + '"></small></div>' + OlNum('Rate / night ($)', 'seasons.' + S.key + '.rate', O, 'step="1"') + OlNum('Occupancy (%)', 'seasons.' + S.key + '.occ', O, 'max="100" step="1"') + '</div>';
+  }).join('');
+  var MonthsHtml = MONTHS.map(function (M, I) {
+    var K = O.months[I];
+    return '<button type="button" class="OlMonth" data-m="' + I + '" data-s="' + K + '" aria-label="' + MonthLabel(I, K) + '"><b>' + M + '</b><span>' + SeasonName[K] + '</span></button>';
+  }).join('');
+  El.innerHTML = Head + '<div class="OlLayout"><div class="OlInputs"><div class="UpSection"><div class="UpSectionLabel">Seasonal rates</div><p class="OlHint">The nightly rate and expected occupancy for each season.</p>' + SeasonsHtml + '</div><div class="UpSection"><div class="UpSectionLabel">Season calendar</div><p class="OlHint">Click a month to switch it between Peak, Shoulder and Low.</p><div class="OlMonths">' + MonthsHtml + '</div></div><div class="UpSection"><div class="UpSectionLabel">Costs &amp; assumptions</div><p class="OlHint">Same formulas as the Rate &amp; Payout Calculator. Guest taxes are passed through, so they’re left out.</p><div class="UpGrid">' + OlNum('Average stay (nights)', 'avgStay', O, 'step="0.5"') + OlNum('Cleaning fee charged ($)', 'cleanFee', O, 'step="1"') + '</div><div class="UpGrid" style="margin-top:14px">' + OlNum('Cleaning cost / stay ($)', 'cleanCost', O, 'step="1"') + OlNum('Platform commission (%)', 'comm', O, 'max="100" step="0.5"') + '</div><div class="UpGrid" style="margin-top:14px">' + OlNum('Management fee (%)', 'mgmt', O, 'max="100" step="0.5"') + '<div></div></div></div><div class="UpSection"><div class="UpSectionLabel">Investor details</div><p class="OlHint">Shown on the printed outlook. Access codes, Wi-Fi and owner contact are never printed here.</p><div class="UpGrid3">' + OlText('Bedrooms', 'bedrooms', O, '2') + OlText('Bathrooms', 'bathrooms', O, '1') + OlText('Sleeps', 'sleeps', O, '4') + '</div><label class="UpField" style="margin-top:14px">Summary<textarea data-ol="summary" placeholder="A short description for investors — location, highlights, guest appeal…">' + Esc(O.summary || '') + '</textarea></label></div></div><div class="OlResults" id="OlResults"></div></div>';
+  UpdateOutlookResults();
+}
+function UpdateOutlookResults() {
+  var U = ActiveUnit(),
+    Box = document.getElementById('OlResults');
+  if (View !== 'outlook' || !U || !U.outlook || !Box) return;
+  var C = ComputeOutlook(U.outlook);
+  OlLast = C;
+  C.seasons.forEach(function (S) {
+    var N = document.getElementById('OlCount' + VeyaName(S.key));
+    if (N) N.textContent = S.months.length + (S.months.length === 1 ? ' month' : ' months');
+  });
+  Box.innerHTML = '<div class="OlKpis">' + KpiList(C).map(function (K) {
+    return '<div class="' + ('OlKpi' + (K.key ? ' IsKey' : '')) + '"><div class="OlKpiLabel">' + K.l + '</div><div class="OlKpiValue">' + K.v + '</div><div class="OlKpiSub">' + K.s + '</div></div>';
+  }).join('') + '</div><div class="OlCard"><h3 class="OlCardTitle">Monthly projected revenue</h3><p class="OlCardSub">Each column is a month’s gross revenue, split into what the owner keeps and what goes to fees and costs. Hover a month for details.</p><div class="OlLegend"><span class="OlKey"><i style="background:var(--ol-s1)"></i>Owner net</span><span class="OlKey"><i style="background:var(--ol-s2)"></i>Fees &amp; costs</span></div><div class="OlChart" id="OlChart">' + ChartSvg(C.rows, true) + '<div class="OlTip" id="OlTip" role="status"></div></div></div><div class="OlCard"><h3 class="OlCardTitle">Where the revenue goes</h3><p class="OlCardSub">Management fee is your income from this unit.</p><div class="OlTableWrap">' + BreakdownTable(C, 'ol-table') + '</div></div><div class="OlCard"><h3 class="OlCardTitle">By season</h3><div class="OlTableWrap" style="margin-top:10px">' + SeasonTable(C, 'ol-table') + '</div></div><div class="OlCard"><details class="OlDetails"><summary>Month by month</summary><div class="OlTableWrap">' + MonthTable(C, 'ol-table') + '</div></details></div>';
+  UpdateActionBar();
+}
+document.getElementById('Detail').addEventListener('mousemove', function (E) {
+  var Tip = document.getElementById('OlTip');
+  if (!Tip) return;
+  var Hit = E.target.closest && E.target.closest('.OlHit');
+  if (!Hit || !OlLast) {
+    Tip.classList.remove('IsOn');
+    return;
+  }
+  var R = OlLast.rows[+Hit.getAttribute('data-i')];
+  Tip.innerHTML = '<div class="OlTipHead">' + R.label + ' · ' + SeasonName[R.season] + ' season</div><div class="OlTipRow"><span>Nightly rate</span><span>' + Money0(R.rate) + '</span></div><div class="OlTipRow"><span>Occupancy</span><span>' + Pct0(R.occ) + ' · ' + Math.round(R.nights) + ' nights</span></div><div class="OlTipRow"><span>Gross revenue</span><span>' + Money0(R.gross) + '</span></div><div class="OlTipRow"><span><i style="background:var(--ol-s1)"></i>Owner net</span><span>' + Money0(R.owner) + '</span></div><div class="OlTipRow"><span><i style="background:var(--ol-s2)"></i>Fees &amp; costs</span><span>' + Money0(R.fees) + '</span></div>';
+  var Wrap = document.getElementById('OlChart').getBoundingClientRect();
+  var X = E.clientX - Wrap.left + 16,
+    Yv = E.clientY - Wrap.top + 12;
+  if (X + Tip.offsetWidth > Wrap.width) X = E.clientX - Wrap.left - Tip.offsetWidth - 16;
+  Tip.style.transform = 'translate(' + Math.max(0, X) + 'px,' + Math.max(0, Math.min(Yv, Wrap.height - Tip.offsetHeight)) + 'px)';
+  Tip.classList.add('IsOn');
+});
+document.getElementById('Detail').addEventListener('mouseleave', function () {
+  var Tip = document.getElementById('OlTip');
+  if (Tip) Tip.classList.remove('IsOn');
+});
+function CompanyName() {
+  try {
+    return (Veya.store.AppSettings().companyName || '').trim();
+  } catch (E) {
+    return '';
+  }
+}
+function OutlookSheetHtml(U) {
+  var O = U.outlook,
+    C = ComputeOutlook(O),
+    Co = CompanyName();
+  var DateValue = new Date().toLocaleDateString(undefined, {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+  var Facts = [['Bedrooms', O.bedrooms], ['Bathrooms', O.bathrooms], ['Sleeps', O.sleeps]].filter(function (F) {
+    return String(F[1] || '').trim();
+  }).map(function (F) {
+    return '<span>' + F[0] + ' <b>' + Esc(F[1]) + '</b></span>';
+  }).join('');
+  var Listings = (U.listings || []).filter(function (L) {
+    return L.platform || L.url;
+  }).map(function (L) {
+    return '<div class="FsFv">' + (Esc(L.platform) || 'Listing') + (L.url ? ': ' + Esc(L.url) : '') + '</div>';
+  }).join('');
+  var Assumptions = '<table class="FsOlTable"><tbody><tr><td>Average stay</td><td class="Num">' + Numv(O.avgStay) + ' nights</td></tr><tr><td>Cleaning fee charged</td><td class="Num">' + Money0(Numv(O.cleanFee)) + ' / stay</td></tr><tr><td>Cleaning cost</td><td class="Num">' + Money0(Numv(O.cleanCost)) + ' / stay</td></tr><tr><td>Platform commission</td><td class="Num">' + Numv(O.comm) + '% of gross</td></tr><tr><td>Management fee</td><td class="Num">' + Numv(O.mgmt) + '% of stay revenue</td></tr></tbody></table>';
+  return '<div class="FsPage"><div class="FsHead">' + Veya.store.BrandImg('../../assets/veya-logo.svg') + '<div><div class="FsBrand">' + Veya.store.BrandName() + '</div><div class="FsSub">Income Outlook</div></div><div class="FsOlMeta">' + (Co ? 'Prepared by ' + Esc(Co) + '<br>' : '') + DateValue + '<br>12-month projection</div></div><div class="FsUnit">' + (Esc(U.name) || 'Unit') + '</div><div class="FsAddr">' + (Esc(U.address) || '') + (U.cityline ? ' · ' + Esc(U.cityline) : '') + '</div>' + (Facts ? '<div class="FsOlFacts">' + Facts + '</div>' : '') + (O.summary ? '<div class="FsText" style="margin-bottom:6px">' + Esc(O.summary) + '</div>' : '') + '<div class="FsOlBlock"><div class="FsSecTitle">Projected annual performance</div><div class="FsOlKpis">' + KpiList(C).map(function (K) {
+    return '<div class="' + ('FsOlKpi' + (K.key ? ' IsKey' : '')) + '"><div class="FsOlKpiL">' + K.l + '</div><div class="FsOlKpiV">' + K.v + '</div><div class="FsOlKpiS">' + K.s + '</div></div>';
+  }).join('') + '</div></div><div class="FsOlBlock"><div class="FsSecTitle">Monthly projected revenue</div><div class="FsOlLegend"><span><i style="background:#257de0"></i>Owner net</span><span><i style="background:#f47230"></i>Fees &amp; costs</span></div><div class="FsOlChart">' + ChartSvg(C.rows, false) + '</div></div><div class="FsOlTwo FsOlBlock"><div><div class="FsSecTitle">Where the revenue goes</div>' + BreakdownTable(C, 'fs-ol-table') + '</div><div><div class="FsSecTitle">Assumptions</div>' + Assumptions + '</div></div><div class="FsOlBlock"><div class="FsSecTitle">By season</div>' + SeasonTable(C, 'fs-ol-table') + '</div><div class="FsOlBlock"><div class="FsSecTitle">Month by month</div>' + MonthTable(C, 'fs-ol-table') + '</div>' + (Listings ? '<div class="FsOlBlock"><div class="FsSecTitle">Listed on</div>' + Listings + '</div>' : '') + '<div class="FsOlDisclaimer">Projections are estimates based on the assumptions shown and are not a guarantee of future income. Actual results vary with demand, pricing and operating costs. Taxes collected from guests are remitted separately and are excluded from these figures.</div></div>';
+}
+function ByName(A, B) {
+  return String(A.name || '').localeCompare(String(B.name || ''), undefined, {
+    numeric: true,
+    sensitivity: 'base'
+  });
+}
+document.getElementById('PrintOutlookBtn').addEventListener('click', function () {
+  var U = ActiveUnit();
+  if (!U || !U.outlook) {
+    alert('Start an outlook for this unit first.');
+    return;
+  }
+  PrintSheets([U], OutlookSheetHtml);
+});
+document.getElementById('PrintAllOutlooksBtn').addEventListener('click', function () {
+  var List = Units.filter(function (U) {
+    return U.outlook;
+  });
+  if (!List.length) {
+    alert('No units have an outlook yet.');
+    return;
+  }
+  PrintSheets(List.sort(ByName), OutlookSheetHtml);
+});
+function FactSheetHtml(U) {
+  var Listings = (U.listings || []).filter(function (L) {
+    return L.platform || L.url;
+  }).map(function (L) {
+    return '<div class="FsFv">' + (Esc(L.platform) || 'Listing') + ': ' + Esc(L.url) + '</div>';
+  }).join('') || '<div class="FsFv">—</div>';
+  function Row(L, V) {
+    return '<div><div class="FsFl">' + L + '</div><div class="FsFv">' + (Esc(V) || '—') + '</div></div>';
+  }
+  return '<div class="FsPage"><div class="FsHead">' + Veya.store.BrandImg('../../assets/veya-logo.svg') + '<div><div class="FsBrand">' + Veya.store.BrandName() + '</div><div class="FsSub">Unit Fact Sheet</div></div></div><div class="FsUnit">' + (Esc(U.name) || 'Unit') + '</div><div class="FsAddr">' + (Esc(U.address) || '') + (U.cityline ? ' · ' + Esc(U.cityline) : '') + '</div><div class="FsSecTitle">Access</div><div class="FsGrid">' + Row('Wi-Fi network', U.wifiNet) + Row('Wi-Fi password', U.wifiPass) + Row('Lock type', U.lockType) + Row('Entry code', U.lockCode) + Row('Parking stall', U.parking) + '</div><div class="FsSecTitle">Ownership</div><div class="FsGrid">' + Row('Owner', U.owner) + Row('Owner contact', U.ownerContact) + '</div><div class="FsSecTitle">Platform listings</div>' + Listings + (U.quirks ? '<div class="FsSecTitle">Quirks</div><div class="FsText">' + Esc(U.quirks) + '</div>' : '') + (U.notes ? '<div class="FsSecTitle">Notes</div><div class="FsText">' + Esc(U.notes) + '</div>' : '') + '</div>';
+}
+function PrintSheets(List, ToHtml) {
+  document.getElementById('FactSheet').innerHTML = List.map(ToHtml || FactSheetHtml).join('');
+  Veya.print.open({
+    title: Veya.print.DocName(List.length === 1 ? 'Unit ' + (List[0].name || List[0].unit || '') : 'Unit Fact Sheets'),
+    build: Veya.print.FromElement('#factSheet'),
+    paper: {
+      width: 'letter',
+      margin: '14mm'
+    }
+  });
+}
+document.getElementById('PrintBtn').addEventListener('click', function () {
+  var U = ActiveUnit();
+  if (!U) {
+    alert('Select a unit first.');
+    return;
+  }
+  PrintSheets([U]);
+});
+document.getElementById('PrintAllBtn').addEventListener('click', function () {
+  if (!Units.length) {
+    alert('No units to print yet.');
+    return;
+  }
+  PrintSheets(Units.slice().sort(ByName));
+});
+function ShowToast(Msg, IsError) {
+  var T = document.getElementById('Toast');
+  T.textContent = Msg;
+  T.style.display = 'inline-block';
+  T.style.color = IsError ? 'var(--c-danger)' : '';
+  T.style.borderColor = IsError ? 'var(--c-danger)' : '';
+  setTimeout(function () {
+    T.style.display = 'none';
+  }, IsError ? 5000 : 2000);
+}
+var IsMobile = window.innerWidth <= 768;
+function ToggleSidebar() {
+  var S = document.getElementById('Sidebar');
+  if (window.innerWidth <= 768) {
+    var Open = S.classList.toggle('IsOpen');
+    document.getElementById('SidebarBackdrop').classList.toggle('IsOpen', Open);
+  } else S.classList.toggle('IsCollapsed');
+}
+function CloseSidebar() {
+  document.getElementById('Sidebar').classList.remove('IsOpen');
+  document.getElementById('SidebarBackdrop').classList.remove('IsOpen');
+}
+document.getElementById('SidebarBackdrop').addEventListener('click', CloseSidebar);
+if (!ActiveId && Units.length) ActiveId = Units[0].id;
+if (!ActiveBuilding() && Buildings.length) ActiveBuildingId = Buildings[0].id;
+if (!ActiveContact() && Contacts.length) ActiveContactId = Contacts[0].id;
+Veya.store.OnWriteFail(function (E) {
+  ShowToast('Storage full — "' + E.key + '" was not saved', true);
+});
+SetView(View);
+</script>
+</body>
+</html>

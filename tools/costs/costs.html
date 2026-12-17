@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEYA Costs</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="../../ui/ops.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/settings.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+<script src="../../core/veya-data.js"></script>
+<script src="../../core/veya-ui.js"></script>
+<script src="../../core/people.js"></script>
+<script src="../../core/ops.js"></script>
+</head>
+<body>
+
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+  <nav class="Sidebar" id="Sidebar" aria-label="Costs navigation">
+    <div class="SidebarBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Costs</span>
+    </div>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Costs</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <button class="NavItem" data-view="waiting">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>
+              <span class="NavItemLabel">Waiting for Approval</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem IsActive" data-view="all">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></span>
+              <span class="NavItemLabel">All Costs</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="pay">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></span>
+              <span class="NavItemLabel">To Pay</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="year">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></span>
+              <span class="NavItemLabel">Year-End Contractors</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Related</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <a class="NavItem" href="../work-orders/work-orders.html">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+              <span class="NavItemLabel">Work Orders</span>
+            </a>
+          </li>
+          <li>
+            <a class="NavItem" href="../statements/statements.html">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span>
+              <span class="NavItemLabel">Owner Statements</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible" id="BcPage">Costs</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+        <div class="OpBody">
+          <div class="OpInner" id="Content"></div>
+        </div>
+
+        <div class="ActionBar">
+          <button type="button" class="Btn BtnPrimary" id="AddReceiptBtn">+ Receipt</button>
+          <button type="button" class="Btn BtnGhost" id="AddBillBtn">+ Contractor Bill</button>
+          <button type="button" class="Btn BtnGhost" id="PrintBtn">Print</button>
+          <button type="button" class="Btn BtnGhost" id="CsvBtn">Export CSV</button>
+          <span class="Toast" id="Toast"></span>
+        </div>
+
+        <div id="PrintArea"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<input type="file" id="FileInput" accept="image/*,.pdf,application/pdf" hidden>
+
+<script>
+var Ops = Veya.ops,
+  Costs = Ops.costs,
+  Jobs = Ops.jobs,
+  People = Veya.people;
+var D = Veya.data,
+  UI = Veya.ui,
+  DT = Veya.dates,
+  Money = Veya.money;
+var Store = Veya.store.Ns('costs');
+var VIEWS = {
+  waiting: 'Waiting for Approval',
+  all: 'All Costs',
+  pay: 'To Pay',
+  year: 'Year-End Contractors'
+};
+var HashView = String(location.hash || '').replace('#', '');
+var View = VIEWS[HashView] ? HashView : VIEWS[Store.get('view', 'all')] ? Store.get('view', 'all') : 'all';
+var Filter = {
+  state: 'all',
+  period: 'this-year',
+  unit: '',
+  category: '',
+  mine: !People.canManage() && !!Veya.store.workspace.info(),
+  q: ''
+};
+var Year = new Date().getFullYear();
+var SortKey = 'date',
+  SortDir = -1;
+var Ed = null;
+var PAY_METHODS = [['e-transfer', 'e-Transfer'], ['bank', 'Bank transfer / EFT'], ['cheque', 'Cheque'], ['card', 'Company card'], ['cash', 'Cash'], ['other', 'Other']];
+
+function Esc(S) {
+  return String(S == null ? '' : S).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function Opts(List, Cur) {
+  return List.map(function (X) {
+    return '<option value="' + Esc(X[0]) + '"' + (String(Cur) === String(X[0]) ? ' selected' : '') + '>' + Esc(X[1]) + '</option>';
+  }).join('');
+}
+function DayOf(Ms) {
+  if (!Ms) return '';
+  var Dt = new Date(Ms);
+  return DT.of(Dt.getFullYear(), Dt.getMonth() + 1, Dt.getDate());
+}
+function Fmt(C) { return Money.format(C); }
+function PayeeName(C) {
+  if (C.payeeContactId) {
+    var K = D.contact(C.payeeContactId);
+    if (K) return K.name || K.company || C.payee || 'Contact';
+  }
+  return C.payee || '';
+}
+function Submitter(C) {
+  var S = C.submittedBy || {};
+  return S.name || S.email || 'Someone';
+}
+function PersonKey(C) {
+  var S = C.submittedBy || {};
+  return String(S.email || S.name || 'unknown').toLowerCase();
+}
+function PillHtml(St) {
+  var Cls = { waiting: 'OpPillWaiting', approved: 'OpPillApproved', paid: 'OpPillPaid', rejected: 'OpPillRejected' }[St.key];
+  return '<span class="OpPill ' + Cls + '"><i></i>' + Esc(St.label) + '</span>';
+}
+function InPeriod(C) {
+  var Dd = C.date || DayOf(C.createdAt);
+  var Today = DT.today();
+  var ThisMonth = DT.monthKey(Today);
+  var Last = DT.monthKey(DT.addMonths(Today.slice(0, 7) + '-01', -1));
+  switch (Filter.period) {
+    case 'this-month': return DT.monthKey(Dd) === ThisMonth;
+    case 'last-month': return DT.monthKey(Dd) === Last;
+    case 'this-year': return Dd.slice(0, 4) === Today.slice(0, 4);
+    case 'last-year': return Dd.slice(0, 4) === String(parseInt(Today.slice(0, 4), 10) - 1);
+    default: return true;
+  }
+}
+function PeriodLabel() {
+  return { 'this-month': 'This month', 'last-month': 'Last month', 'this-year': 'This year', 'last-year': 'Last year', all: 'All time' }[Filter.period] || 'All time';
+}
+function Visible(Map) {
+  Map = Map || Costs.approvals();
+  var Q = Filter.q.toLowerCase();
+  return Costs.all().filter(function (C) {
+    var St = Costs.state(C, Map).key;
+    if (View === 'waiting') {
+      if (St !== 'waiting') return false;
+    } else {
+      if (!InPeriod(C)) return false;
+      if (Filter.state !== 'all' && St !== Filter.state) return false;
+    }
+    if (Filter.mine && !Costs.mine(C)) return false;
+    if (Filter.unit && C.unitId !== Filter.unit) return false;
+    if (Filter.category && C.category !== Filter.category) return false;
+    if (Q) {
+      var Hay = [C.description, PayeeName(C), C.unitLabel, C.jobLabel, C.billNo, Submitter(C), Costs.categoryLabel(C.category), C.notes].join(' ').toLowerCase();
+      if (Hay.indexOf(Q) === -1) return false;
+    }
+    return true;
+  }).sort(function (A, B) {
+    var R = 0;
+    if (SortKey === 'date') R = DT.compare(A.date, B.date) || (A.createdAt || 0) - (B.createdAt || 0);
+    else if (SortKey === 'amount') R = Money.Int(A.totalCents) - Money.Int(B.totalCents);
+    else if (SortKey === 'payee') R = PayeeName(A).localeCompare(PayeeName(B));
+    else if (SortKey === 'unit') R = String(A.unitLabel || '~').localeCompare(String(B.unitLabel || '~'));
+    return R * SortDir;
+  });
+}
+
+function Render() {
+  var El = document.getElementById('Content');
+  if (!Costs.all().length && View !== 'year') {
+    El.innerHTML = '<div class="OpEmpty"><h2>No costs yet</h2><p>Every receipt and contractor bill goes here, against a unit or a job. Managers approve them, payments are recorded, and approved costs you mark for the owner flow into Owner Statements.</p><div class="OpEmptyActs"><button type="button" class="Btn BtnPrimary" data-act="new-receipt">+ Add a receipt</button><button type="button" class="Btn BtnGhost" data-act="new-bill">+ Add a contractor bill</button></div></div>';
+  } else if (View === 'waiting') El.innerHTML = WaitingHtml();
+  else if (View === 'pay') El.innerHTML = PayHtml();
+  else if (View === 'year') El.innerHTML = YearHtml();
+  else El.innerHTML = AllHtml();
+  document.getElementById('CsvBtn').hidden = View === 'pay';
+}
+function Kpi(Label, Value, Sub, Cls, Act) {
+  var Tag = Act ? 'button type="button" data-goto="' + Act + '"' : 'div';
+  return '<' + Tag + ' class="OpKpi ' + (Cls || '') + '"><div class="OpKpiL">' + Label + '</div><div class="OpKpiV">' + Value + '</div><div class="OpKpiS">' + Sub + '</div></' + (Act ? 'button' : 'div') + '>';
+}
+function Totals(Map) {
+  var T = { month: 0, year: 0, waitN: 0, waitC: 0, payN: 0, payC: 0, owedMe: 0 };
+  var Today = DT.today(), Mk = DT.monthKey(Today), Yk = Today.slice(0, 4);
+  Costs.all().forEach(function (C) {
+    if (Filter.mine && !Costs.mine(C)) return;
+    var St = Costs.state(C, Map).key, Amt = Money.Int(C.totalCents);
+    if (St === 'rejected') return;
+    if (DT.monthKey(C.date) === Mk) T.month += Amt;
+    if (String(C.date).slice(0, 4) === Yk) T.year += Amt;
+    if (St === 'waiting') { T.waitN++; T.waitC += Amt; }
+    if (St === 'approved') { T.payN++; T.payC += Amt; }
+    if (C.paidBy === 'staff' && St !== 'paid' && Costs.mine(C)) T.owedMe += Amt;
+  });
+  return T;
+}
+function FiltersHtml(NoState) {
+  function Chip(Val, Label) {
+    return '<button type="button" class="OpChip' + (Filter.state === Val ? ' IsOn' : '') + '" data-filter="state" data-val="' + Val + '">' + Label + '</button>';
+  }
+  var H = '<div class="OpFilters">';
+  if (!NoState) {
+    H += Chip('all', 'Any status') + Chip('waiting', 'Waiting') + Chip('approved', 'To pay') + Chip('paid', 'Done') + Chip('rejected', 'Turned down');
+    H += '<select class="OpSelect" id="FPeriod" aria-label="Period">' + Opts([['this-month', 'This month'], ['last-month', 'Last month'], ['this-year', 'This year'], ['last-year', 'Last year'], ['all', 'All time']], Filter.period) + '</select>';
+  }
+  H += '<button type="button" class="OpChip' + (Filter.mine ? ' IsOn' : '') + '" data-filter="mine">Only mine</button>';
+  H += '<select class="OpSelect" id="FUnit" aria-label="Unit"><option value="">All units</option>' + D.units().map(function (U) {
+    return '<option value="' + Esc(U.id) + '"' + (Filter.unit === U.id ? ' selected' : '') + '>' + Esc(D.unitLabel(U)) + '</option>';
+  }).join('') + '</select>';
+  H += '<select class="OpSelect" id="FCategory" aria-label="Category"><option value="">All categories</option>' + Opts(Costs.CATEGORY, Filter.category) + '</select>';
+  H += '<input type="search" class="OpSearch" id="FSearch" placeholder="Search costs…" value="' + Esc(Filter.q) + '" aria-label="Search costs">';
+  return H + '</div>';
+}
+function Th(Key, Label, Cls) {
+  if (!Key) return '<th' + (Cls ? ' class="' + Cls + '"' : '') + '>' + Label + '</th>';
+  var On = SortKey === Key;
+  return '<th class="IsSortable' + (Cls ? ' ' + Cls : '') + '" data-sort="' + Key + '">' + Label + (On ? ' <span class="OpArrow">' + (SortDir > 0 ? '▲' : '▼') + '</span>' : '') + '</th>';
+}
+function RowsHtml(Rows, Map, WithDecide) {
+  var Can = People.canManage();
+  var Sum = 0;
+  var Body = Rows.map(function (C) {
+    var St = Costs.state(C, Map);
+    if (St.key !== 'rejected') Sum += Money.Int(C.totalCents);
+    var Where = (C.unitLabel ? Esc(C.unitLabel) : '<span class="OpFaint">Company</span>') + (C.jobId ? '<div class="OpSub">' + Esc(C.jobLabel || 'Job') + '</div>' : '');
+    var Who = C.kind === 'bill' ? 'Bill' + (C.billNo ? ' #' + Esc(C.billNo) : '') + (DT.isValid(C.dueDate) && St.key !== 'paid' ? '<div class="OpSub' + (DT.isBefore(C.dueDate, DT.today()) ? ' OpLate' : '') + '">due ' + Esc(DT.format(C.dueDate)) + '</div>' : '') : C.paidBy === 'staff' ? 'Paid by ' + Esc(Submitter(C)) + '<div class="OpSub">to pay back</div>' : 'Company';
+    var Acts = '';
+    if (WithDecide && Can && St.key === 'waiting') Acts = '<button type="button" class="OpIconbtn IsGo" data-act="approve">Approve</button><button type="button" class="OpIconbtn IsDanger" data-act="reject">Turn down</button>';
+    return '<tr data-id="' + Esc(C.id) + '"><td class="OpNum">' + Esc(DT.format(C.date)) + '</td><td><div class="OpTitle">' + (Esc(C.description) || Esc(Costs.categoryLabel(C.category))) + (C.filePath ? ' <span class="OpTag">' + (C.kind === 'bill' ? 'bill' : 'receipt') + '</span>' : '') + (C.chargeOwner ? ' <span class="OpTag">owner</span>' : '') + '</div><div class="OpSub">' + Esc(PayeeName(C) || '—') + ' · ' + Esc(Costs.categoryLabel(C.category)) + ' · from ' + Esc(Submitter(C)) + '</div></td><td>' + Where + '</td><td>' + Who + '</td><td class="IsNum OpNum"><b>' + Esc(Fmt(C.totalCents)) + '</b>' + (C.taxCents ? '<div class="OpSub">incl. ' + Esc(Fmt(C.taxCents)) + ' tax</div>' : '') + '</td><td>' + PillHtml(St) + (St.approval && St.approval.note ? '<div class="OpSub">' + Esc(St.approval.note) + '</div>' : '') + '</td><td><div class="OpActs">' + Acts + '</div></td></tr>';
+  }).join('');
+  return { body: Body, sum: Sum };
+}
+function TableHtml(Rows, Map, WithDecide) {
+  if (!Rows.length) return '<div class="OpTablewrap"><div class="OpEmpty" style="padding:2.4em 1.2em"><p style="margin:0">' + (View === 'waiting' ? 'Nothing waiting for approval.' : 'No costs match these filters.') + '</p></div></div>';
+  var R = RowsHtml(Rows, Map, WithDecide);
+  return '<div class="OpTablewrap"><div class="OpScroll"><table class="OpTable"><thead><tr>' + Th('date', 'Date') + Th('payee', 'What') + Th('unit', 'Unit / job') + Th('', 'Paid by') + Th('amount', 'Amount', 'IsNum') + Th('', 'Status') + '<th></th></tr></thead><tbody>' + R.body + '</tbody><tfoot><tr><td colspan="4">' + Rows.length + ' cost' + (Rows.length === 1 ? '' : 's') + ' (turned down not counted)</td><td class="IsNum OpNum">' + Esc(Fmt(R.sum)) + '</td><td colspan="2"></td></tr></tfoot></table></div></div>';
+}
+function AllHtml() {
+  var Map = Costs.approvals();
+  var T = Totals(Map);
+  var Head = '<div class="OpHead"><div class="OpHeadText"><h1>Costs</h1><p>Every receipt and contractor bill' + (Filter.mine ? ' you submitted' : '') + '. Open one to see the receipt, approve it or record the payment.</p></div></div><div class="OpKpis">' +
+    Kpi('Spent this month', Esc(Money.short(T.month)), 'not counting turned down', '', '') +
+    Kpi('Spent this year', Esc(Money.short(T.year)), String(new Date().getFullYear()), '', '') +
+    Kpi('Waiting for approval', T.waitN, T.waitN ? Esc(Fmt(T.waitC)) : 'nothing waiting', T.waitN && People.canManage() ? 'IsWarn' : '', 'waiting') +
+    (T.owedMe && !People.canManage() ? Kpi('Owed to you', Esc(Fmt(T.owedMe)), 'you paid, not paid back yet', '', 'pay') : Kpi('To pay', T.payN, T.payN ? Esc(Fmt(T.payC)) : 'all paid', T.payN ? 'IsWarn' : '', 'pay')) + '</div>';
+  return Head + FiltersHtml(false) + TableHtml(Visible(Map), Map, true);
+}
+function WaitingHtml() {
+  var Map = Costs.approvals();
+  var Can = People.canManage();
+  var Head = '<div class="OpHead"><div class="OpHeadText"><h1>Waiting for approval</h1><p>' + (Can ? 'Look at the receipt, then approve or turn it down. Approved costs count toward owner statements and the to-pay list.' : 'Your receipts and bills a manager hasn’t looked at yet. You can still change them until they’re approved.') + '</p></div></div>';
+  var Rows = Visible(Map);
+  var Note = Can && Rows.length ? '<div class="OpNote">Approvals are saved to the company’s <b>Operations</b> file, which only managers and the admin can change.</div>' : '';
+  return Head + Note + FiltersHtml(true) + TableHtml(Rows, Map, true);
+}
+function PayHtml() {
+  var Map = Costs.approvals();
+  var Can = People.canManage();
+  var Owed = Costs.all().filter(function (C) {
+    if (Filter.mine && !Costs.mine(C)) return false;
+    return Costs.state(C, Map).key === 'approved';
+  });
+  var Head = '<div class="OpHead"><div class="OpHeadText"><h1>To pay</h1><p>Approved contractor bills, and money staff spent out of their own pocket. Record each payment once it’s sent.</p></div></div>';
+  var Waiting = Costs.all().filter(function (C) { return Costs.needsPaying(C) && Costs.state(C, Map).key === 'waiting' && (!Filter.mine || Costs.mine(C)); }).length;
+  var Note = Waiting ? '<div class="OpNote IsWarn">' + Waiting + ' more ' + (Waiting === 1 ? 'is' : 'are') + ' waiting for approval and will show here once approved. <button type="button" class="OpIconbtn" data-goto="waiting">See them</button></div>' : '';
+  if (!Owed.length) return Head + Note + '<div class="OpEmpty"><h2>Nothing to pay</h2><p>Every approved bill and pay-back has been recorded as paid.</p></div>';
+  var Groups = {}, Order = [];
+  Owed.forEach(function (C) {
+    var Key, Label, Sub;
+    if (C.kind === 'bill') {
+      Key = 'b:' + (C.payeeContactId || PayeeName(C).toLowerCase());
+      Label = PayeeName(C) || 'Unnamed contractor';
+      var K = C.payeeContactId ? D.contact(C.payeeContactId) : null;
+      Sub = 'Contractor' + (K && K.email ? ' · ' + K.email : '') + (K && K.phone ? ' · ' + K.phone : '');
+    } else {
+      Key = 'p:' + PersonKey(C);
+      Label = Submitter(C);
+      Sub = 'Pay back to staff' + (C.submittedBy && C.submittedBy.email ? ' · ' + C.submittedBy.email : '');
+    }
+    if (!Groups[Key]) { Groups[Key] = { label: Label, sub: Sub, items: [], sum: 0 }; Order.push(Key); }
+    Groups[Key].items.push(C);
+    Groups[Key].sum += Money.Int(C.totalCents);
+  });
+  var Total = 0;
+  var Html = Order.map(function (K) {
+    var G = Groups[K];
+    Total += G.sum;
+    G.items.sort(function (A, B) { return DT.compare(A.dueDate || A.date, B.dueDate || B.date); });
+    var R = RowsHtml(G.items, Map, false);
+    return '<div class="OpSection"><div class="OpSectionHead"><h2 class="OpSectionTitle">' + Esc(G.label) + '</h2><span class="OpSectionCount">' + Esc(G.sub) + ' · <b>' + Esc(Fmt(G.sum)) + '</b></span>' + (Can ? '<button type="button" class="OpIconbtn IsGo" data-payall="' + Esc(K) + '">Record payment for all ' + G.items.length + '</button>' : '') + '</div><div class="OpTablewrap"><div class="OpScroll"><table class="OpTable"><tbody>' + R.body + '</tbody></table></div></div></div>';
+  }).join('');
+  PayHtml.Groups = Groups;
+  return Head + Note + '<div class="OpKpis">' + Kpi('Total to pay', Esc(Fmt(Total)), Owed.length + ' item' + (Owed.length === 1 ? '' : 's'), '', '') + Kpi('Payees', Order.length, 'contractors and staff', '', '') + '</div><div class="OpFilters"><button type="button" class="OpChip' + (Filter.mine ? ' IsOn' : '') + '" data-filter="mine">Only mine</button></div>' + Html;
+}
+function YearRows() {
+  var Map = Costs.approvals();
+  var Y = String(Year), Groups = {}, Order = [];
+  Costs.all().forEach(function (C) {
+    if (C.kind !== 'bill') return;
+    var St = Costs.state(C, Map);
+    if (St.key !== 'paid' || !St.approval || String(St.approval.paidOn || '').slice(0, 4) !== Y) return;
+    var Key = C.payeeContactId || 'n:' + PayeeName(C).toLowerCase();
+    if (!Groups[Key]) {
+      var K = C.payeeContactId ? D.contact(C.payeeContactId) : null;
+      Groups[Key] = { name: PayeeName(C) || 'Unnamed', contact: K, n: 0, sum: 0, tax: 0 };
+      Order.push(Key);
+    }
+    Groups[Key].n++;
+    Groups[Key].sum += Money.Int(C.totalCents);
+    Groups[Key].tax += Money.Int(C.taxCents);
+  });
+  return Order.map(function (K) { return Groups[K]; }).sort(function (A, B) { return B.sum - A.sum; });
+}
+function YearHtml() {
+  var Rows = YearRows();
+  var Years = {};
+  Years[new Date().getFullYear()] = 1;
+  Years[new Date().getFullYear() - 1] = 1;
+  Costs.all().forEach(function (C) { var Y = parseInt(String(C.date).slice(0, 4), 10); if (Y) Years[Y] = 1; });
+  var YearOpts = Object.keys(Years).sort().reverse().map(function (Y) { return [Y, Y]; });
+  var Head = '<div class="OpHead"><div class="OpHeadText"><h1>Year-end contractor totals</h1><p>What you paid each contractor in a calendar year, counted by payment date. Use it for year-end slips and your accountant. Addresses and tax numbers come from the contact in Unit Profiles.</p></div><select class="OpSelect" id="FYear" aria-label="Year">' + Opts(YearOpts, Year) + '</select></div>';
+  if (!Rows.length) return Head + '<div class="OpEmpty"><h2>No contractor payments in ' + Year + '</h2><p>Contractor bills show here once they’re approved and their payment is recorded with a date in ' + Year + '.</p></div>';
+  var Total = 0;
+  var Missing = 0;
+  var Body = Rows.map(function (G) {
+    Total += G.sum;
+    var K = G.contact;
+    if (!K || !K.taxId || !K.mailing) Missing++;
+    return '<tr><td><div class="OpTitle">' + Esc(G.name) + '</div>' + (K && K.company && K.company !== G.name ? '<div class="OpSub">' + Esc(K.company) + '</div>' : '') + '</td><td>' + (K && K.mailing ? Esc(K.mailing).replace(/\n/g, '<br>') : '<span class="OpLate">No address</span>') + '</td><td>' + (K && K.taxId ? Esc(K.taxId) : '<span class="OpLate">Missing</span>') + '</td><td class="IsNum OpNum">' + G.n + '</td><td class="IsNum OpNum">' + Esc(Fmt(G.tax)) + '</td><td class="IsNum OpNum"><b>' + Esc(Fmt(G.sum)) + '</b></td></tr>';
+  }).join('');
+  var Warn = Missing ? '<div class="OpNote IsWarn">' + Missing + ' contractor' + (Missing === 1 ? ' is' : 's are') + ' missing an address or tax number. Add them to the contact in <a href="../unit-profiles/unit-profiles.html" style="color:var(--c-accent)">Unit Profiles</a>, and pick that contact on their bills.</div>' : '';
+  return Head + Warn + '<div class="OpTablewrap"><div class="OpScroll"><table class="OpTable"><thead><tr><th>Contractor</th><th>Mailing address</th><th>Tax / business no.</th><th class="IsNum">Bills</th><th class="IsNum">Tax included</th><th class="IsNum">Paid in ' + Year + '</th></tr></thead><tbody>' + Body + '</tbody><tfoot><tr><td colspan="5">' + Rows.length + ' contractor' + (Rows.length === 1 ? '' : 's') + '</td><td class="IsNum OpNum">' + Esc(Fmt(Total)) + '</td></tr></tfoot></table></div></div>';
+}
+
+function OpenCost(C, IsNew) {
+  CloseCost();
+  Ed = { id: C.id, isNew: !!IsNew, c: JSON.parse(JSON.stringify(C)), orig: JSON.stringify(C), file: null, fileUrl: '' };
+  var M = document.createElement('div');
+  M.className = 'OpModal';
+  M.id = 'CostModal';
+  M.setAttribute('role', 'dialog');
+  M.setAttribute('aria-modal', 'true');
+  document.body.appendChild(M);
+  M.addEventListener('click', OnCostClick);
+  M.addEventListener('input', OnCostInput);
+  M.addEventListener('change', OnCostInput);
+  PaintCost();
+}
+function CanEdit(C, St) {
+  if (People.canManage()) return true;
+  return St.key === 'waiting' && (Ed.isNew || Costs.mine(C));
+}
+function JobChoices(Cur) {
+  var Cut = Date.now() - 90 * 86400000;
+  var List = Jobs.all().filter(function (J) {
+    return J.id === Cur || Jobs.isOpen(J) || J.status === 'done' || (J.updatedAt || 0) > Cut;
+  }).sort(function (A, B) { return String(B.number).localeCompare(String(A.number), undefined, { numeric: true }); });
+  return '<option value="">— Not for a job —</option>' + List.map(function (J) {
+    return '<option value="' + Esc(J.id) + '"' + (J.id === Cur ? ' selected' : '') + '>' + Esc(J.number + ' · ' + (J.title || 'Untitled') + (J.unitLabel ? ' (' + J.unitLabel + ')' : '')) + '</option>';
+  }).join('') + (Cur && !Jobs.get(Cur) ? '<option value="' + Esc(Cur) + '" selected>' + Esc(Ed.c.jobLabel || 'Deleted job') + '</option>' : '');
+}
+function PaintCost() {
+  var M = document.getElementById('CostModal');
+  if (!M || !Ed) return;
+  var C = Ed.c;
+  var Saved = Ed.isNew ? null : Costs.get(C.id);
+  if (!Ed.isNew && !Saved) { CloseCost(); Render(); ShowToast('That cost was deleted', true); return; }
+  var St = Ed.isNew ? { key: 'waiting', label: 'New' } : Costs.state(Saved);
+  var Can = People.canManage();
+  var Edit = CanEdit(Saved || C, St);
+  var Lock = Edit ? '' : ' disabled';
+  var IsBill = C.kind === 'bill';
+  M.setAttribute('aria-label', Ed.isNew ? 'New cost' : 'Cost');
+  var Approve = '';
+  if (!Ed.isNew) {
+    var A = St.approval;
+    var Bits = '<div class="OpFlowNow">' + PillHtml(St) + (A ? '<span class="OpHint">' + (A.decision === 'rejected' ? 'Turned down' : 'Approved') + ' by ' + Esc(A.by || 'a manager') + (A.note ? ': ' + Esc(A.note) : '') + (A.paidOn ? ' · paid ' + Esc(DT.format(A.paidOn)) + (A.paidMethod ? ' by ' + Esc((PAY_METHODS.filter(function (P) { return P[0] === A.paidMethod; })[0] || ['', A.paidMethod])[1]) : '') + (A.paidRef ? ' (' + Esc(A.paidRef) + ')' : '') : '') + '</span>' : '<span class="OpHint">Submitted by ' + Esc(Submitter(Saved)) + '</span>') + '</div>';
+    var Btns = '';
+    if (Can) {
+      if (St.key === 'waiting') Btns = '<button type="button" class="Btn BtnGhost BtnSm" data-act="reject">Turn down</button><button type="button" class="Btn BtnPrimary BtnSm" data-act="approve">Approve</button>';
+      else if (St.key === 'approved') Btns = '<button type="button" class="Btn BtnGhost BtnSm" data-act="undecide">Undo approval</button><button type="button" class="Btn BtnPrimary BtnSm" data-act="pay">Record payment</button>';
+      else if (St.key === 'paid' && A && A.paidOn) Btns = '<button type="button" class="Btn BtnGhost BtnSm" data-act="unpay">Undo payment</button>';
+      else Btns = '<button type="button" class="Btn BtnGhost BtnSm" data-act="undecide">Back to waiting</button>';
+    }
+    Approve = '<div class="OpFlow">' + Bits + Btns + '</div>';
+  }
+  var PayeeOpts = '<option value="">— Type a name below —</option>' + D.contacts().map(function (K) {
+    return '<option value="' + Esc(K.id) + '"' + (C.payeeContactId === K.id ? ' selected' : '') + '>' + Esc((K.name || 'Unnamed') + (K.company ? ' · ' + K.company : '')) + '</option>';
+  }).join('');
+  M.innerHTML = '<div class="OpModalVeil" data-act="close"></div><div class="OpModalBox"><div class="OpModalHead"><div><h2>' + (Ed.isNew ? (IsBill ? 'New contractor bill' : 'New receipt') : (Esc(C.description) || Esc(Costs.kindLabel(C.kind)))) + '</h2><p>' + (IsBill ? 'A bill from someone you have to pay: a trade, cleaner or supplier on account.' : 'Something bought for a unit or the business. Add a photo of the receipt.') + '</p></div></div><div class="OpModalBody">' + Approve +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">What it was</legend><div class="OpGrid"><div class="OpF"><span>Type</span><div class="OpSeg" role="radiogroup" aria-label="Type"><button type="button" data-kind="receipt" role="radio" aria-checked="' + !IsBill + '" class="' + (IsBill ? '' : 'IsOn') + '"' + Lock + '>Receipt</button><button type="button" data-kind="bill" role="radio" aria-checked="' + IsBill + '" class="' + (IsBill ? 'IsOn' : '') + '"' + Lock + '>Contractor bill</button></div></div><div id="CDateSlot"></div></div>' +
+    '<div class="OpGrid"><label class="OpF"><span>' + (IsBill ? 'Contractor' : 'Bought from') + '</span><select id="CPayeeContact"' + Lock + '>' + PayeeOpts + '</select></label><label class="OpF"><span>' + (IsBill ? 'Contractor name' : 'Store or seller') + '</span><input type="text" id="CPayee" value="' + Esc(C.payeeContactId ? '' : C.payee) + '" placeholder="' + (IsBill ? 'If not a saved contact' : 'e.g. Home Depot') + '"' + (C.payeeContactId ? ' disabled' : Lock) + '></label></div>' +
+    '<div class="OpGrid"><label class="OpF"><span>Description</span><input type="text" id="CDesc" value="' + Esc(C.description) + '" placeholder="' + (IsBill ? 'e.g. Replace dishwasher pump' : 'e.g. Smoke detector batteries') + '"' + Lock + '></label><label class="OpF"><span>Category</span><select id="CCategory"' + Lock + '>' + Opts(Costs.CATEGORY, C.category) + '</select></label></div>' +
+    '<div class="OpGrid"><div id="CTotalSlot"></div><div id="CTaxSlot"></div></div>' +
+    (IsBill ? '<div class="OpGrid"><label class="OpF"><span>Bill / invoice no.</span><input type="text" id="CBillNo" value="' + Esc(C.billNo) + '"' + Lock + '></label><div id="CDueSlot"></div></div>' : '<div class="OpF" style="margin-top:0.9em"><span>Who paid</span><div class="OpSeg" role="radiogroup" aria-label="Who paid"><button type="button" data-paid="company" class="' + (C.paidBy !== 'staff' ? 'IsOn' : '') + '"' + Lock + '>Company card or account</button><button type="button" data-paid="staff" class="' + (C.paidBy === 'staff' ? 'IsOn' : '') + '"' + Lock + '>' + (Ed.isNew || Costs.mine(C) ? 'I did, pay me back' : Esc(Submitter(C)) + ', to pay back') + '</button></div></div>') +
+    '</fieldset>' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">What it’s for</legend><div class="OpGrid"><div id="CUnitSlot"></div><label class="OpF"><span>Job</span><select id="CJob"' + Lock + '>' + JobChoices(C.jobId) + '</select></label></div><label class="OpCheck" style="margin-top:0.9em"><input type="checkbox" id="COwner"' + (C.chargeOwner ? ' checked' : '') + Lock + '> <span>Charge this to the unit’s owner. Once approved, Owner Statements pulls it in as an expense.</span></label></fieldset>' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">' + (IsBill ? 'The bill' : 'The receipt') + '</legend><div id="CFileRow" class="OpPhotoAdd" style="margin-top:0;align-items:center"></div><label class="OpF" style="margin-top:0.9em"><span>Notes</span><textarea id="CNotes" placeholder="Anything the approver should know"' + Lock + '>' + Esc(C.notes) + '</textarea></label></fieldset>' +
+    '</div><div class="OpModalFoot">' + (!Ed.isNew && (Can || (St.key === 'waiting' && Costs.mine(Saved))) ? '<button type="button" class="Btn BtnDanger BtnSm" data-act="del">Delete</button>' : '') + '<span class="OpSpacer"></span><button type="button" class="Btn BtnGhost" data-act="close">' + (Edit ? 'Cancel' : 'Close') + '</button>' + (Edit ? '<button type="button" class="Btn BtnPrimary" data-act="save">' + (Ed.isNew ? (Can ? 'Add' : 'Submit for approval') : 'Save changes') + '</button>' : '') + '</div></div>';
+  UI.DateInput('#CDateSlot', { label: 'Date', value: C.date, OnChange: function (V) { Ed.c.date = V; } });
+  UI.MoneyInput('#CTotalSlot', { label: 'Total paid', valueCents: C.totalCents, hint: 'Including tax', OnChange: function (V) { Ed.c.totalCents = V; } });
+  UI.MoneyInput('#CTaxSlot', { label: 'Tax included (GST/HST/PST)', valueCents: C.taxCents, hint: 'Optional. For tax credits.', OnChange: function (V) { Ed.c.taxCents = V; } });
+  if (IsBill) UI.DateInput('#CDueSlot', { label: 'Payment due', value: C.dueDate, OnChange: function (V) { Ed.c.dueDate = V; } });
+  UI.UnitPicker('#CUnitSlot', {
+    label: 'Unit',
+    value: C.unitId || '',
+    unitLabel: C.unitLabel,
+    placeholder: '— Company cost, no unit —',
+    OnChange: function (V) { Ed.c.unitId = V.unitId; Ed.c.unitLabel = V.unitLabel; }
+  });
+  if (!Edit) M.querySelectorAll('#CDateSlot input, #CTotalSlot input, #CTaxSlot input, #CDueSlot input, #CUnitSlot select').forEach(function (X) { X.disabled = true; });
+  PaintFile(Edit);
+}
+function PaintFile(Edit) {
+  var Row = document.getElementById('CFileRow');
+  if (!Row || !Ed) return;
+  if (!Veya.store.files.available()) { Row.innerHTML = '<span class="OpHint">This browser can’t store files (private browsing blocks it).</span>'; return; }
+  var Pick = Edit ? '<button type="button" class="Btn BtnGhost BtnSm" data-act="pick">' + (Ed.file || Ed.c.filePath ? 'Replace' : '+ Photo or PDF') + '</button>' : '';
+  if (Ed.file) {
+    Row.innerHTML = (/^image\//.test(Ed.file.type) ? '<div class="OpPhoto"><img src="' + Esc(Ed.fileUrl) + '" alt="Receipt" data-view="1"></div>' : '<span class="OpHint">' + Esc(Ed.file.name) + '</span>') + Pick;
+    return;
+  }
+  if (!Ed.c.filePath) { Row.innerHTML = '<span class="OpHint">Nothing attached yet.</span>' + Pick; return; }
+  Veya.store.files.meta(Ed.c.filePath).then(function (Meta) {
+    if (!Ed) return;
+    if (!Meta) { Row.innerHTML = '<span class="OpHint">' + Esc(Ed.c.fileName || 'Receipt') + ': added on another device, so it isn’t on this one.</span>' + Pick; return; }
+    Ops.PictureUrl(Ed.c.filePath).then(function (U) {
+      if (!Ed) return;
+      Row.innerHTML = (/^image\//.test(Meta.type) && U ? '<div class="OpPhoto"><img src="' + Esc(U) + '" alt="Receipt" data-view="1"></div>' : '<button type="button" class="Btn BtnGhost BtnSm" data-act="open-file">Open ' + Esc(Meta.name || 'file') + '</button>') + Pick;
+    });
+  });
+}
+function OnCostInput(E) {
+  if (!Ed) return;
+  var Id = E.target.id, V = E.target.value, C = Ed.c;
+  if (Id === 'CDesc') C.description = V;
+  else if (Id === 'CPayee') C.payee = V;
+  else if (Id === 'CCategory') C.category = V;
+  else if (Id === 'CBillNo') C.billNo = V;
+  else if (Id === 'CNotes') C.notes = V;
+  else if (Id === 'COwner') C.chargeOwner = E.target.checked;
+  else if (Id === 'CPayeeContact' && E.type === 'change') {
+    Costs.stampPayee(C, V || null, V ? '' : '');
+    var P = document.getElementById('CPayee');
+    if (P) { P.disabled = !!V; P.value = V ? '' : C.payee; }
+  } else if (Id === 'CJob' && E.type === 'change') {
+    var J = V ? Jobs.get(V) : null;
+    C.jobId = V || null;
+    C.jobLabel = J ? J.number + ' · ' + (J.title || '') : '';
+    if (J && !C.unitId && J.unitId) {
+      Costs.stampUnit(C, J.unitId, J.unitLabel);
+      PaintCost();
+    }
+  }
+}
+function OnCostClick(E) {
+  var Img = E.target.closest('img[data-view]');
+  if (Img && Img.src) return ShowPicture(Img.src);
+  var K = E.target.closest('[data-kind]');
+  if (K && !K.disabled) { Ed.c.kind = K.getAttribute('data-kind'); if (Ed.c.kind === 'bill') Ed.c.paidBy = 'company'; PaintCost(); return; }
+  var P = E.target.closest('[data-paid]');
+  if (P && !P.disabled) { Ed.c.paidBy = P.getAttribute('data-paid'); PaintCost(); return; }
+  var B = E.target.closest('[data-act]');
+  if (!B) return;
+  CostAct(B.getAttribute('data-act'));
+}
+function CostAct(Act) {
+  if (!Ed) return;
+  var Id = Ed.id, Out;
+  if (Act === 'close') {
+    if (JSON.stringify(Ed.c) !== Ed.orig || Ed.file) {
+      if (!confirm('Discard your changes?')) return;
+    }
+    CloseCost();
+    return;
+  }
+  if (Act === 'pick') return document.getElementById('FileInput').click();
+  if (Act === 'open-file') {
+    Ops.PictureUrl(Ed.c.filePath).then(function (U) { if (U) window.open(U, '_blank'); else ShowToast('That file couldn’t be read', true); });
+    return;
+  }
+  if (Act === 'save') return SaveCost();
+  if (Act === 'approve' || Act === 'reject') return Decide(Id, Act);
+  if (Act === 'undecide') Out = Costs.undecide(Id);
+  else if (Act === 'pay') return PayPrompt([Id]);
+  else if (Act === 'unpay') Out = Costs.unpay(Id);
+  else if (Act === 'del') {
+    if (!confirm('Delete this cost? Its receipt on this device goes too. This can’t be undone.')) return;
+    Costs.remove(Id);
+    CloseCost();
+    Render();
+    return ShowToast('Deleted');
+  }
+  if (Out && Out.error) return ShowToast(Out.error, true);
+  PaintCost();
+  Render();
+}
+function SaveCost() {
+  var C = Ed.c;
+  if (!DT.isValid(C.date)) return ShowToast('Pick the date', true);
+  if (!(Money.Int(C.totalCents) > 0)) return ShowToast('Enter the total', true);
+  if (Money.Int(C.taxCents) > Money.Int(C.totalCents)) return ShowToast('Tax can’t be more than the total', true);
+  if (!String(C.description || '').trim() && !PayeeName(C)) return ShowToast('Say what it was for, or who it was from', true);
+  if (C.kind === 'bill') C.paidBy = 'company';
+  else { C.billNo = ''; C.dueDate = ''; }
+  C.payee = C.payeeContactId ? PayeeName(C) : String(C.payee || '').trim();
+  C.description = String(C.description || '').trim();
+  if (C.unitId) Costs.stampUnit(C, C.unitId, C.unitLabel);
+  var File = Ed.file, IsNew = Ed.isNew, Id = C.id;
+  if (IsNew) {
+    C.submittedBy = People.stamp();
+    C.submittedAt = Date.now();
+    try { Costs.add(C); } catch (Err) { return ShowToast(Err.message || 'Couldn’t save', true); }
+  } else {
+    var Out = Costs.update(Id, function (X) {
+      ['kind', 'date', 'payee', 'payeeContactId', 'description', 'category', 'unitId', 'buildingId', 'unitLabel', 'jobId', 'jobLabel', 'totalCents', 'taxCents', 'paidBy', 'billNo', 'dueDate', 'chargeOwner', 'notes'].forEach(function (K) { X[K] = C[K]; });
+    });
+    if (Out.error) return ShowToast(Out.error, true);
+  }
+  CloseCost();
+  var Done = function () {
+    Render();
+    ShowToast(IsNew ? (People.canManage() ? 'Added' : 'Sent for approval') : 'Saved');
+  };
+  if (File) {
+    Costs.attach(Id, File).then(Done, function (Err) { Render(); ShowToast((Err && Err.message) || 'The receipt couldn’t be saved', true); });
+  } else Done();
+}
+function Decide(Id, Act) {
+  var Note = '';
+  if (Act === 'reject') {
+    Note = prompt('Turn this down? Say why, so they know:', '');
+    if (Note === null) return;
+  }
+  var Out = Costs.decide(Id, Act === 'approve' ? 'approved' : 'rejected', Note.trim());
+  if (Out.error) return ShowToast(Out.error, true);
+  if (Ed && Ed.id === Id) PaintCost();
+  Render();
+  ShowToast(Act === 'approve' ? 'Approved' : 'Turned down');
+}
+function PayPrompt(Ids) {
+  var Map = Costs.approvals();
+  var List = Ids.map(function (I) { return Costs.get(I); }).filter(Boolean);
+  var Sum = 0;
+  List.forEach(function (C) { Sum += Money.Int(C.totalCents); });
+  var M = document.createElement('div');
+  M.className = 'OpModal';
+  M.id = 'PayModal';
+  M.setAttribute('role', 'dialog');
+  M.setAttribute('aria-modal', 'true');
+  M.setAttribute('aria-label', 'Record payment');
+  M.innerHTML = '<div class="OpModalVeil" data-pm="cancel"></div><div class="OpModalBox IsNarrow"><div class="OpModalHead"><div><h2>Record payment</h2><p>' + List.length + ' item' + (List.length === 1 ? '' : 's') + ' · <b>' + Esc(Fmt(Sum)) + '</b>. VEYA doesn’t move money; this records that you sent it.</p></div></div><div class="OpModalBody"><div id="PmDateSlot"></div><label class="OpF" style="margin-top:0.9em"><span>How</span><select id="PmMethod">' + Opts(PAY_METHODS, 'e-transfer') + '</select></label><label class="OpF" style="margin-top:0.9em"><span>Reference</span><input type="text" id="PmRef" placeholder="Cheque no., transfer reference…"></label></div><div class="OpModalFoot"><span class="OpSpacer"></span><button type="button" class="Btn BtnGhost" data-pm="cancel">Cancel</button><button type="button" class="Btn BtnPrimary" data-pm="ok">Mark paid</button></div></div>';
+  document.body.appendChild(M);
+  var Dt = UI.DateInput('#PmDateSlot', { label: 'Paid on', value: DT.today() });
+  M.addEventListener('click', function (E) {
+    var B = E.target.closest('[data-pm]');
+    if (!B) return;
+    if (B.getAttribute('data-pm') === 'ok') {
+      var Info = { date: Dt.value() || DT.today(), method: document.getElementById('PmMethod').value, ref: document.getElementById('PmRef').value.trim() };
+      var Err = null;
+      List.forEach(function (C) {
+        var Out = Costs.pay(C.id, Info);
+        if (Out.error) Err = Out.error;
+      });
+      M.remove();
+      if (Err) return ShowToast(Err, true);
+      if (Ed) PaintCost();
+      Render();
+      ShowToast('Marked paid');
+      return;
+    }
+    M.remove();
+  });
+  void Map;
+}
+function CloseCost() {
+  var M = document.getElementById('CostModal');
+  if (M) M.parentNode.removeChild(M);
+  if (Ed && Ed.fileUrl) URL.revokeObjectURL(Ed.fileUrl);
+  Ed = null;
+}
+document.getElementById('FileInput').addEventListener('change', function (E) {
+  var F = E.target.files && E.target.files[0];
+  E.target.value = '';
+  if (!F || !Ed) return;
+  if (Ed.fileUrl) URL.revokeObjectURL(Ed.fileUrl);
+  Ed.file = F;
+  Ed.fileUrl = URL.createObjectURL(F);
+  PaintFile(true);
+});
+function ShowPicture(Src) {
+  var V = document.createElement('div');
+  V.className = 'OpViewer';
+  V.innerHTML = '<img src="' + Esc(Src) + '" alt="Receipt">';
+  V.addEventListener('click', function () { V.remove(); });
+  document.body.appendChild(V);
+}
+function NewCost(Kind, Extra) {
+  var C = Costs.make({ kind: Kind === 'bill' ? 'bill' : 'receipt', category: Kind === 'bill' ? 'repairs' : 'supplies' });
+  if (Extra && Extra.jobId) {
+    var J = Jobs.get(Extra.jobId);
+    if (J) {
+      C.jobId = J.id;
+      C.jobLabel = J.number + ' · ' + (J.title || '');
+      if (J.unitId) Costs.stampUnit(C, J.unitId, J.unitLabel);
+      C.category = J.category === 'cleaning' ? 'cleaning' : J.category === 'furnishing' ? 'furnishing' : 'repairs';
+    }
+  }
+  OpenCost(C, true);
+}
+
+function Letterhead(Right) {
+  var S = Veya.store.AppSettings();
+  return '<div class="PrHead">' + Veya.store.BrandImg('../../assets/veya-logo.svg') + '<div><div class="PrBrand">' + Veya.store.BrandName() + '</div>' + '' + '</div><div class="PrMeta">' + Right + '</div></div>';
+}
+function PrintNow(Title, Html) {
+  document.getElementById('PrintArea').innerHTML = Html;
+  Veya.print.open({ title: Veya.print.DocName(Title), build: Veya.print.FromElement('#PrintArea'), paper: { width: 'letter', margin: '14mm' } });
+}
+function Print() {
+  var Today = Esc(DT.format(DT.today()));
+  if (View === 'year') {
+    var Rows = YearRows();
+    if (!Rows.length) return ShowToast('Nothing to print for ' + Year);
+    var Total = 0;
+    return PrintNow('Contractor Totals ' + Year, '<div class="PrPage">' + Letterhead('Printed ' + Today) + '<h1 class="PrTitle">Contractor payments, ' + Year + '</h1><p class="PrLede">Contractor bills paid between Jan 1 and Dec 31, ' + Year + ', counted by the date each payment was recorded.</p><table class="PrTable"><thead><tr><th>Contractor</th><th>Mailing address</th><th>Tax / business no.</th><th class="IsNum">Bills</th><th class="IsNum">Tax incl.</th><th class="IsNum">Paid</th></tr></thead><tbody>' + Rows.map(function (G) {
+      Total += G.sum;
+      var K = G.contact;
+      return '<tr><td><strong>' + Esc(G.name) + '</strong>' + (K && K.company && K.company !== G.name ? '<br>' + Esc(K.company) : '') + '</td><td>' + (K && K.mailing ? Esc(K.mailing).replace(/\n/g, '<br>') : '<span class="PrFlag">Missing</span>') + '</td><td>' + (K && K.taxId ? Esc(K.taxId) : '<span class="PrFlag">Missing</span>') + '</td><td class="IsNum">' + G.n + '</td><td class="IsNum">' + Esc(Fmt(G.tax)) + '</td><td class="IsNum">' + Esc(Fmt(G.sum)) + '</td></tr>';
+    }).join('') + '</tbody><tfoot><tr><td colspan="5">Total</td><td class="IsNum">' + Esc(Fmt(Total)) + '</td></tr></tfoot></table><p class="PrNote">Prepared from the bills and payments recorded in VEYA. Check the totals against your bank records before filing any year-end slips.</p></div>');
+  }
+  if (View === 'pay') {
+    var G = PayHtml.Groups || {};
+    var Keys = Object.keys(G);
+    if (!Keys.length) return ShowToast('Nothing to pay');
+    var All = 0;
+    return PrintNow('Payment Run', '<div class="PrPage">' + Letterhead('Printed ' + Today) + '<h1 class="PrTitle">Payment run</h1><p class="PrLede">Approved contractor bills and staff pay-backs not yet recorded as paid.</p>' + Keys.map(function (K) {
+      var X = G[K];
+      All += X.sum;
+      return '<div class="PrSec">' + Esc(X.label) + ' · ' + Esc(Fmt(X.sum)) + '</div><table class="PrTable"><thead><tr><th>Date</th><th>What</th><th>Unit</th><th>Bill no. / due</th><th class="IsNum">Amount</th><th>Paid</th></tr></thead><tbody>' + X.items.map(function (C) {
+        return '<tr><td>' + Esc(DT.format(C.date)) + '</td><td>' + Esc(C.description || Costs.categoryLabel(C.category)) + '</td><td>' + (Esc(C.unitLabel) || 'Company') + '</td><td>' + Esc(C.billNo || '') + (DT.isValid(C.dueDate) ? ' · due ' + Esc(DT.format(C.dueDate)) : '') + '</td><td class="IsNum">' + Esc(Fmt(C.totalCents)) + '</td><td><div class="PrBox"><i></i></div></td></tr>';
+      }).join('') + '</tbody></table>';
+    }).join('') + '<p class="PrNote">Total to pay: <strong>' + Esc(Fmt(All)) + '</strong>.</p></div>');
+  }
+  var Map = Costs.approvals();
+  var List = Visible(Map);
+  if (!List.length) return ShowToast('Nothing to print');
+  var Sum = 0;
+  PrintNow(View === 'waiting' ? 'Costs Waiting' : 'Costs', '<div class="PrPage">' + Letterhead('Printed ' + Today + '<br>' + Esc(View === 'waiting' ? 'Waiting for approval' : PeriodLabel())) + '<h1 class="PrTitle">' + (View === 'waiting' ? 'Costs waiting for approval' : 'Costs') + '</h1><table class="PrTable"><thead><tr><th>Date</th><th>What</th><th>From</th><th>Unit / job</th><th>Status</th><th class="IsNum">Amount</th></tr></thead><tbody>' + List.map(function (C) {
+    var St = Costs.state(C, Map);
+    if (St.key !== 'rejected') Sum += Money.Int(C.totalCents);
+    return '<tr><td>' + Esc(DT.format(C.date)) + '</td><td>' + Esc(C.description || Costs.categoryLabel(C.category)) + '<br><span style="color:#6b7280">' + Esc(PayeeName(C)) + ' · ' + Esc(Costs.categoryLabel(C.category)) + '</span></td><td>' + Esc(Submitter(C)) + (C.paidBy === 'staff' ? '<br>paid personally' : '') + '</td><td>' + (Esc(C.unitLabel) || 'Company') + (C.jobLabel ? '<br>' + Esc(C.jobLabel) : '') + '</td><td>' + Esc(St.label) + '</td><td class="IsNum">' + Esc(Fmt(C.totalCents)) + '</td></tr>';
+  }).join('') + '</tbody><tfoot><tr><td colspan="5">Total (turned down not counted)</td><td class="IsNum">' + Esc(Fmt(Sum)) + '</td></tr></tfoot></table></div>');
+}
+function Csv() {
+  var Map = Costs.approvals();
+  var Lines;
+  function Cell(V) {
+    var S = String(V == null ? '' : V);
+    if (/^[=+\-@]/.test(S)) S = "'" + S;
+    return /[",\n]/.test(S) ? '"' + S.replace(/"/g, '""') + '"' : S;
+  }
+  if (View === 'year') {
+    var Rows = YearRows();
+    if (!Rows.length) return ShowToast('Nothing to export');
+    Lines = [['Contractor', 'Company', 'Mailing address', 'Tax / business no.', 'Email', 'Bills', 'Tax included', 'Paid in ' + Year].join(',')];
+    Rows.forEach(function (G) {
+      var K = G.contact || {};
+      Lines.push([G.name, K.company, K.mailing, K.taxId, K.email, G.n, Money.plain(G.tax).replace(/,/g, ''), Money.plain(G.sum).replace(/,/g, '')].map(Cell).join(','));
+    });
+  } else {
+    var List = Visible(Map);
+    if (!List.length) return ShowToast('Nothing to export');
+    Lines = [['Date', 'Type', 'Description', 'Payee', 'Category', 'Unit', 'Job', 'Total', 'Tax', 'Paid by', 'Submitted by', 'Status', 'Approved by', 'Paid on', 'Charge owner', 'Bill no.', 'Notes'].join(',')];
+    List.forEach(function (C) {
+      var St = Costs.state(C, Map), A = St.approval || {};
+      Lines.push([C.date, Costs.kindLabel(C.kind), C.description, PayeeName(C), Costs.categoryLabel(C.category), C.unitLabel, C.jobLabel, Money.plain(C.totalCents).replace(/,/g, ''), Money.plain(C.taxCents).replace(/,/g, ''), C.kind === 'bill' ? 'Company' : C.paidBy === 'staff' ? 'Staff' : 'Company', Submitter(C), St.label, A.by || '', A.paidOn || '', C.chargeOwner ? 'Yes' : '', C.billNo, C.notes].map(Cell).join(','));
+    });
+  }
+  var B = new Blob(['﻿' + Lines.join('\n')], { type: 'text/csv' });
+  var A_ = document.createElement('a');
+  A_.href = URL.createObjectURL(B);
+  A_.download = Veya.print.DocName(View === 'year' ? 'Contractor Totals ' + Year : 'Costs ' + DT.today()) + '.csv';
+  A_.click();
+  setTimeout(function () { URL.revokeObjectURL(A_.href); }, 1000);
+  ShowToast('Exported');
+}
+
+var Content = document.getElementById('Content');
+Content.addEventListener('click', function (E) {
+  var Go = E.target.closest('[data-goto]');
+  if (Go) return SetView(Go.getAttribute('data-goto'));
+  var F = E.target.closest('[data-filter]');
+  if (F) {
+    if (F.getAttribute('data-filter') === 'mine') Filter.mine = !Filter.mine;
+    else Filter.state = F.getAttribute('data-val');
+    return Render();
+  }
+  var Th_ = E.target.closest('[data-sort]');
+  if (Th_) {
+    var K = Th_.getAttribute('data-sort');
+    if (SortKey === K) SortDir = -SortDir;
+    else { SortKey = K; SortDir = K === 'date' || K === 'amount' ? -1 : 1; }
+    return Render();
+  }
+  var PA = E.target.closest('[data-payall]');
+  if (PA) {
+    var G = (PayHtml.Groups || {})[PA.getAttribute('data-payall')];
+    if (G) PayPrompt(G.items.map(function (C) { return C.id; }));
+    return;
+  }
+  var A = E.target.closest('[data-act]');
+  var Act = A ? A.getAttribute('data-act') : '';
+  if (Act === 'new-receipt') return NewCost('receipt');
+  if (Act === 'new-bill') return NewCost('bill');
+  var Row = E.target.closest('tr[data-id]');
+  if (!Row) return;
+  var Id = Row.getAttribute('data-id');
+  if (Act === 'approve' || Act === 'reject') return Decide(Id, Act);
+  var C = Costs.get(Id);
+  if (C) OpenCost(C, false);
+});
+Content.addEventListener('change', function (E) {
+  var Id = E.target.id;
+  if (Id === 'FPeriod') Filter.period = E.target.value;
+  else if (Id === 'FUnit') Filter.unit = E.target.value;
+  else if (Id === 'FCategory') Filter.category = E.target.value;
+  else if (Id === 'FYear') Year = parseInt(E.target.value, 10) || Year;
+  else return;
+  Render();
+});
+Content.addEventListener('input', function (E) {
+  if (E.target.id !== 'FSearch') return;
+  Filter.q = E.target.value;
+  Render();
+  var S = document.getElementById('FSearch');
+  if (S) { S.focus(); S.setSelectionRange(S.value.length, S.value.length); }
+});
+function SetView(V) {
+  View = VIEWS[V] ? V : 'all';
+  Store.set('view', View);
+  document.querySelectorAll('.NavItem[data-view]').forEach(function (X) {
+    var On = X.getAttribute('data-view') === View;
+    X.classList.toggle('IsActive', On);
+    if (On) X.setAttribute('aria-current', 'page');
+    else X.removeAttribute('aria-current');
+  });
+  document.getElementById('BcPage').textContent = View === 'all' ? 'Costs' : VIEWS[View];
+  document.title = 'VEYA ' + (View === 'all' ? 'Costs' : VIEWS[View]);
+  Filter.state = 'all';
+  Render();
+}
+document.querySelectorAll('.NavItem[data-view]').forEach(function (B) {
+  B.addEventListener('click', function () {
+    SetView(B.getAttribute('data-view'));
+    CloseSidebar();
+  });
+});
+document.getElementById('AddReceiptBtn').addEventListener('click', function () { NewCost('receipt'); });
+document.getElementById('AddBillBtn').addEventListener('click', function () { NewCost('bill'); });
+document.getElementById('PrintBtn').addEventListener('click', Print);
+document.getElementById('CsvBtn').addEventListener('click', Csv);
+document.addEventListener('keydown', function (E) {
+  if (E.key !== 'Escape') return;
+  if (document.querySelector('.OpViewer')) return document.querySelector('.OpViewer').remove();
+  if (document.querySelector('.Vp')) return;
+  var P = document.getElementById('PayModal');
+  if (P) return P.remove();
+  if (Ed) CostAct('close');
+});
+document.addEventListener('veya:people', function () {
+  if (!Ed) Render();
+});
+function ShowToast(Msg, IsError) {
+  var T = document.getElementById('Toast');
+  T.textContent = Msg;
+  T.style.display = 'inline-block';
+  T.style.color = IsError ? 'var(--c-danger-text)' : '';
+  T.style.borderColor = IsError ? 'var(--c-danger)' : '';
+  clearTimeout(ShowToast.T);
+  ShowToast.T = setTimeout(function () { T.style.display = 'none'; }, IsError ? 5000 : 2400);
+}
+function ToggleSidebar() {
+  var S = document.getElementById('Sidebar');
+  if (window.innerWidth <= 768) {
+    var Open = S.classList.toggle('IsOpen');
+    document.getElementById('SidebarBackdrop').classList.toggle('IsOpen', Open);
+  } else S.classList.toggle('IsCollapsed');
+}
+function CloseSidebar() {
+  document.getElementById('Sidebar').classList.remove('IsOpen');
+  document.getElementById('SidebarBackdrop').classList.remove('IsOpen');
+}
+document.getElementById('SidebarBackdrop').addEventListener('click', CloseSidebar);
+Veya.store.OnWriteFail(function (E) {
+  ShowToast('Storage full: "' + E.key + '" was not saved', true);
+});
+
+SetView(View);
+(function DeepLink() {
+  var Q = new URLSearchParams(location.search);
+  if (Q.get('job')) NewCost('receipt', { jobId: Q.get('job') });
+  else if (Q.get('new') === 'bill') NewCost('bill');
+  else if (Q.get('new') === 'receipt') NewCost('receipt');
+  else if (Q.get('cost')) {
+    var C = Costs.get(Q.get('cost'));
+    if (C) OpenCost(C, false);
+  }
+  if (Q.toString()) history.replaceState(null, '', location.pathname + location.hash);
+})();
+</script>
+</body>
+</html>

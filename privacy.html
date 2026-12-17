@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Privacy Policy — VEYA</title>
+  <meta name="description" content="How VEYA handles your information: sign-in through Google and Auth0, and your work kept in your own browser and Google Drive.">
+  <link rel="icon" type="image/svg+xml" href="assets/veya-logo.svg">
+  <link rel="stylesheet" href="ui/legal.css">
+</head>
+<body>
+<main class="Legal">
+
+  <a class="LegalBrand" href="/"><img src="assets/veya-logo.svg" alt="">VEYA</a>
+
+  <header class="LegalHead">
+    <h1>Privacy Policy</h1>
+    <p class="LegalDate">Effective December 17, 2026</p>
+  </header>
+
+  <section class="LegalSummary" aria-label="Summary">
+    <h2>The short version</h2>
+    <ul>
+      <li>VEYA has no servers that hold your work. It stays in your browser and, once you connect it, in your own Google Drive.</li>
+      <li>You sign in with Google through Auth0. VEYA never sees your password.</li>
+      <li>VEYA can only open Drive files it created or that you chose for it. It can't see anything else in your Drive.</li>
+      <li>No ads, no analytics, no tracking cookies. We don't sell or share your information.</li>
+      <li>VEYA is open source. Anyone can read its code on <a href="https://github.com/VEYA-OFFICE" target="_blank" rel="noopener">GitHub</a> and check that it does what this policy says.</li>
+    </ul>
+  </section>
+
+  <h2 id="who">1. Who we are</h2>
+  <p>VEYA (“VEYA”, “we”, “us”) makes office tools for short-term rental and property operations, available at <a href="https://veya.ca">veya.ca</a>. This policy explains what information VEYA handles, where it goes, and the choices you have. It applies to everyone who uses VEYA, whether on a personal account or as part of a company.</p>
+
+  <h2 id="collect">2. What we handle and where it's kept</h2>
+
+  <h3>When you sign in</h3>
+  <p>You sign in with your Google account. Sign-in is run by <strong>Auth0</strong> (a service of Okta), which receives the following from Google:</p>
+  <ul>
+    <li>your name, email address and profile picture</li>
+    <li>your Google account ID</li>
+    <li>whether your email address is verified</li>
+  </ul>
+  <p>Auth0 also keeps a small profile for your VEYA account: whether you use VEYA personally or as part of a company, which company that is, your role there, and the company details an admin enters (such as its name and contact details). Your Google password goes only to Google. Neither Auth0 nor VEYA ever receives it.</p>
+
+  <h3>Your work</h3>
+  <p>Everything you create in VEYA's tools is kept first in your browser on your device. Examples are inspections, work orders, guides, invoices and statements, and the pictures and files you add to them. When you connect Google Drive, VEYA also saves your work to your Drive:</p>
+  <ul>
+    <li><strong>Personal work</strong> goes into a “VEYA” folder in your own Drive.</li>
+    <li><strong>Company work</strong> goes into a folder in the company admin's Drive, shared through Google Drive with the people the admin invites.</li>
+  </ul>
+  <p>Your browser talks to Google directly. Your work never passes through a VEYA server, and we can't see it.</p>
+
+  <h3>Company accounts</h3>
+  <p>When a company admin invites someone, VEYA asks Google Drive to share the company folder with that person's email address. Google then emails them the invitation, including the admin's note. The company's member list is kept in a file in the admin's Drive. It holds each member's name, email, role, and the dates they were invited and joined, and everyone in the company can read it.</p>
+
+  <h3>In your browser</h3>
+  <p>VEYA keeps the following in your browser's own storage on your device. It uses browser storage, not cookies.</p>
+  <ul>
+    <li>the working copy of your work, so the tools open instantly and work offline</li>
+    <li>your sign-in session, so you stay signed in as you move between pages</li>
+    <li>a Google Drive access token, which is deleted when you close the tab and expires within about an hour</li>
+    <li>the name and email of the Google account last used on this device, kept after you sign out so the next sign-in is quicker</li>
+  </ul>
+  <p>Clearing this site's data in your browser removes all of it from that device. Copies already saved to Google Drive aren't affected.</p>
+
+  <h3>What we don't do</h3>
+  <ul>
+    <li>We don't use analytics, advertising, or tracking cookies or scripts.</li>
+    <li>We don't sell, rent or trade your information.</li>
+    <li>We don't use your information to train AI models.</li>
+  </ul>
+
+  <h2 id="google">3. Google user data</h2>
+  <p>VEYA asks Google for the following permissions, and uses each only as described:</p>
+  <table class="LegalTable">
+    <thead><tr><th scope="col">Permission</th><th scope="col">What VEYA uses it for</th></tr></thead>
+    <tbody>
+      <tr><td><code>openid</code>, <code>email</code>, <code>profile</code></td><td>Signing you in, and showing your name and picture on your account.</td></tr>
+      <tr><td><code>drive.file</code></td><td>Creating, reading and updating the VEYA files in your Google Drive, and sharing company files with the people a company admin invites. This permission covers only files VEYA created or that you picked for it in Google's file picker. VEYA can't see, read or change anything else in your Drive.</td></tr>
+    </tbody>
+  </table>
+  <p>VEYA's use and transfer of information received from Google APIs to any other app will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy" rel="noopener">Google API Services User Data Policy</a>, including the Limited Use requirements. In particular:</p>
+  <ul>
+    <li>Google user data is used only to provide the VEYA features you use, as shown in VEYA.</li>
+    <li>It is not transferred to anyone else, except as needed to provide those features, to comply with the law, or with your permission.</li>
+    <li>It is never used for advertising, and never sold.</li>
+    <li>No person at VEYA reads it, unless you ask us to (for example, for support), or it's needed for security or required by law.</li>
+  </ul>
+  <p>You can withdraw VEYA's access at any time from your <a href="https://myaccount.google.com/connections" rel="noopener">Google account's third-party connections</a>.</p>
+
+  <h2 id="providers">4. Services we rely on</h2>
+  <ul>
+    <li><strong>Google</strong>: sign-in, Google Drive storage and sharing, and the Google file picker. Google's <a href="https://policies.google.com/privacy" rel="noopener">privacy policy</a> applies to your Google account and Drive.</li>
+    <li><strong>Auth0 by Okta</strong>: sign-in and your VEYA account profile. See Okta's <a href="https://www.okta.com/privacy-policy/" rel="noopener">privacy policy</a>.</li>
+    <li><strong>Our web host</strong> delivers VEYA's pages. Like any website, it receives standard request information, such as your IP address and browser type, to deliver them.</li>
+  </ul>
+
+  <h2 id="where">5. Where your information is stored</h2>
+  <p>VEYA is based in Canada. Auth0 stores your account profile in the United States. Google may store and process Drive files in any country where it operates. Information kept outside Canada is subject to the laws of that country, and may be accessed by its courts and authorities.</p>
+
+  <h2 id="retention">6. How long it's kept, and deleting it</h2>
+  <ul>
+    <li><strong>Work in Google Drive</strong> stays until you delete it. Deleting the VEYA folder or files in Drive removes it.</li>
+    <li><strong>Work in your browser</strong> stays until you clear this site's data on that device.</li>
+    <li><strong>Your Auth0 account profile</strong> stays while you have a VEYA account. Ask us and we'll delete it, normally within 30 days.</li>
+    <li><strong>Company files</strong> belong to the company admin's Drive. When an admin removes a member, Google stops sharing those files with them.</li>
+  </ul>
+
+  <h2 id="rights">7. Your rights</h2>
+  <p>You can ask to see the personal information we hold about you, have it corrected, or have it deleted. You can also withdraw your consent, which means you can no longer use the parts of VEYA that need that information. Contact VEYA and we'll answer within 30 days. If you're not satisfied with our answer, you can complain to the <a href="https://www.priv.gc.ca/" rel="noopener">Office of the Privacy Commissioner of Canada</a> or your provincial privacy commissioner.</p>
+
+  <h2 id="guests">8. Information about other people</h2>
+  <p>VEYA's tools may hold information about your guests, owners, staff or contractors that you enter yourself. You are responsible for having the right to collect it and for handling it lawfully. That information lives in your browser and Google Drive, and we don't receive it.</p>
+
+  <h2 id="security">9. Security</h2>
+  <p>VEYA is served only over HTTPS. Passwords are handled by Google, and access tokens are short-lived and kept only on your device. No system is perfectly secure, so protect your Google account with a strong password and 2-step verification. Only invite people you trust into a company.</p>
+
+  <h2 id="children">10. Children</h2>
+  <p>VEYA is a business tool and isn't meant for children. We don't knowingly collect information from anyone under 16.</p>
+
+  <h2 id="changes">11. Changes to this policy</h2>
+  <p>If we change this policy, we'll update the date at the top. If a change affects how your information is used, we'll tell you in VEYA before it takes effect.</p>
+
+  <footer class="LegalFoot">
+    <span>© 2026 VEYA</span>
+    <a href="terms.html">Terms of Service</a>
+  </footer>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEYA Work Orders</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="../../ui/ops.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/settings.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+<script src="../../core/veya-data.js"></script>
+<script src="../../core/veya-ui.js"></script>
+<script src="../../core/people.js"></script>
+<script src="../../core/ops.js"></script>
+</head>
+<body>
+
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+  <nav class="Sidebar" id="Sidebar" aria-label="Work Orders navigation">
+    <div class="SidebarBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Work Orders</span>
+    </div>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Jobs</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <button class="NavItem IsActive" data-view="open">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg></span>
+              <span class="NavItemLabel">Open Jobs</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="upkeep">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg></span>
+              <span class="NavItemLabel">Recurring Upkeep</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-view="closed">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
+              <span class="NavItemLabel">Closed Jobs</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Related</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <a class="NavItem" href="../my-work/my-work.html">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></span>
+              <span class="NavItemLabel">My Work</span>
+            </a>
+          </li>
+          <li>
+            <a class="NavItem" href="../costs/costs.html">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-1 .7-3-2-3 2-3-2-3 2-3-2z"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="12" y2="16"/></svg></span>
+              <span class="NavItemLabel">Costs</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible" id="BcPage">Work Orders</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+        <div class="OpBody">
+          <div class="OpInner" id="Content"></div>
+        </div>
+
+        <div class="ActionBar">
+          <button type="button" class="Btn BtnPrimary" id="AddBtn">+ New Job</button>
+          <button type="button" class="Btn BtnPrimary" id="AddSchedBtn" hidden>+ New Schedule</button>
+          <button type="button" class="Btn BtnGhost" id="PrintBtn" title="Print the jobs shown, for a walk-around or a contractor">Print List</button>
+          <button type="button" class="Btn BtnGhost" id="CsvBtn" title="Download the jobs shown as a spreadsheet file">Export CSV</button>
+          <span class="Toast" id="Toast"></span>
+        </div>
+
+        <div id="PrintArea"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<input type="file" id="PhotoInput" accept="image/*" hidden>
+
+<script>
+var Ops = Veya.ops,
+  Jobs = Ops.jobs,
+  Sched = Ops.schedules,
+  People = Veya.people;
+var D = Veya.data,
+  UI = Veya.ui,
+  DT = Veya.dates,
+  Money = Veya.money;
+var Store = Veya.store.Ns('work-orders');
+var VIEWS = {
+  open: 'Open Jobs',
+  upkeep: 'Recurring Upkeep',
+  closed: 'Closed Jobs'
+};
+var HashView = String(location.hash || '').replace('#', '');
+var View = VIEWS[HashView] ? HashView : VIEWS[Store.get('view', 'open')] ? Store.get('view', 'open') : 'open';
+var Filter = {
+  state: 'all',
+  mine: false,
+  unit: '',
+  who: '',
+  q: ''
+};
+var SortKey = 'priority',
+  SortDir = 1;
+var Ed = null;
+var SEd = null;
+
+function Esc(S) {
+  return String(S == null ? '' : S).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function Opts(List, Cur) {
+  return List.map(function (X) {
+    return '<option value="' + Esc(X[0]) + '"' + (String(Cur) === String(X[0]) ? ' selected' : '') + '>' + Esc(X[1]) + '</option>';
+  }).join('');
+}
+function When(Ms) {
+  if (!Ms) return '';
+  var Dt = new Date(Ms);
+  return DT.format(DT.of(Dt.getFullYear(), Dt.getMonth() + 1, Dt.getDate())) + ', ' + Dt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+function DayOf(Ms) {
+  if (!Ms) return '';
+  var Dt = new Date(Ms);
+  return DT.of(Dt.getFullYear(), Dt.getMonth() + 1, Dt.getDate());
+}
+function Pill(J) {
+  var S = Jobs.state(J);
+  return '<span class="OpPill OpPill' + VeyaName(S.key) + '"><i></i>' + Esc(S.label) + '</span>';
+}
+function Pri(P) {
+  return '<span class="OpPri OpPri' + VeyaName(P || 'medium') + '"><i></i>' + Esc(Jobs.priorityLabel(P)) + '</span>';
+}
+function DueHtml(J) {
+  if (!DT.isValid(J.due)) return '<span class="OpFaint">—</span>';
+  if (Jobs.isOverdue(J)) {
+    var Late = -DT.daysUntil(J.due);
+    return '<span class="OpLate">' + Esc(DT.format(J.due)) + '</span><div class="OpSub OpLate">' + Late + ' day' + (Late === 1 ? '' : 's') + ' late</div>';
+  }
+  var Days = DT.daysUntil(J.due);
+  return Esc(DT.format(J.due)) + (Jobs.isOpen(J) && Days >= 0 && Days <= 7 ? '<div class="OpSub">' + (Days === 0 ? 'today' : 'in ' + Days + ' day' + (Days === 1 ? '' : 's')) + '</div>' : '');
+}
+function UnitHtml(J) {
+  if (!J.unitId && !J.unitLabel) return '<span class="OpFaint">No unit</span>';
+  if (!J.unitId) return Esc(J.unitLabel);
+  return UI.UnitCell(J);
+}
+function WhoHtml(J) {
+  if (!J.assignee) return '<span class="OpFaint">Nobody yet</span>';
+  return Esc(People.label(J.assignee, J.assigneeLabel)) + (People.IsMe(J.assignee) ? ' <span class="OpTag">me</span>' : '');
+}
+function SourceTag(J) {
+  if (J.source === 'schedule') return '<span class="OpTag">upkeep</span>';
+  if (J.source === 'deficiency') return '<span class="OpTag">deficiency</span>';
+  if (J.source === 'damage-report') return '<span class="OpTag">damage</span>';
+  if (J.source === 'my-work') return '<span class="OpTag">reported</span>';
+  return '';
+}
+
+function Pool(Closed) {
+  return Jobs.all().filter(function (J) {
+    var IsClosed = J.status === 'checked' || J.status === 'cancelled';
+    return Closed ? IsClosed : !IsClosed;
+  });
+}
+function Matches(J) {
+  var St = Jobs.state(J).key;
+  if (Filter.state === 'unassigned' && St !== 'open') return false;
+  if (Filter.state === 'assigned' && St !== 'assigned') return false;
+  if (Filter.state === 'in-progress' && St !== 'in-progress') return false;
+  if (Filter.state === 'done' && St !== 'done') return false;
+  if (Filter.state === 'overdue' && !Jobs.isOverdue(J)) return false;
+  if (Filter.state === 'urgent' && !(Jobs.isOpen(J) && (J.priority === 'critical' || J.priority === 'high'))) return false;
+  if (Filter.mine && !People.IsMe(J.assignee)) return false;
+  if (Filter.unit && J.unitId !== Filter.unit) return false;
+  if (Filter.who === '-' && J.assignee) return false;
+  if (Filter.who && Filter.who !== '-' && J.assignee !== Filter.who) return false;
+  if (Filter.q) {
+    var Hay = [J.number, J.title, J.location, J.description, J.unitLabel, J.assigneeLabel, Jobs.categoryLabel(J.category)].join(' ').toLowerCase();
+    if (Hay.indexOf(Filter.q.toLowerCase()) === -1) return false;
+  }
+  return true;
+}
+function Cmp(A, B) {
+  var R = 0;
+  if (SortKey === 'priority') R = Jobs.rank(A.priority) - Jobs.rank(B.priority) || DueCmp(A, B);
+  else if (SortKey === 'due') R = DueCmp(A, B);
+  else if (SortKey === 'number') R = String(A.number).localeCompare(String(B.number), undefined, { numeric: true });
+  else if (SortKey === 'unit') R = String(A.unitLabel || '~').localeCompare(String(B.unitLabel || '~'));
+  else if (SortKey === 'who') R = String(A.assigneeLabel || '~').localeCompare(String(B.assigneeLabel || '~'));
+  else if (SortKey === 'closed') R = (B.checkedAt || B.doneAt || B.updatedAt || 0) - (A.checkedAt || A.doneAt || A.updatedAt || 0);
+  return R * SortDir;
+}
+function DueCmp(A, B) {
+  var Va = DT.isValid(A.due), Vb = DT.isValid(B.due);
+  if (!Va && !Vb) return (A.reportedAt || 0) - (B.reportedAt || 0);
+  if (!Va) return 1;
+  if (!Vb) return -1;
+  return DT.compare(A.due, B.due);
+}
+function Visible() {
+  var Closed = View === 'closed';
+  return Pool(Closed).filter(Matches).sort(Cmp);
+}
+
+function Render() {
+  var El = document.getElementById('Content');
+  El.innerHTML = View === 'upkeep' ? UpkeepHtml() : JobsHtml(View === 'closed');
+  FillPhotos(El);
+  document.getElementById('AddBtn').hidden = View === 'upkeep';
+  document.getElementById('AddSchedBtn').hidden = View !== 'upkeep';
+  document.getElementById('PrintBtn').hidden = View === 'upkeep';
+  document.getElementById('CsvBtn').hidden = View === 'upkeep';
+}
+function Kpi(Label, Value, Sub, Cls, State) {
+  return '<button type="button" class="OpKpi ' + (Cls || '') + '" data-filter="state" data-val="' + State + '"><div class="OpKpiL">' + Label + '</div><div class="OpKpiV">' + Value + '</div><div class="OpKpiS">' + Sub + '</div></button>';
+}
+function JobsHtml(Closed) {
+  var All = Jobs.all();
+  if (!All.length) {
+    return '<div class="OpEmpty"><h2>No jobs yet</h2><p>A job is one thing to fix or do at a unit: who’s on it, when it’s due, and before and after photos. Report problems here or from My Work on a phone, and set up recurring upkeep so filters and detectors are never missed.</p><div class="OpEmptyActs"><button type="button" class="Btn BtnPrimary" data-act="new-job">+ Report the first job</button><button type="button" class="Btn BtnGhost" data-act="go-upkeep">Set up recurring upkeep</button></div></div>';
+  }
+  var P = Pool(Closed);
+  var Head;
+  if (!Closed) {
+    var Un = 0, Late = 0, Wait = 0, Urgent = 0;
+    P.forEach(function (J) {
+      var S = Jobs.state(J).key;
+      if (S === 'open') Un++;
+      if (Jobs.isOverdue(J)) Late++;
+      if (S === 'done') Wait++;
+      if (Jobs.isOpen(J) && (J.priority === 'critical' || J.priority === 'high')) Urgent++;
+    });
+    Head = '<div class="OpHead"><div class="OpHeadText"><h1>Open jobs</h1><p>Everything still to fix or finish. A job is done only with an after-photo, then a manager checks it.</p></div></div><div class="OpKpis">' +
+      Kpi('Nobody on it', Un, Un ? 'need someone assigned' : 'all assigned', Un ? 'IsWarn' : '', 'unassigned') +
+      Kpi('Overdue', Late, Late ? 'past their due date' : 'nothing late', Late ? 'IsAlert' : '', 'overdue') +
+      Kpi('Urgent', Urgent, 'critical or high priority', Urgent ? 'IsWarn' : '', 'urgent') +
+      Kpi('Waiting for check', Wait, People.canManage() ? 'finished, needs your OK' : 'finished, with a manager', Wait && People.canManage() ? 'IsWarn' : '', 'done') + '</div>';
+  } else {
+    var Yr = String(new Date().getFullYear()), Done = 0;
+    P.forEach(function (J) { if (J.status === 'checked' && DayOf(J.checkedAt).slice(0, 4) === Yr) Done++; });
+    Head = '<div class="OpHead"><div class="OpHeadText"><h1>Closed jobs</h1><p>Finished and checked, or cancelled. Open any job to see its photos and history, or reopen it.</p></div></div><div class="OpKpis">' +
+      '<div class="OpKpi"><div class="OpKpiL">Checked this year</div><div class="OpKpiV">' + Done + '</div><div class="OpKpiS">' + Yr + '</div></div>' +
+      '<div class="OpKpi"><div class="OpKpiL">All closed</div><div class="OpKpiV">' + P.length + '</div><div class="OpKpiS">including cancelled</div></div></div>';
+  }
+  return Head + FiltersHtml(Closed) + TableHtml(Closed);
+}
+function FiltersHtml(Closed) {
+  function Chip(Val, Label) {
+    return '<button type="button" class="OpChip' + (Filter.state === Val ? ' IsOn' : '') + '" data-filter="state" data-val="' + Val + '">' + Label + '</button>';
+  }
+  var H = '<div class="OpFilters">';
+  if (!Closed) {
+    H += Chip('all', 'All open') + Chip('unassigned', 'Nobody on it') + Chip('assigned', 'Assigned') + Chip('in-progress', 'In progress') + Chip('done', 'Waiting for check') + Chip('overdue', 'Overdue');
+    H += '<span class="OpGap"></span>';
+  }
+  H += '<button type="button" class="OpChip' + (Filter.mine ? ' IsOn' : '') + '" data-filter="mine">Only mine</button>';
+  H += '<select class="OpSelect" id="FUnit" aria-label="Unit"><option value="">All units</option>' + D.units().map(function (U) {
+    return '<option value="' + Esc(U.id) + '"' + (Filter.unit === U.id ? ' selected' : '') + '>' + Esc(D.unitLabel(U)) + '</option>';
+  }).join('') + '</select>';
+  H += '<select class="OpSelect" id="FWho" aria-label="Assigned to"><option value="">Anyone</option><option value="-"' + (Filter.who === '-' ? ' selected' : '') + '>Nobody yet</option>' + People.choices().map(function (C) {
+    return '<option value="' + Esc(C.value) + '"' + (Filter.who === C.value ? ' selected' : '') + '>' + Esc(C.label) + '</option>';
+  }).join('') + '</select>';
+  H += '<input type="search" class="OpSearch" id="FSearch" placeholder="Search jobs…" value="' + Esc(Filter.q) + '" aria-label="Search jobs">';
+  return H + '</div>';
+}
+function Th(Key, Label, Cls) {
+  var On = SortKey === Key;
+  return '<th class="IsSortable' + (Cls ? ' ' + Cls : '') + '" data-sort="' + Key + '">' + Label + (On ? ' <span class="OpArrow">' + (SortDir > 0 ? '▲' : '▼') + '</span>' : '') + '</th>';
+}
+function TableHtml(Closed) {
+  var Rows = Visible();
+  if (!Rows.length) return '<div class="OpTablewrap"><div class="OpEmpty" style="padding:2.4em 1.2em"><p style="margin:0">No jobs match these filters.</p></div></div>';
+  var Can = People.canManage();
+  var H = '<div class="OpTablewrap"><div class="OpScroll"><table class="OpTable"><thead><tr>' + Th('number', 'Job') + Th('unit', 'Unit') + (Closed ? '' : Th('priority', 'Priority')) + Th('who', 'Assigned to') + (Closed ? Th('closed', 'Closed') : Th('due', 'Due')) + '<th>Status</th><th></th></tr></thead><tbody>';
+  Rows.forEach(function (J) {
+    var Acts = '';
+    if (!Closed) {
+      if (J.status === 'open') Acts += '<button type="button" class="OpIconbtn" data-act="start">Start</button>';
+      if (J.status === 'in-progress') Acts += '<button type="button" class="OpIconbtn IsGo" data-act="done">Done</button>';
+      if (J.status === 'done' && Can) Acts += '<button type="button" class="OpIconbtn IsGo" data-act="check">Check</button>';
+    }
+    var ClosedOn = J.status === 'checked' ? 'Checked ' + DT.format(DayOf(J.checkedAt)) + (J.checkedBy ? '<div class="OpSub">by ' + Esc(J.checkedBy) + '</div>' : '') : 'Cancelled ' + DT.format(DayOf(J.updatedAt));
+    H += '<tr data-id="' + Esc(J.id) + '"><td><div class="OpTitle">' + Esc(J.number) + ' · ' + (Esc(J.title) || '<em class="OpFaint">Untitled</em>') + SourceTag(J) + '</div><div class="OpSub">' + Esc(Jobs.categoryLabel(J.category)) + (J.location ? ' · ' + Esc(J.location) : '') + ((J.photos || []).length ? ' · ' + J.photos.length + ' photo' + (J.photos.length === 1 ? '' : 's') : '') + '</div></td><td>' + UnitHtml(J) + '</td>' + (Closed ? '' : '<td>' + Pri(J.priority) + '</td>') + '<td>' + WhoHtml(J) + '</td><td class="OpNum">' + (Closed ? ClosedOn : DueHtml(J)) + '</td><td>' + Pill(J) + '</td><td><div class="OpActs">' + Acts + '</div></td></tr>';
+  });
+  return H + '</tbody></table></div></div>';
+}
+
+function UpkeepHtml() {
+  var List = Sched.all();
+  var Head = '<div class="OpHead"><div class="OpHeadText"><h1>Recurring upkeep</h1><p>Jobs that come round on a schedule, such as detector tests, filters and deep cleans. VEYA creates each one as a job a few days before it’s due, for every unit it covers.</p></div></div>';
+  if (!List.length) {
+    return Head + '<div class="OpEmpty"><h2>No recurring upkeep yet</h2><p>Add your own, or start with six common ones. They’re added switched off, so you can set the dates and who does them first.</p><div class="OpEmptyActs"><button type="button" class="Btn BtnPrimary" data-act="new-sched">+ Add a schedule</button><button type="button" class="Btn BtnGhost" data-act="starters">Start with common upkeep</button></div></div>';
+  }
+  var Note = '<div class="OpNote">Upkeep jobs are created when anyone on the team opens <b>Work Orders</b> or <b>My Work</b>. Each one is made once per unit and due date, even if two people open VEYA at the same moment.</div>';
+  List.sort(function (A, B) {
+    return (B.active ? 1 : 0) - (A.active ? 1 : 0) || DT.compare(Sched.nextDue(A) || '9999', Sched.nextDue(B) || '9999');
+  });
+  return Head + Note + '<div class="OpCards">' + List.map(function (S) {
+    var Units = Sched.unitsOf(S);
+    var Next = Sched.nextDue(S);
+    var Who = S.assignee ? People.label(S.assignee, S.assigneeLabel) : 'Nobody yet';
+    return '<div class="OpCard' + (S.active ? '' : ' IsOff') + '" data-sid="' + Esc(S.id) + '"><div class="OpCardTop"><span class="OpCardTitle">' + (Esc(S.title) || 'Untitled') + '</span><span class="OpPill ' + (S.active ? 'OpPillChecked' : 'OpPillCancelled') + '"><i></i>' + (S.active ? 'On' : 'Off') + '</span></div><div class="OpCardMeta">Every ' + Esc(S.everyMonths) + ' month' + (Number(S.everyMonths) === 1 ? '' : 's') + ' · ' + Esc(Jobs.categoryLabel(S.category)) + '<br>' + (S.allUnits ? 'All units (' + Units.length + ')' : Units.length + ' unit' + (Units.length === 1 ? '' : 's')) + ' · ' + Esc(Who) + '<br>' + (Next ? 'Next due ' + Esc(DT.format(Next)) : 'No units') + ' · job made ' + Esc(S.leadDays) + ' day' + (Number(S.leadDays) === 1 ? '' : 's') + ' before</div><div class="OpCardActs"><button type="button" class="OpIconbtn" data-sact="edit">Edit</button><button type="button" class="OpIconbtn" data-sact="toggle">' + (S.active ? 'Switch off' : 'Switch on') + '</button><button type="button" class="OpIconbtn IsDanger" data-sact="del">Delete</button></div></div>';
+  }).join('') + '</div>';
+}
+function OpenSched(S, IsNew) {
+  SEd = { isNew: !!IsNew, s: JSON.parse(JSON.stringify(S)), startWas: S.start };
+  var X = SEd.s;
+  var Units = D.units();
+  var M = document.createElement('div');
+  M.className = 'OpModal';
+  M.id = 'SchedModal';
+  M.setAttribute('role', 'dialog');
+  M.setAttribute('aria-modal', 'true');
+  M.setAttribute('aria-label', IsNew ? 'Add recurring upkeep' : 'Edit recurring upkeep');
+  M.innerHTML = '<div class="OpModalVeil" data-sm="cancel"></div><div class="OpModalBox"><div class="OpModalHead"><div><h2>' + (IsNew ? 'Add recurring upkeep' : 'Edit recurring upkeep') + '</h2><p>Each unit it covers gets its own job, due on the first date and then every so many months after.</p></div></div><div class="OpModalBody">' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">The job</legend><div class="OpGrid"><label class="OpF"><span>Title</span><input type="text" id="SmTitle" value="' + Esc(X.title) + '" placeholder="e.g. Test smoke and CO detectors"></label><label class="OpF"><span>Category</span><select id="SmCategory">' + Opts(Jobs.CATEGORY, X.category) + '</select></label></div><div class="OpGrid"><label class="OpF"><span>Priority</span><select id="SmPriority">' + Opts(Jobs.PRIORITY, X.priority) + '</select></label><label class="OpF"><span>Assigned to</span><select id="SmAssignee">' + People.OptionsHtml(X.assignee, X.assigneeLabel) + '</select></label></div><label class="OpF" style="margin-top:0.9em"><span>Checklist or instructions</span><textarea id="SmChecklist" placeholder="What to do and what to photograph">' + Esc(X.checklist) + '</textarea><span class="OpHint">Copied into each job’s description.</span></label></fieldset>' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">When</legend><div class="OpGrid3"><div id="SmStartSlot"></div><label class="OpF"><span>Repeats every</span><select id="SmEvery">' + Opts([[1, '1 month'], [2, '2 months'], [3, '3 months'], [4, '4 months'], [6, '6 months'], [12, '12 months'], [24, '24 months']], X.everyMonths) + '</select></label><label class="OpF"><span>Create the job</span><select id="SmLead">' + Opts([[0, 'On the due date'], [3, '3 days before'], [7, '7 days before'], [14, '14 days before'], [30, '30 days before']], X.leadDays) + '</select></label></div><label class="OpCheck" style="margin-top:1em"><input type="checkbox" id="SmActive"' + (X.active ? ' checked' : '') + '> <span>On: create jobs from this schedule</span></label></fieldset>' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">Units</legend>' + (Units.length ? '<label class="OpCheck"><input type="checkbox" id="SmAll"' + (X.allUnits ? ' checked' : '') + '> <span>All units, including ones added later</span></label><div id="SmUnitList" style="margin-top:0.7em;display:' + (X.allUnits ? 'none' : 'grid') + ';grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:0.45em">' + Units.map(function (U) {
+      return '<label class="OpCheck"><input type="checkbox" data-unit="' + Esc(U.id) + '"' + ((X.unitIds || []).indexOf(U.id) !== -1 ? ' checked' : '') + '> <span>' + Esc(D.unitLabel(U)) + '</span></label>';
+    }).join('') + '</div>' : '<p class="OpHint">No units yet. <a href="../unit-profiles/unit-profiles.html" style="color:var(--c-accent)">Add them in Unit Profiles</a>, then this schedule covers them.</p>') + '</fieldset>' +
+    '</div><div class="OpModalFoot"><span class="OpSpacer"></span><button type="button" class="Btn BtnGhost" data-sm="cancel">Cancel</button><button type="button" class="Btn BtnPrimary" data-sm="save">' + (IsNew ? 'Add schedule' : 'Save changes') + '</button></div></div>';
+  document.body.appendChild(M);
+  UI.DateInput('#SmStartSlot', {
+    label: 'First due date',
+    value: X.start,
+    OnChange: function (V) { SEd.s.start = V; }
+  });
+  M.addEventListener('click', function (E) {
+    var B = E.target.closest('[data-sm]');
+    if (!B) return;
+    var A = B.getAttribute('data-sm');
+    if (A === 'cancel') CloseSched();
+    if (A === 'save') SaveSched();
+  });
+  M.addEventListener('change', function (E) {
+    if (E.target.id === 'SmAll') document.getElementById('SmUnitList').style.display = E.target.checked ? 'none' : 'grid';
+  });
+  document.getElementById('SmTitle').focus();
+}
+function CloseSched() {
+  var M = document.getElementById('SchedModal');
+  if (M) M.parentNode.removeChild(M);
+  SEd = null;
+}
+function SaveSched() {
+  var X = SEd.s;
+  X.title = document.getElementById('SmTitle').value.trim();
+  X.category = document.getElementById('SmCategory').value;
+  X.priority = document.getElementById('SmPriority').value;
+  X.assignee = document.getElementById('SmAssignee').value;
+  X.assigneeLabel = X.assignee ? People.label(X.assignee) : '';
+  X.checklist = document.getElementById('SmChecklist').value;
+  X.everyMonths = parseInt(document.getElementById('SmEvery').value, 10) || 6;
+  X.leadDays = parseInt(document.getElementById('SmLead').value, 10) || 0;
+  X.active = document.getElementById('SmActive').checked;
+  var All = document.getElementById('SmAll');
+  X.allUnits = All ? All.checked : true;
+  X.unitIds = Array.prototype.map.call(document.querySelectorAll('#SchedModal [data-unit]:checked'), function (C) { return C.getAttribute('data-unit'); });
+  if (!X.title) { ShowToast('Give it a title', true); return; }
+  if (!DT.isValid(X.start)) { ShowToast('Pick the first due date', true); return; }
+  if (!X.allUnits && !X.unitIds.length) { ShowToast('Pick at least one unit', true); return; }
+  if (X.start !== SEd.startWas) X.next = {};
+  X.updatedAt = Date.now();
+  var List = Sched.all().filter(function (S) { return S.id !== X.id; });
+  List.push(X);
+  Sched.save(List);
+  var IsNew = SEd.isNew;
+  CloseSched();
+  var Made = Jobs.runSchedules();
+  Render();
+  ShowToast((IsNew ? 'Schedule added' : 'Saved') + (Made ? ', ' + Made + ' job' + (Made === 1 ? '' : 's') + ' created' : ''));
+}
+function SchedAction(Id, Act) {
+  var List = Sched.all();
+  var S = List.filter(function (X) { return X.id === Id; })[0];
+  if (!S) return;
+  if (Act === 'edit') return OpenSched(S, false);
+  if (Act === 'toggle') {
+    S.active = !S.active;
+    S.updatedAt = Date.now();
+    Sched.save(List);
+    var Made = S.active ? Jobs.runSchedules() : 0;
+    Render();
+    return ShowToast((S.active ? 'Switched on' : 'Switched off') + (Made ? ', ' + Made + ' job' + (Made === 1 ? '' : 's') + ' created' : ''));
+  }
+  if (Act === 'del') {
+    if (!confirm('Delete "' + (S.title || 'this schedule') + '"? Jobs it already created stay.')) return;
+    Sched.save(List.filter(function (X) { return X.id !== Id; }));
+    Render();
+    ShowToast('Deleted');
+  }
+}
+
+function DraftOf(J) {
+  return {
+    title: J.title || '',
+    location: J.location || '',
+    category: J.category || 'general',
+    priority: J.priority || 'medium',
+    due: J.due || '',
+    description: J.description || '',
+    unitId: J.unitId || null,
+    unitLabel: J.unitLabel || '',
+    assignee: J.assignee || ''
+  };
+}
+function Dirty() {
+  return Ed && JSON.stringify(Ed.draft) !== JSON.stringify(Ed.orig);
+}
+function OpenJob(J, IsNew) {
+  CloseJob(true);
+  Ed = { id: J.id, isNew: !!IsNew, job: J, draft: DraftOf(J), orig: DraftOf(J), files: [], pick: 'before', thenDone: false };
+  var M = document.createElement('div');
+  M.className = 'OpModal';
+  M.id = 'JobModal';
+  M.setAttribute('role', 'dialog');
+  M.setAttribute('aria-modal', 'true');
+  document.body.appendChild(M);
+  M.addEventListener('click', OnJobClick);
+  M.addEventListener('input', OnJobInput);
+  M.addEventListener('change', OnJobInput);
+  M.addEventListener('keydown', function (E) {
+    if (E.key === 'Enter' && E.target.id === 'JNote') { E.preventDefault(); JobAct('note'); }
+  });
+  PaintJob();
+  var T = document.getElementById('JTitle');
+  if (T && IsNew) T.focus();
+}
+function PaintJob() {
+  var M = document.getElementById('JobModal');
+  if (!M || !Ed) return;
+  var J = Ed.isNew ? Ed.job : Jobs.get(Ed.id);
+  if (!J) { CloseJob(true); ShowToast('That job was deleted', true); Render(); return; }
+  Ed.job = J;
+  var Dr = Ed.draft, Can = People.canManage(), Closed = J.status === 'checked' || J.status === 'cancelled';
+  M.setAttribute('aria-label', Ed.isNew ? 'New job' : 'Job ' + J.number);
+  var Flow = '';
+  if (!Ed.isNew) {
+    var Btns = '';
+    if (J.status === 'open') Btns += '<button type="button" class="Btn BtnGhost BtnSm" data-act="start">Start</button><button type="button" class="Btn BtnPrimary BtnSm" data-act="done">Mark done</button>';
+    if (J.status === 'in-progress') Btns += '<button type="button" class="Btn BtnPrimary BtnSm" data-act="done">Mark done</button>';
+    if (J.status === 'done' && Can) Btns += '<button type="button" class="Btn BtnGhost BtnSm" data-act="reopen">Reopen</button><button type="button" class="Btn BtnPrimary BtnSm" data-act="check">Check &amp; close</button>';
+    if (J.status === 'checked' && Can) Btns += '<button type="button" class="Btn BtnGhost BtnSm" data-act="reopen">Reopen</button>';
+    if (J.status === 'cancelled') Btns += '<button type="button" class="Btn BtnGhost BtnSm" data-act="reopen">Reopen</button>';
+    var Why = J.status === 'done' && !Can ? '<span class="OpHint">A manager checks it next.</span>' : J.status === 'done' ? '<span class="OpHint">Finished by ' + Esc(J.doneBy || 'someone') + '. Look at the after-photos, then close it.</span>' : (J.status === 'open' || J.status === 'in-progress') && !Jobs.hasAfter(J) ? '<span class="OpHint">Needs an after-photo to finish.</span>' : '';
+    Flow = '<div class="OpFlow"><div class="OpFlowNow">' + Pill(J) + Pri(J.priority) + Why + '</div>' + Btns + '</div>';
+  }
+  var Photos = PhotosHtml(J);
+  var Cost = '';
+  if (!Ed.isNew) {
+    var Linked = Ops.costs.all().filter(function (C) { return C.jobId === J.id; });
+    var Map = Ops.costs.approvals();
+    var Sum = 0;
+    Linked.forEach(function (C) { if (Ops.costs.state(C, Map).key !== 'rejected') Sum += Money.Int(C.totalCents); });
+    Cost = '<fieldset class="OpFs"><legend class="OpFsLegend">Costs</legend><div style="display:flex;gap:0.8em;align-items:center;flex-wrap:wrap"><span style="font-size:var(--fs-sm)">' + (Linked.length ? Linked.length + ' receipt' + (Linked.length === 1 ? '' : 's') + ' or bill' + (Linked.length === 1 ? '' : 's') + ' · <b>' + Esc(Money.format(Sum)) + '</b>' : '<span class="OpFaint">Nothing spent on this job yet.</span>') + '</span><a class="Btn BtnGhost BtnSm" href="../costs/costs.html?job=' + encodeURIComponent(J.id) + '">+ Add a receipt or bill</a></div></fieldset>';
+  }
+  var Hist = '';
+  if (!Ed.isNew) {
+    Hist = '<fieldset class="OpFs"><legend class="OpFsLegend">History &amp; notes</legend><ul class="OpHistory">' + (J.history || []).slice().reverse().map(function (H) {
+      return '<li><b>' + Esc(H.by || '') + '</b> · ' + Esc(H.text || H.what || '') + ' <span class="OpFaint">· ' + Esc(When(H.at)) + '</span></li>';
+    }).join('') + '</ul><div class="OpNoteAdd"><input type="text" id="JNote" placeholder="Add a note: parts ordered, guest told, access…" aria-label="Add a note"><button type="button" class="Btn BtnGhost BtnSm" data-act="note">Add note</button></div></fieldset>';
+  }
+  var Lock = Closed ? ' disabled' : '';
+  M.innerHTML = '<div class="OpModalVeil" data-act="close"></div><div class="OpModalBox"><div class="OpModalHead"><div><h2>' + (Ed.isNew ? 'New job' : Esc(J.number) + ' · ' + (Esc(J.title) || 'Untitled')) + '</h2><p>' + (Ed.isNew ? 'One job per problem. Add a photo of it now; the after-photo comes when it’s fixed.' : 'Reported by ' + Esc((J.reportedBy && (J.reportedBy.name || J.reportedBy.email)) || 'someone') + ' · ' + Esc(When(J.reportedAt))) + '</p></div></div><div class="OpModalBody">' + Flow +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">What needs doing</legend><div class="OpGrid"><label class="OpF"><span>Title</span><input type="text" id="JTitle" value="' + Esc(Dr.title) + '" placeholder="e.g. Dishwasher leaking"' + Lock + '></label><label class="OpF"><span>Where in the unit</span><input type="text" id="JLocation" value="' + Esc(Dr.location) + '" placeholder="e.g. Kitchen"' + Lock + '></label></div><div class="OpGrid"><div id="JUnitSlot"></div><label class="OpF"><span>Category</span><select id="JCategory"' + Lock + '>' + Opts(Jobs.CATEGORY, Dr.category) + '</select></label></div><label class="OpF" style="margin-top:0.9em"><span>Details</span><textarea id="JDesc" placeholder="What’s wrong, what was tried, anything the person fixing it needs to know"' + Lock + '>' + Esc(Dr.description) + '</textarea></label></fieldset>' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">Who and when</legend><div class="OpGrid3"><label class="OpF"><span>Priority</span><select id="JPriority"' + Lock + '>' + Opts(Jobs.PRIORITY, Dr.priority) + '</select></label><label class="OpF"><span>Assigned to</span><select id="JAssignee"' + Lock + '>' + People.OptionsHtml(Dr.assignee, J.assigneeLabel) + '</select></label><div id="JDueSlot"></div></div>' + (People.team().length ? '' : '<p class="OpHint" style="margin-top:0.6em">Team members appear here once a company workspace has its team set up. Contractors come from the contacts in Unit Profiles.</p>') + '</fieldset>' +
+    '<fieldset class="OpFs"><legend class="OpFsLegend">Photos</legend>' + Photos + '</fieldset>' + Cost + Hist +
+    '</div><div class="OpModalFoot">' + (!Ed.isNew && Can ? '<button type="button" class="Btn BtnDanger BtnSm" data-act="del">Delete</button>' : '') + (!Ed.isNew && Jobs.isOpen(J) ? '<button type="button" class="Btn BtnGhost BtnSm" data-act="cancel-job">Cancel job</button>' : '') + (!Ed.isNew ? '<button type="button" class="Btn BtnGhost BtnSm" data-act="print">Print job sheet</button>' : '') + '<span class="OpSpacer"></span><button type="button" class="Btn BtnGhost" data-act="close">' + (Ed.isNew ? 'Cancel' : 'Close') + '</button>' + (Closed ? '' : '<button type="button" class="Btn BtnPrimary" data-act="save">' + (Ed.isNew ? 'Add job' : 'Save changes') + '</button>') + '</div></div>';
+  var UnitVal = Dr.unitId || (Dr.unitLabel ? '__custom' : '');
+  var Up = UI.UnitPicker('#JUnitSlot', {
+    label: 'Unit',
+    value: UnitVal,
+    allowCustom: true,
+    customValue: Dr.unitId ? '' : Dr.unitLabel,
+    unitLabel: Dr.unitLabel,
+    OnChange: function (V) {
+      Ed.draft.unitId = V.unitId || null;
+      Ed.draft.unitLabel = V.unitLabel || '';
+    }
+  });
+  UI.DateInput('#JDueSlot', {
+    label: 'Due',
+    value: Dr.due,
+    OnChange: function (V) { Ed.draft.due = V; }
+  });
+  if (Closed) {
+    M.querySelectorAll('#JUnitSlot select, #JUnitSlot input, #JDueSlot input').forEach(function (X) { X.disabled = true; });
+  }
+  void Up;
+  FillPhotos(M);
+}
+function PhotosHtml(J) {
+  var Closed = J.status === 'checked' || J.status === 'cancelled';
+  var Items = '';
+  if (Ed.isNew) {
+    Items = Ed.files.map(function (F, I) {
+      return '<div class="OpPhoto"><img src="' + Esc(F.url) + '" alt="Photo before the work" data-view="1"><span class="OpPhotoKind">before</span><button type="button" class="OpPhotoX" data-act="rm-pending" data-i="' + I + '" aria-label="Remove photo">×</button></div>';
+    }).join('');
+  } else {
+    Items = (J.photos || []).map(function (P) {
+      return '<div class="OpPhoto"><img data-path="' + Esc(P.path) + '" alt="' + Esc(P.kind) + ' photo" data-view="1"><span class="OpPhotoKind' + (P.kind === 'after' ? ' IsAfter' : '') + '">' + Esc(P.kind) + '</span>' + (Closed ? '' : '<button type="button" class="OpPhotoX" data-act="rm-photo" data-path="' + Esc(P.path) + '" aria-label="Remove photo">×</button>') + '</div>';
+    }).join('');
+  }
+  var Add = Closed ? '' : '<div class="OpPhotoAdd"><button type="button" class="Btn BtnGhost BtnSm" data-act="pick-before">+ Before photo</button>' + (Ed.isNew ? '' : '<button type="button" class="Btn BtnGhost BtnSm" data-act="pick-after">+ After photo</button>') + '</div>';
+  var Note = Veya.store.files.available() ? '' : '<p class="OpHint">This browser can’t store photos (private browsing blocks it).</p>';
+  return (Items ? '<div class="OpPhotos">' + Items + '</div>' : '<p class="OpHint" style="margin:0">No photos yet.</p>') + Add + Note;
+}
+function FillPhotos(Root) {
+  Root.querySelectorAll('img[data-path]').forEach(function (Img) {
+    Ops.PictureUrl(Img.getAttribute('data-path')).then(function (U) {
+      if (U) { Img.src = U; return; }
+      var Box = Img.parentNode;
+      if (Box) {
+        Img.remove();
+        Box.insertAdjacentHTML('afterbegin', '<div class="OpPhotoAway">Taken on another device</div>');
+      }
+    });
+  });
+}
+function OnJobInput(E) {
+  if (!Ed) return;
+  var Id = E.target.id, V = E.target.value;
+  if (Id === 'JTitle') Ed.draft.title = V;
+  else if (Id === 'JLocation') Ed.draft.location = V;
+  else if (Id === 'JDesc') Ed.draft.description = V;
+  else if (Id === 'JCategory') Ed.draft.category = V;
+  else if (Id === 'JPriority') Ed.draft.priority = V;
+  else if (Id === 'JAssignee') Ed.draft.assignee = V;
+}
+function SaveDraft() {
+  if (!Ed || Ed.isNew || !Dirty()) return true;
+  var Dr = Ed.draft;
+  var Out = Jobs.update(Ed.id, function (J) {
+    var Changed = false;
+    ['title', 'location', 'category', 'priority', 'due', 'description'].forEach(function (K) {
+      if ((J[K] || '') !== (Dr[K] || '')) { J[K] = Dr[K]; Changed = true; }
+    });
+    if ((J.unitId || null) !== Dr.unitId || (!Dr.unitId && (J.unitLabel || '') !== Dr.unitLabel)) {
+      Jobs.stampUnit(J, Dr.unitId, Dr.unitLabel);
+      Changed = true;
+    }
+    if (Changed) Jobs.log(J, 'Details changed');
+    if ((J.assignee || '') !== (Dr.assignee || '')) {
+      Jobs.stampAssignee(J, Dr.assignee);
+      Jobs.log(J, Dr.assignee ? 'Assigned to ' + J.assigneeLabel : 'Unassigned');
+    }
+    if (!String(J.title || '').trim()) J.title = Jobs.categoryLabel(J.category);
+  });
+  if (Out.error) { ShowToast(Out.error, true); return false; }
+  Ed.orig = DraftOf(Out.job);
+  Ed.draft = DraftOf(Out.job);
+  return true;
+}
+function AddNew() {
+  var Dr = Ed.draft;
+  if (!Dr.title.trim() && !Dr.description.trim()) { ShowToast('Say what needs doing', true); return; }
+  var J = Jobs.make({
+    title: Dr.title.trim() || Jobs.categoryLabel(Dr.category),
+    location: Dr.location.trim(),
+    category: Dr.category,
+    priority: Dr.priority,
+    due: Dr.due,
+    description: Dr.description
+  });
+  Jobs.stampUnit(J, Dr.unitId, Dr.unitLabel);
+  if (Dr.assignee) Jobs.stampAssignee(J, Dr.assignee);
+  try {
+    Jobs.add(J);
+  } catch (Err) {
+    ShowToast(Err.message || 'Couldn’t save', true);
+    return;
+  }
+  var Files = Ed.files.slice();
+  CloseJob(true);
+  Render();
+  ShowToast(J.number + ' added');
+  Files.reduce(function (P, F) {
+    return P.then(function () { return Jobs.addPhoto(J.id, F.file, 'before'); });
+  }, Promise.resolve()).then(function () {
+    if (Files.length) Render();
+  }, function (Err) {
+    ShowToast((Err && Err.message) || 'A photo couldn’t be saved', true);
+  });
+}
+function JobAct(Act, Btn) {
+  if (!Ed) return;
+  if (Act === 'close') {
+    if (Dirty() && !Ed.isNew && !confirm('Discard your changes to this job?')) return;
+    if (Ed.isNew && (Ed.files.length || Ed.draft.title || Ed.draft.description) && !confirm('Discard this new job?')) return;
+    CloseJob(true);
+    Render();
+    return;
+  }
+  if (Act === 'pick-before' || Act === 'pick-after') {
+    Ed.pick = Act === 'pick-after' ? 'after' : 'before';
+    Ed.thenDone = false;
+    document.getElementById('PhotoInput').click();
+    return;
+  }
+  if (Act === 'rm-pending') {
+    var I = parseInt(Btn.getAttribute('data-i'), 10);
+    var F = Ed.files.splice(I, 1)[0];
+    if (F) URL.revokeObjectURL(F.url);
+    PaintJob();
+    return;
+  }
+  if (Act === 'save') {
+    if (Ed.isNew) return AddNew();
+    if (!SaveDraft()) return;
+    CloseJob(true);
+    Render();
+    ShowToast('Saved');
+    return;
+  }
+  if (Ed.isNew) return;
+  if (!SaveDraft()) return;
+  var Id = Ed.id, Out = null;
+  if (Act === 'start') Out = Jobs.setStatus(Id, 'in-progress');
+  else if (Act === 'done') {
+    if (!Jobs.hasAfter(Jobs.get(Id))) {
+      Ed.pick = 'after';
+      Ed.thenDone = true;
+      ShowToast('Add a photo of the finished work');
+      document.getElementById('PhotoInput').click();
+      return;
+    }
+    Out = Jobs.setStatus(Id, 'done');
+  } else if (Act === 'check') Out = Jobs.setStatus(Id, 'checked');
+  else if (Act === 'reopen') Out = Jobs.setStatus(Id, 'open');
+  else if (Act === 'cancel-job') {
+    var Why = prompt('Cancel this job? Say why (optional):', '');
+    if (Why === null) return;
+    Out = Jobs.setStatus(Id, 'cancelled', Why.trim());
+  } else if (Act === 'note') {
+    var N = document.getElementById('JNote');
+    if (!N || !N.value.trim()) return;
+    Out = Jobs.note(Id, N.value.trim());
+  } else if (Act === 'rm-photo') {
+    if (!confirm('Remove this photo?')) return;
+    Out = Jobs.removePhoto(Id, Btn.getAttribute('data-path'));
+  } else if (Act === 'del') {
+    var J = Jobs.get(Id);
+    if (!confirm('Delete ' + (J ? J.number + ' "' + J.title + '"' : 'this job') + '? Its photos on this device go too. This can’t be undone.')) return;
+    Jobs.remove(Id);
+    CloseJob(true);
+    Render();
+    ShowToast('Deleted');
+    return;
+  } else if (Act === 'print') {
+    PrintJob(Id);
+    return;
+  }
+  if (Out && Out.error) { ShowToast(Out.error, true); return; }
+  var Said = { start: 'Started', done: 'Marked done', check: 'Checked and closed', reopen: 'Reopened', 'cancel-job': 'Cancelled', note: 'Note added', 'rm-photo': 'Photo removed' }[Act];
+  if (Act === 'check' || Act === 'cancel-job') {
+    CloseJob(true);
+    Render();
+  } else {
+    PaintJob();
+    Render();
+  }
+  if (Said) ShowToast(Said);
+}
+function OnJobClick(E) {
+  var Img = E.target.closest('img[data-view]');
+  if (Img && Img.src) { ShowPicture(Img.src); return; }
+  var B = E.target.closest('[data-act]');
+  if (!B) return;
+  JobAct(B.getAttribute('data-act'), B);
+}
+function CloseJob(Quiet) {
+  var M = document.getElementById('JobModal');
+  if (M) M.parentNode.removeChild(M);
+  if (Ed) Ed.files.forEach(function (F) { URL.revokeObjectURL(F.url); });
+  Ed = null;
+  void Quiet;
+}
+document.getElementById('PhotoInput').addEventListener('change', function (E) {
+  var File = E.target.files && E.target.files[0];
+  E.target.value = '';
+  if (!File || !Ed) return;
+  if (Ed.isNew) {
+    Ed.files.push({ file: File, url: URL.createObjectURL(File) });
+    PaintJob();
+    return;
+  }
+  var Kind = Ed.pick, Then = Ed.thenDone, Id = Ed.id;
+  Ed.thenDone = false;
+  if (!SaveDraft()) return;
+  ShowToast('Saving photo…');
+  Jobs.addPhoto(Id, File, Kind).then(function () {
+    if (Then) {
+      var Out = Jobs.setStatus(Id, 'done');
+      if (Out.error) ShowToast(Out.error, true);
+      else ShowToast('Marked done');
+    } else ShowToast('Photo added');
+    if (Ed && Ed.id === Id) PaintJob();
+    Render();
+  }, function (Err) {
+    ShowToast((Err && Err.message) || 'That photo couldn’t be saved', true);
+  });
+});
+function ShowPicture(Src) {
+  var V = document.createElement('div');
+  V.className = 'OpViewer';
+  V.innerHTML = '<img src="' + Esc(Src) + '" alt="Photo">';
+  V.addEventListener('click', function () { V.remove(); });
+  document.body.appendChild(V);
+}
+
+function QuickAct(Id, Act) {
+  var J = Jobs.get(Id);
+  if (!J) return;
+  if (Act === 'done' && !Jobs.hasAfter(J)) {
+    OpenJob(J, false);
+    JobAct('done');
+    return;
+  }
+  var Out = Jobs.setStatus(Id, Act === 'start' ? 'in-progress' : Act === 'done' ? 'done' : 'checked');
+  if (Out.error) return ShowToast(Out.error, true);
+  Render();
+  ShowToast(Act === 'start' ? J.number + ' started' : Act === 'done' ? J.number + ' marked done' : J.number + ' checked and closed');
+}
+
+function Letterhead(Right) {
+  var S = Veya.store.AppSettings();
+  return '<div class="PrHead">' + Veya.store.BrandImg('../../assets/veya-logo.svg') + '<div><div class="PrBrand">' + Veya.store.BrandName() + '</div>' + '' + '</div><div class="PrMeta">' + Right + '</div></div>';
+}
+function PrintJob(Id) {
+  var J = Jobs.get(Id);
+  if (!J) return;
+  var Pics = (J.photos || []);
+  Promise.all(Pics.map(function (P) { return Ops.PictureUrl(P.path); })).then(function (Urls) {
+    var Photos = Pics.map(function (P, I) {
+      return Urls[I] ? '<figure><img src="' + Esc(Urls[I]) + '" alt=""><figcaption>' + Esc(P.kind) + ' · ' + Esc(DT.format(DayOf(P.at))) + '</figcaption></figure>' : '';
+    }).join('');
+    var Away = Pics.length - Urls.filter(Boolean).length;
+    var Html = '<div class="PrPage">' + Letterhead('Printed ' + Esc(DT.format(DT.today())) + '<br>' + Esc(J.number)) +
+      '<h1 class="PrTitle">' + Esc(J.number) + ' · ' + Esc(J.title || 'Untitled') + '</h1><p class="PrLede">' + Esc(Jobs.categoryLabel(J.category)) + ' · ' + Esc(Jobs.priorityLabel(J.priority)) + ' priority · ' + Esc(Jobs.state(J).label) + '</p>' +
+      '<div class="PrFacts"><div><span>Unit</span>' + (Esc(J.unitLabel) || '—') + '</div><div><span>Where</span>' + (Esc(J.location) || '—') + '</div><div><span>Due</span>' + (DT.isValid(J.due) ? Esc(DT.format(J.due)) : '—') + '</div><div><span>Assigned to</span>' + (Esc(J.assignee ? People.label(J.assignee, J.assigneeLabel) : '') || '—') + '</div><div><span>Reported</span>' + Esc(DT.format(DayOf(J.reportedAt))) + (J.reportedBy && (J.reportedBy.name || J.reportedBy.email) ? ' by ' + Esc(J.reportedBy.name || J.reportedBy.email) : '') + '</div><div><span>Status</span>' + Esc(Jobs.state(J).label) + '</div></div>' +
+      '<div class="PrSec">What needs doing</div><div class="PrText">' + (Esc(J.description) || '—') + '</div>' +
+      (Photos ? '<div class="PrSec">Photos</div><div class="PrPhotos">' + Photos + '</div>' : '') + (Away ? '<p class="PrNote">' + Away + ' photo' + (Away === 1 ? ' was' : 's were') + ' taken on another device and isn’t shown.</p>' : '') +
+      '<div class="PrSec">Work done</div><div class="PrLines"><div></div><div></div><div></div><div></div></div>' +
+      '<div class="PrSec">Parts and materials</div><div class="PrLines"><div></div><div></div></div>' +
+      '<div class="PrSign"><div><div></div><span>Completed by</span></div><div><div></div><span>Date</span></div><div><div></div><span>Checked by</span></div></div></div>';
+    document.getElementById('PrintArea').innerHTML = Html;
+    Veya.print.open({
+      title: Veya.print.DocName('Work Order ' + J.number),
+      build: Veya.print.FromElement('#PrintArea'),
+      paper: { width: 'letter', margin: '14mm' }
+    });
+  });
+}
+function PrintList() {
+  var Rows = Visible();
+  if (!Rows.length) return ShowToast('No jobs to print');
+  var Closed = View === 'closed';
+  var Html = '<div class="PrPage">' + Letterhead('Printed ' + Esc(DT.format(DT.today())) + '<br>' + Rows.length + ' job' + (Rows.length === 1 ? '' : 's')) +
+    '<h1 class="PrTitle">' + (Closed ? 'Closed jobs' : 'Open jobs') + '</h1><p class="PrLede">' + Esc(FilterSummary()) + '</p><table class="PrTable"><thead><tr><th>Job</th><th>Unit / where</th><th>Priority</th><th>Assigned to</th><th>' + (Closed ? 'Closed' : 'Due') + '</th><th>Status</th>' + (Closed ? '' : '<th>Done</th>') + '</tr></thead><tbody>' + Rows.map(function (J) {
+      return '<tr><td><strong>' + Esc(J.number) + '</strong> ' + Esc(J.title) + (J.description ? '<br><span style="color:#6b7280">' + Esc(String(J.description).slice(0, 160)) + '</span>' : '') + '</td><td>' + (Esc(J.unitLabel) || '—') + (J.location ? '<br>' + Esc(J.location) : '') + '</td><td>' + Esc(Jobs.priorityLabel(J.priority)) + '</td><td>' + (Esc(J.assignee ? People.label(J.assignee, J.assigneeLabel) : '') || '—') + '</td><td>' + (Closed ? Esc(DT.format(DayOf(J.checkedAt || J.updatedAt))) : DT.isValid(J.due) ? (Jobs.isOverdue(J) ? '<span class="PrFlag">' + Esc(DT.format(J.due)) + '</span>' : Esc(DT.format(J.due))) : '—') + '</td><td>' + Esc(Jobs.state(J).label) + '</td>' + (Closed ? '' : '<td><div class="PrBox"><i></i></div></td>') + '</tr>';
+    }).join('') + '</tbody></table></div>';
+  document.getElementById('PrintArea').innerHTML = Html;
+  Veya.print.open({
+    title: Veya.print.DocName(Closed ? 'Closed Jobs' : 'Open Jobs'),
+    build: Veya.print.FromElement('#PrintArea'),
+    paper: { width: 'letter', margin: '14mm' }
+  });
+}
+function FilterSummary() {
+  var Bits = [];
+  var Names = { unassigned: 'nobody on it', assigned: 'assigned', 'in-progress': 'in progress', done: 'waiting for check', overdue: 'overdue', urgent: 'urgent' };
+  if (Filter.state !== 'all' && Names[Filter.state]) Bits.push(Names[Filter.state]);
+  if (Filter.mine) Bits.push('mine only');
+  if (Filter.unit) Bits.push(D.unitLabel(Filter.unit));
+  if (Filter.who === '-') Bits.push('not assigned');
+  else if (Filter.who) Bits.push('assigned to ' + People.label(Filter.who));
+  if (Filter.q) Bits.push('matching “' + Filter.q + '”');
+  return Bits.length ? 'Showing: ' + Bits.join(', ') + '.' : 'Every job in this list.';
+}
+function Csv() {
+  var Rows = Visible();
+  if (!Rows.length) return ShowToast('No jobs to export');
+  function Cell(V) {
+    var S = String(V == null ? '' : V);
+    if (/^[=+\-@]/.test(S)) S = "'" + S;
+    return /[",\n]/.test(S) ? '"' + S.replace(/"/g, '""') + '"' : S;
+  }
+  var Lines = [['Job', 'Title', 'Unit', 'Where', 'Category', 'Priority', 'Status', 'Assigned to', 'Due', 'Reported', 'Done', 'Checked', 'Details'].join(',')];
+  Rows.forEach(function (J) {
+    Lines.push([J.number, J.title, J.unitLabel, J.location, Jobs.categoryLabel(J.category), Jobs.priorityLabel(J.priority), Jobs.state(J).label, J.assignee ? People.label(J.assignee, J.assigneeLabel) : '', J.due, DayOf(J.reportedAt), DayOf(J.doneAt), DayOf(J.checkedAt), J.description].map(Cell).join(','));
+  });
+  var Blob_ = new Blob(['﻿' + Lines.join('\n')], { type: 'text/csv' });
+  var A = document.createElement('a');
+  A.href = URL.createObjectURL(Blob_);
+  A.download = Veya.print.DocName((View === 'closed' ? 'Closed' : 'Open') + ' Jobs ' + DT.today()) + '.csv';
+  A.click();
+  setTimeout(function () { URL.revokeObjectURL(A.href); }, 1000);
+  ShowToast('Exported ' + Rows.length + ' job' + (Rows.length === 1 ? '' : 's'));
+}
+
+var Content = document.getElementById('Content');
+Content.addEventListener('click', function (E) {
+  var F = E.target.closest('[data-filter]');
+  if (F) {
+    var G = F.getAttribute('data-filter');
+    if (G === 'mine') Filter.mine = !Filter.mine;
+    else Filter.state = Filter.state === F.getAttribute('data-val') && F.classList.contains('OpKpi') ? 'all' : F.getAttribute('data-val');
+    Render();
+    return;
+  }
+  var Th_ = E.target.closest('[data-sort]');
+  if (Th_) {
+    var K = Th_.getAttribute('data-sort');
+    if (SortKey === K) SortDir = -SortDir;
+    else { SortKey = K; SortDir = 1; }
+    Render();
+    return;
+  }
+  var SB = E.target.closest('[data-sact]');
+  if (SB) {
+    SchedAction(SB.closest('[data-sid]').getAttribute('data-sid'), SB.getAttribute('data-sact'));
+    return;
+  }
+  var A = E.target.closest('[data-act]');
+  var Act = A ? A.getAttribute('data-act') : '';
+  if (Act === 'new-job') return OpenJob(Jobs.make(), true);
+  if (Act === 'go-upkeep') return SetView('upkeep');
+  if (Act === 'new-sched') return OpenSched(Sched.make(), true);
+  if (Act === 'starters') {
+    Sched.save(Sched.all().concat(Sched.starters()));
+    Render();
+    return ShowToast('Six schedules added, switched off. Set their dates, then switch them on.');
+  }
+  var Row = E.target.closest('tr[data-id]');
+  if (!Row) return;
+  var Id = Row.getAttribute('data-id');
+  if (Act) return QuickAct(Id, Act);
+  var J = Jobs.get(Id);
+  if (J) OpenJob(J, false);
+});
+Content.addEventListener('change', function (E) {
+  if (E.target.id === 'FUnit') { Filter.unit = E.target.value; Render(); }
+  if (E.target.id === 'FWho') { Filter.who = E.target.value; Render(); }
+});
+Content.addEventListener('input', function (E) {
+  if (E.target.id !== 'FSearch') return;
+  Filter.q = E.target.value;
+  Render();
+  var S = document.getElementById('FSearch');
+  if (S) { S.focus(); S.setSelectionRange(S.value.length, S.value.length); }
+});
+function SetView(V) {
+  View = VIEWS[V] ? V : 'open';
+  Store.set('view', View);
+  document.querySelectorAll('.NavItem[data-view]').forEach(function (X) {
+    var On = X.getAttribute('data-view') === View;
+    X.classList.toggle('IsActive', On);
+    if (On) X.setAttribute('aria-current', 'page');
+    else X.removeAttribute('aria-current');
+  });
+  document.getElementById('BcPage').textContent = View === 'open' ? 'Work Orders' : VIEWS[View];
+  document.title = 'VEYA ' + (View === 'open' ? 'Work Orders' : VIEWS[View]);
+  if (View === 'closed' && SortKey === 'priority') SortKey = 'closed';
+  if (View !== 'closed' && SortKey === 'closed') SortKey = 'priority';
+  Filter.state = 'all';
+  Render();
+}
+document.querySelectorAll('.NavItem[data-view]').forEach(function (B) {
+  B.addEventListener('click', function () {
+    SetView(B.getAttribute('data-view'));
+    CloseSidebar();
+  });
+});
+document.getElementById('AddBtn').addEventListener('click', function () { OpenJob(Jobs.make(), true); });
+document.getElementById('AddSchedBtn').addEventListener('click', function () { OpenSched(Sched.make(), true); });
+document.getElementById('PrintBtn').addEventListener('click', PrintList);
+document.getElementById('CsvBtn').addEventListener('click', Csv);
+document.addEventListener('keydown', function (E) {
+  if (E.key !== 'Escape') return;
+  if (document.querySelector('.OpViewer')) return document.querySelector('.OpViewer').remove();
+  if (document.querySelector('.Vp')) return;
+  if (SEd) return CloseSched();
+  if (Ed) JobAct('close');
+});
+document.addEventListener('veya:people', function () {
+  if (!Ed && !SEd) Render();
+});
+function ShowToast(Msg, IsError) {
+  var T = document.getElementById('Toast');
+  T.textContent = Msg;
+  T.style.display = 'inline-block';
+  T.style.color = IsError ? 'var(--c-danger-text)' : '';
+  T.style.borderColor = IsError ? 'var(--c-danger)' : '';
+  clearTimeout(ShowToast.T);
+  ShowToast.T = setTimeout(function () { T.style.display = 'none'; }, IsError ? 5000 : 2400);
+}
+function ToggleSidebar() {
+  var S = document.getElementById('Sidebar');
+  if (window.innerWidth <= 768) {
+    var Open = S.classList.toggle('IsOpen');
+    document.getElementById('SidebarBackdrop').classList.toggle('IsOpen', Open);
+  } else S.classList.toggle('IsCollapsed');
+}
+function CloseSidebar() {
+  document.getElementById('Sidebar').classList.remove('IsOpen');
+  document.getElementById('SidebarBackdrop').classList.remove('IsOpen');
+}
+document.getElementById('SidebarBackdrop').addEventListener('click', CloseSidebar);
+Veya.store.OnWriteFail(function (E) {
+  ShowToast('Storage full: "' + E.key + '" was not saved', true);
+});
+
+var Made = Jobs.runSchedules();
+SetView(View);
+if (Made) ShowToast(Made + ' upkeep job' + (Made === 1 ? '' : 's') + ' created');
+(function DeepLink() {
+  var Q = new URLSearchParams(location.search);
+  var Id = Q.get('job');
+  if (Id) {
+    var J = Jobs.get(Id);
+    if (J) OpenJob(J, false);
+    else ShowToast('That job wasn’t found. It may not have synced yet.', true);
+  } else if (Q.get('new') === '1') OpenJob(Jobs.make(), true);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>VEYA Unit Guide Creator</title>
+<link rel="icon" type="image/svg+xml" href="../../assets/veya-logo.svg">
+<script src="../../core/veya-store.js"></script>
+<script src="../../core/theme.js"></script>
+<script src="../../core/print.js"></script>
+<link rel="stylesheet" href="../../ui/style.css">
+<link rel="stylesheet" href="../../ui/forms.css">
+<link rel="stylesheet" href="../../assets/fonts/documents.css">
+<link rel="stylesheet" href="unit-guide.css">
+<script src="../../core/registry.js" defer></script>
+<script src="../../core/settings.js" defer></script>
+<script src="../../core/finder.js" defer></script>
+<script src="../../core/tool-chrome.js" defer></script>
+
+</head>
+<body>
+
+<div class="Backdrop" id="Backdrop"></div>
+
+<div class="Shell">
+
+  <nav class="Sidebar" id="Sidebar" aria-label="Unit Guide navigation">
+    <div class="SidebarBrand">
+      <img src="../../assets/veya-logo.svg" alt="VEYA" class="SidebarLogo" width="26" height="26">
+      <span class="SidebarTitle">Unit Guide</span>
+    </div>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Tool</span>
+        <ul class="SidebarNav" role="list">
+          <li>
+            <button class="NavItem IsActive" data-section="s-pages" onclick="NavTo('s-pages');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg></span>
+              <span class="NavItemLabel">Unit Pages</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-section="s-setup" onclick="NavTo('s-setup');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span>
+              <span class="NavItemLabel">Page Setup</span>
+            </button>
+          </li>
+          <li>
+            <button class="NavItem" data-section="s-sections" onclick="NavTo('s-sections');">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg></span>
+              <span class="NavItemLabel">Sections</span>
+            </button>
+          </li>
+        </ul>
+      </div>
+      <div class="SidebarSection" id="SidebarUnitsSection" style="display:none">
+        <span class="SidebarSectionLabel">Pages</span>
+        <ul class="SidebarNav" role="list" id="SidebarUnits"></ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="../../index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="MenuBtn" aria-label="Toggle sidebar" aria-expanded="false" aria-controls="Sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="../../index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible">Unit Guide Creator</span>
+        </div>
+      </div>
+      <div class="TopbarRight">
+        <div class="TopbarAvatar" title="VEYA" aria-hidden="true">V</div>
+      </div>
+    </header>
+
+    <main class="Main">
+      <div class="View" id="ViewMain">
+
+        <div id="EditorPane">
+        <div class="WgWrap">
+
+          <div class="Panel" id="SPages">
+            <div class="PanelTitle">Unit Pages</div>
+            <p class="Subtitle">Each unit is its own guide page. <strong>Select</strong> a page to edit its sections below, build it from <strong>section blocks</strong>, then <strong>Print / Save PDF</strong> to export every page at once. Use <strong>Save Project</strong> / <strong>Import Project</strong> to reopen and keep editing later.</p>
+            <div class="UnitList" id="UnitList"></div>
+            <button type="button" class="Secondary" id="AddUnitBtn" style="margin-top:4px">+ Add Unit Page</button>
+          </div>
+
+          <div class="Panel" id="SSetup">
+            <div class="PanelTitle">Page Setup <span class="Hint" id="SetupFor"></span></div>
+            <div class="FormGrid2">
+              <label>Layout Style
+                <select id="FStyle">
+                  <option value="one">Style One — Dark Header</option>
+                  <option value="two">Style Two — Gold Serif</option>
+                  <option value="three">Style Three — Dark Gold</option>
+                </select>
+              </label>
+              <label>Welcome Heading
+                <input type="text" id="FWelcome" placeholder="Welcome">
+              </label>
+            </div>
+            <div class="FormGrid">
+              <label>Address Label <span class="Hint">e.g. "Unit 12A"</span>
+                <input type="text" id="FLabel" placeholder="Unit 12A">
+              </label>
+              <label>Street Address <span class="Hint">e.g. "12A 34 ST NW"</span>
+                <input type="text" id="FStreet" placeholder="12A 34 ST NW">
+              </label>
+              <label>City / Province / Postal
+                <input type="text" id="FCity" placeholder="Calgary AB  T0A 0A0">
+              </label>
+            </div>
+          </div>
+
+          <div class="Panel" id="SSections">
+            <div class="PanelTitle">Sections</div>
+            <p class="Subtitle">Add, remove, reorder and customize the sections on this page. Drag the handle to reorder.</p>
+            <div id="BlockList"></div>
+          </div>
+
+        </div>
+        </div>
+
+        <div id="PreviewContainer" aria-label="Guide preview"></div>
+
+        <div class="ActionBar">
+          <label class="FileBtn">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Import Project
+            <input type="file" id="ImportInput" accept=".json,application/json">
+          </label>
+          <button type="button" class="Secondary" id="SaveBtn">Save Project</button>
+          <button type="button" id="ExportBtn" disabled>Print / Save PDF (0 pages)</button>
+          <button type="button" class="DangerBtn" id="ClearBtn">Clear All</button>
+          <span class="Toast" id="Toast"></span>
+        </div>
+
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="AddModalOverlay" id="AddBlockModal" role="dialog" aria-modal="true" aria-labelledby="AddModalTitle">
+  <div class="AddModal" id="AddModalPanel">
+    <div class="AddModalHead">
+      <span class="AddModalTitle" id="AddModalTitle">Add a Section</span>
+      <button class="AddModalClose" id="AddModalClose" aria-label="Close">&#x2715;</button>
+    </div>
+    <div class="AddModalGrid" id="AddModalGrid"></div>
+  </div>
+</div>
+
+<div class="AddModalOverlay" id="PresetModal" role="dialog" aria-modal="true" aria-labelledby="PresetModalTitle">
+  <div class="AddModal AddModalWide" id="PresetModalPanel">
+    <div class="AddModalHead">
+      <span class="AddModalTitle" id="PresetModalTitle">Manage Presets</span>
+      <button class="AddModalClose" id="PresetModalClose" aria-label="Close">&#x2715;</button>
+    </div>
+    <p class="PresetHelp" id="PresetHelp"></p>
+    <div class="PresetRows" id="PresetRows"></div>
+    <div class="PresetFoot">
+      <button type="button" class="Secondary" id="PresetAddBtn">＋ Add preset</button>
+      <span style="flex:1"></span>
+      <button type="button" class="Secondary" id="PresetCancelBtn">Cancel</button>
+      <button type="button" id="PresetSaveBtn">Save presets</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var Sidebar = document.getElementById('Sidebar');
+var Backdrop = document.getElementById('Backdrop');
+var MenuBtn = document.getElementById('MenuBtn');
+var Mobile = false,
+  Collapsed = false;
+function ToggleSidebar() {
+  if (Mobile) {
+    var Open = Sidebar.classList.toggle('IsOpen');
+    Backdrop.classList.toggle('IsOpen', Open);
+    MenuBtn.setAttribute('aria-expanded', String(Open));
+  } else {
+    Collapsed = !Collapsed;
+    Sidebar.classList.toggle('IsCollapsed', Collapsed);
+    MenuBtn.setAttribute('aria-expanded', String(!Collapsed));
+  }
+}
+function CloseSidebar() {
+  Sidebar.classList.remove('IsOpen');
+  Backdrop.classList.remove('IsOpen');
+  MenuBtn.setAttribute('aria-expanded', 'false');
+}
+function CheckMobile() {
+  Mobile = window.innerWidth <= 768;
+  if (!Mobile) {
+    Sidebar.classList.remove('IsOpen');
+    Backdrop.classList.remove('IsOpen');
+  }
+}
+MenuBtn.addEventListener('click', ToggleSidebar);
+Backdrop.addEventListener('click', CloseSidebar);
+window.addEventListener('resize', CheckMobile);
+CheckMobile();
+function NavTo(Id) {
+  if (Mobile) CloseSidebar();
+  var El = document.getElementById(VeyaName(Id));
+  if (El) El.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+  document.querySelectorAll('.SidebarNav .NavItem[data-section]').forEach(function (B) {
+    B.classList.toggle('IsActive', B.getAttribute('data-section') === Id);
+  });
+}
+var LogoUrl = '../../assets/veya-logo.svg';
+var VeyaToolStore = Veya.store.Ns('unit-guide');
+var StorageKey = 'v2';
+var LegacyKey = 'units';
+var ICONS = {
+  wifi: '<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1" fill="currentColor"/>',
+  home: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+  lock: '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
+  message: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  key: '<path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/>',
+  parking: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  star: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>',
+  map: '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+  info: '<circle cx="12" cy="12" r="9"/><line x1="12" y1="11" x2="12" y2="16"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+  coffee: '<path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/>',
+  car: '<path d="M5 17H3v-5l2-5h14l2 5v5h-2"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>',
+  tv: '<rect x="2" y="7" width="20" height="13" rx="2"/><polyline points="8 3 12 7 16 3"/>',
+  phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>',
+  heart: '<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78L12 21l8.84-8.61a5.5 5.5 0 0 0 0-7.78z"/>',
+  bell: '<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+  shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>'
+};
+var IconOrder = ['info', 'message', 'home', 'lock', 'key', 'parking', 'trash', 'wifi', 'clock', 'map', 'list', 'book', 'coffee', 'car', 'tv', 'phone', 'heart', 'bell', 'shield', 'star'];
+function Icon(Name) {
+  return ICONS[Name] || ICONS.info;
+}
+var LockPresetsKey = 'lockPresets';
+var GarbagePresetsKey = 'garbagePresets';
+var DefaultLockPresets = [{
+  id: 'ttlock',
+  label: 'TTLock',
+  body: "To unlock, press # to wake the keypad, enter {code}, then press # again. To lock, press and hold #."
+}, {
+  id: 'weiser',
+  label: 'Weiser',
+  body: "To unlock, enter {code}, then press the Weiser button. To lock, press and hold the Weiser button."
+}, {
+  id: 'schlage',
+  label: 'Schlage',
+  body: "To unlock, press the Schlage button, enter {code}, then press the lock button. To lock, press and hold the lock button."
+}, {
+  id: 'generic',
+  label: 'Other / Generic',
+  body: "To unlock, enter {code} on the keypad, then press # or the unlock button. To lock, press and hold the lock button."
+}];
+var DefaultGarbagePresets = [{
+  id: 'room',
+  label: 'Garbage room on the main floor',
+  body: 'The garbage and recycling room is on the main floor, a short walk from the elevators. Bring your fob, as you need it to open the door.'
+}, {
+  id: 'chute',
+  label: 'Chute on each floor',
+  body: 'Bagged garbage goes down the chute on your floor. Recycling goes to the recycling room on the main floor, next to the garbage room.'
+}, {
+  id: 'house',
+  label: 'Bins outside (house)',
+  body: 'The garbage, recycling and compost bins are at the side of the house. Please bag all garbage, and rinse recycling before it goes in the blue bin.'
+}];
+function PresetId() {
+  return 'p' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36);
+}
+function LoadPresetList(Key, Defaults) {
+  try {
+    var Raw = VeyaToolStore.GetText(Key);
+    if (Raw) {
+      var Arr = JSON.parse(Raw);
+      if (Array.isArray(Arr)) return Arr.filter(function (P) {
+        return P && P.id;
+      });
+    }
+  } catch (E) {}
+  return Defaults.map(function (P) {
+    return {
+      id: P.id,
+      label: P.label,
+      body: P.body
+    };
+  });
+}
+function SavePresetList(Key, List) {
+  VeyaToolStore.set(Key, List);
+}
+var LockPresets = LoadPresetList(LockPresetsKey, DefaultLockPresets);
+var GarbagePresets = LoadPresetList(GarbagePresetsKey, DefaultGarbagePresets);
+var LockTemplates = {},
+  LockLabels = {},
+  GarbagePresetTexts = {},
+  GarbagePresetLabels = {};
+function RebuildPresetMaps() {
+  LockTemplates = {};
+  LockLabels = {};
+  LockPresets.forEach(function (P) {
+    LockTemplates[P.id] = P.body;
+    LockLabels[P.id] = P.label;
+  });
+  GarbagePresetTexts = {};
+  GarbagePresetLabels = {};
+  GarbagePresets.forEach(function (P) {
+    GarbagePresetTexts[P.id] = P.body;
+    GarbagePresetLabels[P.id] = P.label;
+  });
+}
+RebuildPresetMaps();
+var SectionPresets = {
+  wifi: {
+    label: 'Wi-Fi',
+    pIcon: 'wifi',
+    Make: function () {
+      return {
+        type: 'wifi',
+        title: 'Wi-Fi',
+        network: '',
+        password: '',
+        width: 'full'
+      };
+    }
+  },
+  rules: {
+    label: 'House Rules',
+    pIcon: 'home',
+    Make: function () {
+      return {
+        type: 'rules',
+        title: 'House Rules',
+        itemsText: 'No smoking on the premises\nNo parties or events\nQuiet hours beginning at 10:00 PM\nNo illegal activity',
+        width: 'half'
+      };
+    }
+  },
+  doorlock: {
+    label: 'Door Lock',
+    pIcon: 'lock',
+    Make: function () {
+      return {
+        type: 'doorlock',
+        title: 'Door Lock & Entry',
+        lockType: '',
+        code: '',
+        lead: 'Smart lock instructions',
+        body: '',
+        width: 'half'
+      };
+    }
+  },
+  parking: {
+    label: 'Parking',
+    pIcon: 'parking',
+    Make: function () {
+      return {
+        type: 'message',
+        title: 'Parkade & Parking',
+        icon: 'parking',
+        lead: 'Parking directions',
+        body: '',
+        width: 'half'
+      };
+    }
+  },
+  garbage: {
+    label: 'Garbage',
+    pIcon: 'trash',
+    Make: function () {
+      return {
+        type: 'message',
+        title: 'Garbage & Recycling',
+        icon: 'trash',
+        lead: 'Disposal location',
+        body: '',
+        width: 'half',
+        presetGroup: 'garbage'
+      };
+    }
+  },
+  contact: {
+    label: 'Contact',
+    pIcon: 'message',
+    Make: function () {
+      return {
+        type: 'message',
+        title: 'Contact Us',
+        icon: 'message',
+        lead: 'Use your booking platform',
+        body: 'Reach us through Airbnb, Vrbo, or wherever you booked. We respond promptly.',
+        width: 'half'
+      };
+    }
+  },
+  keys: {
+    label: 'Keys',
+    pIcon: 'key',
+    Make: function () {
+      return {
+        type: 'message',
+        title: 'Keys & Access',
+        icon: 'key',
+        lead: 'Keep your keys safe',
+        body: 'Keep your keys/fobs with you at all times. A replacement fee applies for any lost or unreturned keys at checkout.',
+        width: 'half'
+      };
+    }
+  },
+  checkin: {
+    label: 'Check-in',
+    pIcon: 'clock',
+    Make: function () {
+      return {
+        type: 'message',
+        title: 'Check-in',
+        icon: 'clock',
+        lead: 'Getting in',
+        body: '',
+        width: 'half'
+      };
+    }
+  },
+  local: {
+    label: 'Local Tips',
+    pIcon: 'map',
+    Make: function () {
+      return {
+        type: 'list',
+        title: 'Local Tips',
+        icon: 'map',
+        itemsText: '',
+        width: 'half'
+      };
+    }
+  },
+  reviews: {
+    label: 'Reviews',
+    pIcon: 'star',
+    Make: function () {
+      return {
+        type: 'reviews',
+        title: 'Reviews',
+        stars: 5,
+        body: 'We strive to provide a 5-star experience. If we’ve succeeded, please consider leaving us a review — it means the world to us and helps our small business thrive.',
+        width: 'full'
+      };
+    }
+  },
+  note: {
+    label: 'Custom Note',
+    pIcon: 'info',
+    Make: function () {
+      return {
+        type: 'message',
+        title: 'Section Title',
+        icon: 'info',
+        lead: '',
+        body: '',
+        width: 'half'
+      };
+    }
+  },
+  customlist: {
+    label: 'Custom List',
+    pIcon: 'list',
+    Make: function () {
+      return {
+        type: 'list',
+        title: 'List Title',
+        icon: 'list',
+        itemsText: '',
+        width: 'half'
+      };
+    }
+  }
+};
+var PresetOrder = ['wifi', 'rules', 'doorlock', 'parking', 'garbage', 'contact', 'keys', 'checkin', 'local', 'reviews', 'note', 'customlist'];
+var TypeMeta = {
+  wifi: {
+    label: 'Wi-Fi',
+    icon: ICONS.wifi
+  },
+  rules: {
+    label: 'Rules',
+    icon: ICONS.home
+  },
+  doorlock: {
+    label: 'Door Lock',
+    icon: ICONS.lock
+  },
+  message: {
+    label: 'Section',
+    icon: ICONS.message
+  },
+  list: {
+    label: 'List',
+    icon: ICONS.list
+  },
+  reviews: {
+    label: 'Reviews',
+    icon: ICONS.star
+  }
+};
+var Model = {
+  version: 2,
+  activeUnit: 0,
+  units: []
+};
+var Uid = 0;
+function NextId() {
+  return 'b' + ++Uid + '-' + Date.now().toString(36);
+}
+function NewBlock(PresetKey) {
+  var Preset = SectionPresets[PresetKey];
+  if (!Preset) return null;
+  var B = Preset.Make();
+  B.id = NextId();
+  return B;
+}
+function DefaultBlocks() {
+  return ['wifi', 'rules', 'doorlock', 'contact', 'keys', 'parking', 'garbage', 'reviews'].map(NewBlock);
+}
+function NewUnit() {
+  return {
+    id: NextId(),
+    label: 'New Unit',
+    street: '',
+    city: '',
+    style: 'one',
+    welcome: 'Welcome',
+    blocks: DefaultBlocks()
+  };
+}
+function ActiveUnit() {
+  return Model.units[Model.activeUnit] || null;
+}
+function Persist() {
+  VeyaToolStore.set(StorageKey, Model);
+}
+function MigrateLegacyUnit(U) {
+  var Blocks = [];
+  Blocks.push(Object.assign(NewBlock('wifi'), {
+    network: U.network || '',
+    password: U.password || ''
+  }));
+  Blocks.push(NewBlock('rules'));
+  Blocks.push(Object.assign(NewBlock('doorlock'), {
+    body: U.doorLock || ''
+  }));
+  Blocks.push(NewBlock('contact'));
+  Blocks.push(NewBlock('keys'));
+  Blocks.push(Object.assign(NewBlock('parking'), {
+    body: U.parkade || ''
+  }));
+  Blocks.push(Object.assign(NewBlock('garbage'), {
+    body: U.garbage || ''
+  }));
+  Blocks.push(NewBlock('reviews'));
+  return {
+    id: NextId(),
+    label: U.label || 'Unit',
+    street: U.street || '',
+    city: U.city || '',
+    style: U.style || 'one',
+    welcome: 'Welcome',
+    blocks: Blocks
+  };
+}
+function LoadPersisted() {
+  try {
+    var Raw = VeyaToolStore.GetText(StorageKey);
+    if (Raw) {
+      Model = JSON.parse(Raw);
+      Normalize();
+      return true;
+    }
+  } catch (E) {}
+  try {
+    var Legacy = VeyaToolStore.GetText(LegacyKey);
+    if (Legacy) {
+      var Arr = JSON.parse(Legacy);
+      if (Array.isArray(Arr) && Arr.length) {
+        Model = {
+          version: 2,
+          activeUnit: 0,
+          units: Arr.map(MigrateLegacyUnit)
+        };
+        Persist();
+        return true;
+      }
+    }
+  } catch (E) {}
+  return false;
+}
+function Normalize() {
+  if (!Model || typeof Model !== 'object') Model = {
+    version: 2,
+    activeUnit: 0,
+    units: []
+  };
+  if (!Array.isArray(Model.units)) Model.units = [];
+  if (typeof Model.activeUnit !== 'number') Model.activeUnit = 0;
+  Model.units.forEach(function (U) {
+    if (!U.id) U.id = NextId();
+    if (!U.style) U.style = 'one';
+    if (!U.welcome) U.welcome = 'Welcome';
+    if (!Array.isArray(U.blocks)) U.blocks = [];
+    U.blocks.forEach(function (B) {
+      if (!B.id) B.id = NextId();
+    });
+  });
+  if (Model.activeUnit >= Model.units.length) Model.activeUnit = Math.max(0, Model.units.length - 1);
+}
+function Esc(S) {
+  return String(S == null ? '' : S).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+function Nl2br(S) {
+  return Esc(S).replace(/\n/g, '<br>');
+}
+function SplitLines(T) {
+  return String(T || '').split('\n').map(function (S) {
+    return S.trim();
+  }).filter(Boolean);
+}
+function Pad2(N) {
+  return (N < 10 ? '0' : '') + N;
+}
+function FindBlock(Id) {
+  var U = ActiveUnit();
+  if (!U) return null;
+  for (var I = 0; I < U.blocks.length; I++) if (U.blocks[I].id === Id) return U.blocks[I];
+  return null;
+}
+function BlockIndex(Id) {
+  var U = ActiveUnit();
+  if (!U) return -1;
+  for (var I = 0; I < U.blocks.length; I++) if (U.blocks[I].id === Id) return I;
+  return -1;
+}
+function ShowToast(Msg) {
+  var T = document.getElementById('Toast');
+  T.textContent = Msg;
+  T.style.display = 'inline';
+  clearTimeout(ShowToast._t);
+  ShowToast._t = setTimeout(function () {
+    T.style.display = 'none';
+  }, 2200);
+}
+function StyleName(S) {
+  return S === 'two' ? 'Style Two — Gold Serif' : S === 'three' ? 'Style Three — Dark Gold' : 'Style One — Dark Header';
+}
+function SectionStd(B) {
+  var Full = B.width === 'full' ? ' section-full' : '';
+  var Ic = '<div class="SectionIcon"><svg viewBox="0 0 24 24">';
+  switch (B.type) {
+    case 'wifi':
+      return '<div class="Section SectionFull SectionWifi"><div class="SectionHeader">' + Ic + Icon('wifi') + '</svg></div><div class="SectionTitle">' + Esc(B.title) + '</div></div><div class="WifiGrid"><div class="WifiItem"><div class="WifiLabel">Network Name</div><div class="WifiValue">' + Esc(B.network || '—') + '</div></div><div class="WifiItem"><div class="WifiLabel">Password</div><div class="WifiValue">' + Esc(B.password || '—') + '</div></div></div></div>';
+    case 'rules':
+      var Ritems = SplitLines(B.itemsText).map(function (S, I) {
+        return '<li><span class="RuleNum">' + Pad2(I + 1) + '</span>' + Esc(S) + '</li>';
+      }).join('');
+      return '<div class="' + VeyaName('section' + Full) + '"><div class="SectionHeader">' + Ic + Icon('home') + '</svg></div><div class="SectionTitle">' + Esc(B.title) + '</div></div><ul class="RulesList">' + Ritems + '</ul></div>';
+    case 'doorlock':
+      return '<div class="Section ' + VeyaName('section-doorlock' + Full) + '"><div class="SectionHeader">' + Ic + Icon('lock') + '</svg></div><div class="SectionTitle">' + Esc(B.title) + '</div></div><div class="MessagingBanner"><div class="MessagingText">' + (B.lead ? '<strong>' + Esc(B.lead) + '</strong>' : '') + Nl2br(B.body || '—') + '</div></div></div>';
+    case 'message':
+      return '<div class="' + VeyaName('section' + Full) + '"><div class="SectionHeader">' + Ic + Icon(B.icon) + '</svg></div><div class="SectionTitle">' + Esc(B.title) + '</div></div><div class="MessagingBanner"><div class="MessagingText">' + (B.lead ? '<strong>' + Esc(B.lead) + '</strong>' : '') + Nl2br(B.body || '—') + '</div></div></div>';
+    case 'list':
+      var Litems = SplitLines(B.itemsText).map(function (S) {
+        return '<li><span class="RuleNum">&bull;</span>' + Esc(S) + '</li>';
+      }).join('');
+      return '<div class="' + VeyaName('section' + Full) + '"><div class="SectionHeader">' + Ic + Icon(B.icon) + '</svg></div><div class="SectionTitle">' + Esc(B.title) + '</div></div><ul class="RulesList">' + Litems + '</ul></div>';
+    case 'reviews':
+      var Sc = Math.max(0, Math.min(5, parseInt(B.stars, 10) || 5));
+      var Stars = '';
+      for (var I = 0; I < Sc; I++) Stars += '★';
+      return '<div class="Section SectionFull SectionReviews"><div class="ReviewsBody"><div class="Stars">' + Stars + '</div><div class="ReviewsText">' + Nl2br(B.body || '') + '</div></div></div>';
+  }
+  return '';
+}
+function SectionSerif(B) {
+  var Full = B.width === 'full' ? ' s2-section-full' : '';
+  var Ic = '<div class="S2SectionIcon"><svg viewBox="0 0 24 24">';
+  function Banner(Name, Lead, Body) {
+    return '<div class="S2MessagingBanner"><svg viewBox="0 0 24 24">' + Icon(Name) + '</svg><div class="S2MessagingText">' + (Lead ? '<strong>' + Esc(Lead) + '</strong>' : '') + Nl2br(Body || '—') + '</div></div>';
+  }
+  switch (B.type) {
+    case 'wifi':
+      return '<div class="S2Section S2SectionFull"><div class="S2SectionHeader">' + Ic + Icon('wifi') + '</svg></div><div class="S2SectionTitle">' + Esc(B.title) + '</div></div><div class="S2WifiGrid"><div class="S2WifiItem"><div class="S2WifiLabel">Network</div><div class="S2WifiValue">' + Esc(B.network || '—') + '</div></div><div class="S2WifiItem"><div class="S2WifiLabel">Password</div><div class="S2WifiValue">' + Esc(B.password || '—') + '</div></div></div></div>';
+    case 'rules':
+      var Ritems = SplitLines(B.itemsText).map(function (S, I) {
+        return '<li><span class="S2RuleNum">' + Pad2(I + 1) + '</span>' + Esc(S) + '</li>';
+      }).join('');
+      return '<div class="' + VeyaName('s2-section' + Full) + '"><div class="S2SectionHeader">' + Ic + Icon('home') + '</svg></div><div class="S2SectionTitle">' + Esc(B.title) + '</div></div><ul class="S2RulesList">' + Ritems + '</ul></div>';
+    case 'doorlock':
+      return '<div class="S2Section ' + VeyaName('s2-section-doorlock' + Full) + '"><div class="S2SectionHeader">' + Ic + Icon('lock') + '</svg></div><div class="S2SectionTitle">' + Esc(B.title) + '</div></div>' + Banner('lock', B.lead, B.body) + '</div>';
+    case 'message':
+      return '<div class="' + VeyaName('s2-section' + Full) + '"><div class="S2SectionHeader">' + Ic + Icon(B.icon) + '</svg></div><div class="S2SectionTitle">' + Esc(B.title) + '</div></div>' + Banner(B.icon, B.lead, B.body) + '</div>';
+    case 'list':
+      var Litems = SplitLines(B.itemsText).map(function (S) {
+        return '<li><span class="S2RuleNum">&bull;</span>' + Esc(S) + '</li>';
+      }).join('');
+      return '<div class="' + VeyaName('s2-section' + Full) + '"><div class="S2SectionHeader">' + Ic + Icon(B.icon) + '</svg></div><div class="S2SectionTitle">' + Esc(B.title) + '</div></div><ul class="S2RulesList">' + Litems + '</ul></div>';
+    case 'reviews':
+      var Sc = Math.max(0, Math.min(5, parseInt(B.stars, 10) || 5));
+      var Stars = '';
+      for (var I = 0; I < Sc; I++) Stars += '<span class="S2Star">★</span>';
+      return '<div class="S2Section S2SectionFull"><div class="S2SectionHeader">' + Ic + Icon('star') + '</svg></div><div class="S2SectionTitle">' + Esc(B.title) + '</div></div><div class="S2ReviewsBody"><div class="S2Stars">' + Stars + '</div><div class="S2ReviewsText">' + Nl2br(B.body || '') + '</div></div></div>';
+  }
+  return '';
+}
+function PageHtml(U, DomId) {
+  var Addr = Esc(U.label) + ' &nbsp;&middot;&nbsp; ' + Esc(U.street) + ' &nbsp;&middot;&nbsp; ' + Esc(U.city);
+  var Welcome = Esc(U.welcome || 'Welcome');
+  var IdAttr = DomId ? ' id="' + VeyaName(DomId) + '"' : '';
+  if (U.style === 'two') {
+    var Secs2 = U.blocks.map(SectionSerif).join('');
+    return '<div' + IdAttr + ' class="Page S2"><div class="S2Header"><div class="S2LogoWrap">' + Veya.store.BrandImg(LogoUrl, ' class="S2LogoImg"') + '</div><div class="S2Brand">' + Veya.store.BrandName() + '</div><div class="S2WelcomeText">' + Welcome + '</div><div class="S2Address">' + Addr + '</div></div><div class="S2Body"><div class="S2SectionsGrid">' + Secs2 + '</div></div><div class="S2Footer"><div class="S2FooterEnjoy">Enjoy your stay</div><div class="S2FooterBrand">' + Veya.store.BrandName() + '</div></div></div>';
+  }
+  var Cls = 'page' + (U.style === 'three' ? ' s3' : '');
+  var Secs = U.blocks.map(SectionStd).join('');
+  return '<div' + IdAttr + ' class="' + VeyaName(Cls) + '"><div class="Header"><div class="HeaderLeft">' + Veya.store.BrandImg(LogoUrl, ' class="LogoImg"') + '<div><div class="Brand">' + Veya.store.BrandName() + '</div><div class="WelcomeText">' + Welcome + '</div></div></div><div class="Address">' + Addr + '</div></div><div class="Body"><div class="SectionsGrid">' + Secs + '</div></div><div class="Footer"><div class="FooterEnjoy">Enjoy your stay</div><div class="FooterBrand">' + Veya.store.BrandName() + '</div></div></div>';
+}
+function WidthField(B) {
+  return '<label>Width' + '<select data-id="' + B.id + '" data-field="width">' + '<option value="half"' + (B.width === 'full' ? '' : ' selected') + '>Half — one column</option>' + '<option value="full"' + (B.width === 'full' ? ' selected' : '') + '>Full — both columns</option>' + '</select></label>';
+}
+function IconField(B) {
+  var Opts = IconOrder.map(function (Name) {
+    return '<option value="' + Name + '"' + (B.icon === Name ? ' selected' : '') + '>' + Name.charAt(0).toUpperCase() + Name.slice(1) + '</option>';
+  }).join('');
+  return '<label>Icon<select data-id="' + B.id + '" data-field="icon">' + Opts + '</select></label>';
+}
+function FieldsHtml(B) {
+  var Id = B.id;
+  switch (B.type) {
+    case 'wifi':
+      return '<div class="Field"><label>Section title <span class="Hint">— shown as a full-width hero</span><input type="text" data-id="' + Id + '" data-field="title" value="' + Esc(B.title) + '"></label></div><div class="FormGrid2"><label>Network (SSID)<input type="text" data-id="' + Id + '" data-field="network" value="' + Esc(B.network || '') + '" placeholder="veya64A"></label><label>Password<input type="text" data-id="' + Id + '" data-field="password" value="' + Esc(B.password || '') + '" placeholder="veya64a!"></label></div>';
+    case 'rules':
+      return '<div class="FormGrid2"><label>Section title<input type="text" data-id="' + Id + '" data-field="title" value="' + Esc(B.title) + '"></label>' + WidthField(B) + '</div><div class="Field"><label>Rules <span class="Hint">— one per line, auto-numbered</span><textarea data-id="' + Id + '" data-field="itemsText" placeholder="No smoking&#10;No parties">' + Esc(B.itemsText || '') + '</textarea></label></div>';
+    case 'doorlock':
+      var LockOpts = '<option value="">— Custom / none —</option>' + LockPresets.map(function (P) {
+        return '<option value="' + Esc(P.id) + '"' + (B.lockType === P.id ? ' selected' : '') + '>' + Esc(P.label) + '</option>';
+      }).join('');
+      return '<div class="FormGrid2"><label>Section title<input type="text" data-id="' + Id + '" data-field="title" value="' + Esc(B.title) + '"></label>' + WidthField(B) + '</div><div class="FormGrid2"><label>Lock type <span class="Hint">— fills instructions</span><select data-id="' + Id + '" data-field="lockType">' + LockOpts + '</select></label><label>Code<input type="text" data-id="' + Id + '" data-field="code" value="' + Esc(B.code || '') + '" placeholder="e.g. 1234"></label></div><div class="Field"><button type="button" class="PresetManageLink" data-action="manage-presets" data-kind="lock">＋ Manage lock presets</button></div><div class="Field"><label>Lead (bold line)<input type="text" data-id="' + Id + '" data-field="lead" value="' + Esc(B.lead || '') + '"></label></div><div class="Field"><label>Instructions<textarea data-id="' + Id + '" data-field="body" placeholder="Smart lock entry steps…">' + Esc(B.body || '') + '</textarea></label></div>';
+    case 'message':
+      var PresetSel = '';
+      if (B.presetGroup === 'garbage') {
+        var Gopts = '<option value="">— Common setup —</option>' + GarbagePresets.map(function (P) {
+          return '<option value="' + Esc(P.id) + '">' + Esc(P.label) + '</option>';
+        }).join('');
+        PresetSel = '<div class="Field"><label>Common setup <span class="Hint">— fills the text below</span><select data-id="' + Id + '" data-field="garbagePreset">' + Gopts + '</select></label><button type="button" class="PresetManageLink" data-action="manage-presets" data-kind="garbage">＋ Manage garbage presets</button></div>';
+      }
+      return '<div class="FormGrid2"><label>Section title<input type="text" data-id="' + Id + '" data-field="title" value="' + Esc(B.title) + '"></label>' + IconField(B) + '</div><div class="FormGrid2"><label>Lead (bold line) <span class="Hint">— optional</span><input type="text" data-id="' + Id + '" data-field="lead" value="' + Esc(B.lead || '') + '"></label>' + WidthField(B) + '</div>' + PresetSel + '<div class="Field"><label>Body text<textarea data-id="' + Id + '" data-field="body" placeholder="Details for the guest…">' + Esc(B.body || '') + '</textarea></label></div>';
+    case 'list':
+      return '<div class="FormGrid2"><label>Section title<input type="text" data-id="' + Id + '" data-field="title" value="' + Esc(B.title) + '"></label>' + IconField(B) + '</div><div class="FormGrid2">' + WidthField(B) + '<span></span></div><div class="Field"><label>Items <span class="Hint">— one per line</span><textarea data-id="' + Id + '" data-field="itemsText" placeholder="Great coffee two blocks north&#10;River path right outside">' + Esc(B.itemsText || '') + '</textarea></label></div>';
+    case 'reviews':
+      var StarOpts = [5, 4, 3].map(function (N) {
+        return '<option value="' + N + '"' + ((parseInt(B.stars, 10) || 5) === N ? ' selected' : '') + '>' + N + ' stars</option>';
+      }).join('');
+      return '<div class="FormGrid2"><label>Section title<input type="text" data-id="' + Id + '" data-field="title" value="' + Esc(B.title) + '"></label><label>Stars<select data-id="' + Id + '" data-field="stars">' + StarOpts + '</select></label></div><div class="Field"><label>Review request text<textarea data-id="' + Id + '" data-field="body">' + Esc(B.body || '') + '</textarea></label></div>';
+  }
+  return '';
+}
+function RenderUnitsPanel() {
+  var El = document.getElementById('UnitList');
+  if (!Model.units.length) {
+    El.innerHTML = '<p class="ListEmpty">No unit pages yet — add one below, or import a saved project.</p>';
+    return;
+  }
+  El.innerHTML = Model.units.map(function (U, I) {
+    var Sub = [U.street, U.city].filter(Boolean).join(', ') || StyleName(U.style);
+    return '<div class="' + ('UnitItem' + (I === Model.activeUnit ? ' IsActive' : '')) + '" data-action="select" data-idx="' + I + '"><div class="UnitItemMeta"><div class="UnitItemName">' + Esc(U.label || '(untitled)') + '</div><div class="UnitItemSub">' + Esc(Sub) + '</div></div><div class="UnitItemTools"><button type="button" class="Secondary"' + (I === 0 ? ' disabled' : '') + ' data-action="up" data-idx="' + I + '" title="Move up">&#8593;</button><button type="button" class="Secondary"' + (I === Model.units.length - 1 ? ' disabled' : '') + ' data-action="dn" data-idx="' + I + '" title="Move down">&#8595;</button><button type="button" class="Secondary" data-action="dup" data-idx="' + I + '" title="Duplicate">Copy</button><button type="button" class="DangerBtn" data-action="remove" data-idx="' + I + '">Remove</button></div></div>';
+  }).join('');
+}
+function SyncSetup() {
+  var U = ActiveUnit();
+  var Dis = !U;
+  ['fStyle', 'fWelcome', 'fLabel', 'fStreet', 'fCity'].forEach(function (Id) {
+    document.getElementById(VeyaName(Id)).disabled = Dis;
+  });
+  document.getElementById('SetupFor').textContent = U ? '— editing “' + (U.label || 'untitled') + '”' : '— no page selected';
+  if (!U) return;
+  document.getElementById('FStyle').value = U.style || 'one';
+  document.getElementById('FWelcome').value = U.welcome || '';
+  document.getElementById('FLabel').value = U.label || '';
+  document.getElementById('FStreet').value = U.street || '';
+  document.getElementById('FCity').value = U.city || '';
+}
+function RenderEditor() {
+  var List = document.getElementById('BlockList');
+  var U = ActiveUnit();
+  var Trigger = '<button type="button" class="AddBlockTrigger" id="AddBlockTrigger"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>Add Section</button>';
+  if (!U) {
+    List.innerHTML = '<p class="ListEmpty">Select or add a unit page to edit its sections.</p>';
+    return;
+  }
+  if (!U.blocks.length) {
+    List.innerHTML = '<p class="ListEmpty">No sections yet — add one below.</p>' + Trigger;
+    return;
+  }
+  var N = U.blocks.length,
+    Html = '';
+  for (var I = 0; I < N; I++) {
+    var B = U.blocks[I],
+      Meta = TypeMeta[B.type] || TypeMeta.message;
+    Html += '<div class="BlockCard" data-id="' + B.id + '"><div class="BlockCardBar"><div class="DragHandle" draggable="true" title="Drag to reorder" aria-hidden="true"><svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor"><circle cx="3" cy="3" r="1.2"/><circle cx="7" cy="3" r="1.2"/><circle cx="3" cy="8" r="1.2"/><circle cx="7" cy="8" r="1.2"/><circle cx="3" cy="13" r="1.2"/><circle cx="7" cy="13" r="1.2"/></svg></div><span class="BlockCardType"><svg viewBox="0 0 24 24">' + Meta.icon + '</svg>' + Meta.label + '</span><div class="BlockCardTools"><button type="button" class="Secondary"' + (I === 0 ? ' disabled' : '') + ' data-action="up" data-id="' + B.id + '" title="Move up">&#8593;</button><button type="button" class="Secondary"' + (I === N - 1 ? ' disabled' : '') + ' data-action="dn" data-id="' + B.id + '" title="Move down">&#8595;</button><button type="button" class="Secondary" data-action="dup" data-id="' + B.id + '" title="Duplicate">Copy</button><button type="button" class="DangerBtn" data-action="remove" data-id="' + B.id + '">Remove</button></div></div><div class="BlockCardBody">' + FieldsHtml(B) + '</div></div>';
+  }
+  List.innerHTML = Html + Trigger;
+}
+var PageObserver = null;
+function RenderPreview() {
+  var El = document.getElementById('PreviewContainer');
+  var ExportBtn = document.getElementById('ExportBtn');
+  var N = Model.units.length;
+  if (!N) {
+    El.innerHTML = '<div style="text-align:center;color:#888;font-style:italic;padding:40px 0">Add a unit page to see the preview…</div>';
+    ExportBtn.textContent = 'Print / Save PDF (0 pages)';
+    ExportBtn.disabled = true;
+    return;
+  }
+  El.innerHTML = Model.units.map(function (U, I) {
+    return PageHtml(U, 'page-' + I);
+  }).join('');
+  ExportBtn.textContent = 'Print / Save PDF (' + N + ' page' + (N === 1 ? '' : 's') + ')';
+  ExportBtn.disabled = false;
+  InitPageScrollSpy();
+}
+function RenderSidebarUnits() {
+  var Sec = document.getElementById('SidebarUnitsSection');
+  var List = document.getElementById('SidebarUnits');
+  if (!Model.units.length) {
+    Sec.style.display = 'none';
+    return;
+  }
+  Sec.style.display = '';
+  List.innerHTML = Model.units.map(function (U, I) {
+    return '<li><button class="' + ('NavItem' + (I === Model.activeUnit ? ' IsActive' : '')) + '" data-page="' + I + '" onclick="SelectUnit(' + I + ',true)"><span class="NavItemIcon"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></span><span class="NavItemLabel">' + Esc(U.label || '(untitled)') + '</span></button></li>';
+  }).join('');
+}
+function InitPageScrollSpy() {
+  if (PageObserver) {
+    PageObserver.disconnect();
+    PageObserver = null;
+  }
+  var Pages = document.querySelectorAll('#PreviewContainer .Page[id]');
+  if (!Pages.length) return;
+  PageObserver = new IntersectionObserver(function (Entries) {
+    Entries.forEach(function (E) {
+      var Btn = document.querySelector('#SidebarUnits [data-page="' + E.target.id.replace('Page', '') + '"]');
+      if (Btn) Btn.classList.toggle('IsActive', E.isIntersecting);
+    });
+  }, {
+    threshold: 0.3
+  });
+  Pages.forEach(function (P) {
+    PageObserver.observe(P);
+  });
+}
+function RenderAll() {
+  RenderUnitsPanel();
+  SyncSetup();
+  RenderEditor();
+  RenderPreview();
+  RenderSidebarUnits();
+}
+function SelectUnit(I, Scroll) {
+  if (I < 0 || I >= Model.units.length) return;
+  Model.activeUnit = I;
+  Persist();
+  RenderAll();
+  if (Scroll) {
+    var P = document.getElementById('Page' + VeyaName(I));
+    if (P) P.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+  }
+}
+function BindSetupText(Id, Key) {
+  document.getElementById(VeyaName(Id)).addEventListener('input', function () {
+    var U = ActiveUnit();
+    if (!U) return;
+    U[Key] = this.value;
+    RenderUnitsPanel();
+    RenderSidebarUnits();
+    RenderPreview();
+    Persist();
+  });
+}
+BindSetupText('fWelcome', 'welcome');
+BindSetupText('fLabel', 'label');
+BindSetupText('fStreet', 'street');
+BindSetupText('fCity', 'city');
+document.getElementById('FStyle').addEventListener('change', function () {
+  var U = ActiveUnit();
+  if (!U) return;
+  U.style = this.value;
+  RenderPreview();
+  Persist();
+});
+document.getElementById('AddUnitBtn').addEventListener('click', function () {
+  Model.units.push(NewUnit());
+  Model.activeUnit = Model.units.length - 1;
+  RenderAll();
+  Persist();
+  document.getElementById('SSetup').scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+});
+document.getElementById('UnitList').addEventListener('click', function (E) {
+  var Btn = E.target.closest('button[data-action]');
+  var Action, Idx;
+  if (Btn) {
+    Action = Btn.getAttribute('data-action');
+    Idx = parseInt(Btn.getAttribute('data-idx'), 10);
+  } else {
+    var Row = E.target.closest('.UnitItem[data-action="select"]');
+    if (!Row) return;
+    Action = 'select';
+    Idx = parseInt(Row.getAttribute('data-idx'), 10);
+  }
+  if (isNaN(Idx)) return;
+  var Tmp;
+  if (Action === 'select') {
+    SelectUnit(Idx);
+  } else if (Action === 'remove') {
+    if (!confirm('Remove this unit page? This cannot be undone.')) return;
+    Model.units.splice(Idx, 1);
+    if (Model.activeUnit >= Model.units.length) Model.activeUnit = Math.max(0, Model.units.length - 1);
+    RenderAll();
+    Persist();
+  } else if (Action === 'dup') {
+    var Dup = JSON.parse(JSON.stringify(Model.units[Idx]));
+    Dup.id = NextId();
+    Dup.label = (Dup.label || 'Unit') + ' (copy)';
+    Dup.blocks.forEach(function (B) {
+      B.id = NextId();
+    });
+    Model.units.splice(Idx + 1, 0, Dup);
+    Model.activeUnit = Idx + 1;
+    RenderAll();
+    Persist();
+  } else if (Action === 'up' && Idx > 0) {
+    Tmp = Model.units[Idx];
+    Model.units[Idx] = Model.units[Idx - 1];
+    Model.units[Idx - 1] = Tmp;
+    if (Model.activeUnit === Idx) Model.activeUnit = Idx - 1;else if (Model.activeUnit === Idx - 1) Model.activeUnit = Idx;
+    RenderAll();
+    Persist();
+  } else if (Action === 'dn' && Idx < Model.units.length - 1) {
+    Tmp = Model.units[Idx];
+    Model.units[Idx] = Model.units[Idx + 1];
+    Model.units[Idx + 1] = Tmp;
+    if (Model.activeUnit === Idx) Model.activeUnit = Idx + 1;else if (Model.activeUnit === Idx + 1) Model.activeUnit = Idx;
+    RenderAll();
+    Persist();
+  }
+});
+document.getElementById('BlockList').addEventListener('input', function (E) {
+  var El = E.target;
+  var Id = El.getAttribute('data-id');
+  if (!Id) return;
+  var Field = El.getAttribute('data-field');
+  var B = FindBlock(Id);
+  if (!B) return;
+  if (Field === 'garbagePreset') {
+    var G = GarbagePresetTexts[El.value];
+    if (G) {
+      B.body = G;
+      var Ta = document.querySelector('.BlockCard[data-id="' + Id + '"] textarea[data-field="body"]');
+      if (Ta) Ta.value = G;
+    }
+    RenderPreview();
+    Persist();
+    return;
+  }
+  B[Field] = El.value;
+  if (B.type === 'doorlock' && (Field === 'lockType' || Field === 'code')) {
+    var Tpl = LockTemplates[B.lockType];
+    if (Tpl) {
+      B.body = Tpl.replace('{code}', (B.code || '').trim() || '[code]');
+      var Ta2 = document.querySelector('.BlockCard[data-id="' + Id + '"] textarea[data-field="body"]');
+      if (Ta2) Ta2.value = B.body;
+    }
+  }
+  RenderPreview();
+  Persist();
+});
+document.getElementById('BlockList').addEventListener('click', function (E) {
+  if (E.target.closest('#AddBlockTrigger')) {
+    OpenAddModal();
+    return;
+  }
+  var Btn = E.target.closest('button[data-action]');
+  if (!Btn) return;
+  if (Btn.getAttribute('data-action') === 'manage-presets') {
+    OpenPresetModal(Btn.getAttribute('data-kind'));
+    return;
+  }
+  var U = ActiveUnit();
+  if (!U) return;
+  var Id = Btn.getAttribute('data-id'),
+    Action = Btn.getAttribute('data-action');
+  var I = BlockIndex(Id);
+  if (I < 0) return;
+  if (Action === 'remove') {
+    if (!confirm('Remove this section?')) return;
+    U.blocks.splice(I, 1);
+  } else if (Action === 'dup') {
+    var Dup = JSON.parse(JSON.stringify(U.blocks[I]));
+    Dup.id = NextId();
+    U.blocks.splice(I + 1, 0, Dup);
+  } else if (Action === 'up' && I > 0) {
+    var A = U.blocks[I];
+    U.blocks[I] = U.blocks[I - 1];
+    U.blocks[I - 1] = A;
+  } else if (Action === 'dn' && I < U.blocks.length - 1) {
+    var C = U.blocks[I];
+    U.blocks[I] = U.blocks[I + 1];
+    U.blocks[I + 1] = C;
+  } else return;
+  RenderEditor();
+  RenderPreview();
+  Persist();
+});
+(function () {
+  var List = document.getElementById('BlockList');
+  var DragSrcId = null,
+    DropTargetId = null,
+    DropPos = null;
+  function ClearDrop() {
+    List.querySelectorAll('.DropBefore, .DropAfter').forEach(function (El) {
+      El.classList.remove('DropBefore', 'DropAfter');
+    });
+  }
+  List.addEventListener('dragstart', function (E) {
+    var Handle = E.target.closest('.DragHandle');
+    if (!Handle) return;
+    var Card = Handle.closest('.BlockCard');
+    if (!Card) return;
+    DragSrcId = Card.getAttribute('data-id');
+    Card.classList.add('IsDragging');
+    E.dataTransfer.effectAllowed = 'move';
+    E.dataTransfer.setData('text/plain', DragSrcId);
+    var R = Card.getBoundingClientRect();
+    E.dataTransfer.setDragImage(Card, E.clientX - R.left, E.clientY - R.top);
+  });
+  List.addEventListener('dragend', function () {
+    List.querySelectorAll('.IsDragging').forEach(function (El) {
+      El.classList.remove('IsDragging');
+    });
+    ClearDrop();
+    DragSrcId = null;
+    DropTargetId = null;
+    DropPos = null;
+  });
+  List.addEventListener('dragover', function (E) {
+    if (!DragSrcId) return;
+    E.preventDefault();
+    E.dataTransfer.dropEffect = 'move';
+    var Card = E.target.closest('.BlockCard');
+    if (!Card || Card.getAttribute('data-id') === DragSrcId) {
+      ClearDrop();
+      return;
+    }
+    var R = Card.getBoundingClientRect();
+    var Pos = E.clientY < R.top + R.height / 2 ? 'before' : 'after';
+    var Cid = Card.getAttribute('data-id');
+    if (DropTargetId === Cid && DropPos === Pos) return;
+    ClearDrop();
+    Card.classList.add(Pos === 'before' ? 'DropBefore' : 'DropAfter');
+    DropTargetId = Cid;
+    DropPos = Pos;
+  });
+  List.addEventListener('dragleave', function (E) {
+    if (!E.relatedTarget || !List.contains(E.relatedTarget)) ClearDrop();
+  });
+  List.addEventListener('drop', function (E) {
+    E.preventDefault();
+    var U = ActiveUnit();
+    if (!U) return;
+    if (!DragSrcId || !DropTargetId || DragSrcId === DropTargetId) return;
+    var Si = BlockIndex(DragSrcId),
+      Ti = BlockIndex(DropTargetId);
+    if (Si < 0 || Ti < 0) return;
+    var Block = U.blocks.splice(Si, 1)[0];
+    Ti = BlockIndex(DropTargetId);
+    U.blocks.splice(DropPos === 'before' ? Ti : Ti + 1, 0, Block);
+    DragSrcId = null;
+    DropTargetId = null;
+    DropPos = null;
+    RenderEditor();
+    RenderPreview();
+    Persist();
+  });
+})();
+var AddOverlay = document.getElementById('AddBlockModal');
+var AddPanel = document.getElementById('AddModalPanel');
+function OpenAddModal() {
+  if (ActiveUnit()) AddOverlay.classList.add('IsOpen');
+}
+function CloseAddModal() {
+  AddOverlay.classList.remove('IsOpen');
+}
+AddOverlay.addEventListener('click', function (E) {
+  if (!AddPanel.contains(E.target)) CloseAddModal();
+});
+document.getElementById('AddModalClose').addEventListener('click', CloseAddModal);
+document.addEventListener('keydown', function (E) {
+  if (E.key === 'Escape' && AddOverlay.classList.contains('IsOpen')) CloseAddModal();
+});
+(function () {
+  var Grid = document.getElementById('AddModalGrid');
+  PresetOrder.forEach(function (Key) {
+    var P = SectionPresets[Key];
+    if (!P) return;
+    var Btn = document.createElement('button');
+    Btn.type = 'button';
+    Btn.className = 'AddModalBtn';
+    Btn.innerHTML = '<svg viewBox="0 0 24 24">' + Icon(P.pIcon) + '</svg>' + P.label;
+    Btn.addEventListener('click', function () {
+      var U = ActiveUnit();
+      if (!U) return;
+      U.blocks.push(NewBlock(Key));
+      RenderEditor();
+      RenderPreview();
+      Persist();
+      CloseAddModal();
+      var Cards = document.querySelectorAll('.BlockCard');
+      if (Cards.length) Cards[Cards.length - 1].scrollIntoView({
+        behavior: 'smooth',
+        block: 'center'
+      });
+    });
+    Grid.appendChild(Btn);
+  });
+})();
+var PresetOverlay = document.getElementById('PresetModal');
+var PresetPanel = document.getElementById('PresetModalPanel');
+var PresetKind = null;
+var PresetDraft = [];
+var PresetMeta = {
+  lock: {
+    title: 'Manage Lock Presets',
+    help: 'Instruction templates filled into the Door Lock section. Use <code>{code}</code> where the unit’s entry code should appear — it is replaced automatically.',
+    labelPh: 'e.g. TTLock',
+    bodyPh: 'Entry / lock steps. Use {code} for the code.'
+  },
+  garbage: {
+    title: 'Manage Garbage Presets',
+    help: 'General garbage &amp; recycling directions to start from, picked per unit from the Common setup list. A building\u2019s own details belong on the building in Unit Profiles.',
+    labelPh: 'e.g. Bins in the back lane',
+    bodyPh: 'Where the garbage / recycling room is and how to get in.'
+  }
+};
+function OpenPresetModal(Kind) {
+  PresetKind = Kind === 'garbage' ? 'garbage' : 'lock';
+  var Src = PresetKind === 'lock' ? LockPresets : GarbagePresets;
+  PresetDraft = Src.map(function (P) {
+    return {
+      id: P.id,
+      label: P.label || '',
+      body: P.body || ''
+    };
+  });
+  var Meta = PresetMeta[PresetKind];
+  document.getElementById('PresetModalTitle').textContent = Meta.title;
+  document.getElementById('PresetHelp').innerHTML = Meta.help;
+  RenderPresetRows();
+  PresetOverlay.classList.add('IsOpen');
+}
+function ClosePresetModal() {
+  PresetOverlay.classList.remove('IsOpen');
+  PresetDraft = [];
+  PresetKind = null;
+}
+function RenderPresetRows() {
+  var Meta = PresetMeta[PresetKind];
+  var Wrap = document.getElementById('PresetRows');
+  if (!PresetDraft.length) {
+    Wrap.innerHTML = '<p class="PresetEmpty">No presets yet — add one below.</p>';
+    return;
+  }
+  Wrap.innerHTML = PresetDraft.map(function (P, I) {
+    return '<div class="PresetRow" data-idx="' + I + '"><input type="text" class="PrLabel" placeholder="' + Esc(Meta.labelPh) + '" value="' + Esc(P.label) + '"><textarea class="PrBody" placeholder="' + Esc(Meta.bodyPh) + '">' + Esc(P.body) + '</textarea><button type="button" class="PresetRowRm" title="Remove preset">✕</button></div>';
+  }).join('');
+}
+function SyncPresetDraftFromDom() {
+  document.querySelectorAll('#PresetRows .PresetRow').forEach(function (Row) {
+    var I = parseInt(Row.getAttribute('data-idx'), 10);
+    if (isNaN(I) || !PresetDraft[I]) return;
+    PresetDraft[I].label = Row.querySelector('.PrLabel').value;
+    PresetDraft[I].body = Row.querySelector('.PrBody').value;
+  });
+}
+document.getElementById('PresetRows').addEventListener('input', SyncPresetDraftFromDom);
+document.getElementById('PresetRows').addEventListener('click', function (E) {
+  var Rm = E.target.closest('.PresetRowRm');
+  if (!Rm) return;
+  SyncPresetDraftFromDom();
+  var I = parseInt(Rm.closest('.PresetRow').getAttribute('data-idx'), 10);
+  if (!isNaN(I)) PresetDraft.splice(I, 1);
+  RenderPresetRows();
+});
+document.getElementById('PresetAddBtn').addEventListener('click', function () {
+  SyncPresetDraftFromDom();
+  PresetDraft.push({
+    id: PresetId(),
+    label: '',
+    body: ''
+  });
+  RenderPresetRows();
+  var Rows = document.querySelectorAll('#PresetRows .PresetRow');
+  if (Rows.length) {
+    var Last = Rows[Rows.length - 1];
+    Last.scrollIntoView({
+      block: 'nearest'
+    });
+    Last.querySelector('.PrLabel').focus();
+  }
+});
+document.getElementById('PresetSaveBtn').addEventListener('click', function () {
+  SyncPresetDraftFromDom();
+  var Cleaned = PresetDraft.map(function (P) {
+    return {
+      id: P.id,
+      label: (P.label || '').trim(),
+      body: (P.body || '').trim()
+    };
+  }).filter(function (P) {
+    return P.label || P.body;
+  });
+  if (PresetKind === 'lock') {
+    LockPresets = Cleaned;
+    SavePresetList(LockPresetsKey, Cleaned);
+  } else {
+    GarbagePresets = Cleaned;
+    SavePresetList(GarbagePresetsKey, Cleaned);
+  }
+  RebuildPresetMaps();
+  ClosePresetModal();
+  RenderEditor();
+  RenderPreview();
+  ShowToast('Presets saved');
+});
+document.getElementById('PresetCancelBtn').addEventListener('click', ClosePresetModal);
+document.getElementById('PresetModalClose').addEventListener('click', ClosePresetModal);
+PresetOverlay.addEventListener('click', function (E) {
+  if (!PresetPanel.contains(E.target)) ClosePresetModal();
+});
+document.addEventListener('keydown', function (E) {
+  if (E.key === 'Escape' && PresetOverlay.classList.contains('IsOpen')) ClosePresetModal();
+});
+document.getElementById('SaveBtn').addEventListener('click', function () {
+  if (!Model.units.length) {
+    alert('Add at least one unit page first.');
+    return;
+  }
+  var U = ActiveUnit();
+  var Base = U && U.label ? U.label : 'VEYA_Unit_Guides';
+  var Name = Base.replace(/[^\w.-]+/g, '_');
+  var BlobData = new Blob([JSON.stringify(Model, null, 2)], {
+    type: 'application/json'
+  });
+  var Url = URL.createObjectURL(BlobData);
+  var A = document.createElement('a');
+  A.href = Url;
+  A.download = Name + '.guide.json';
+  document.body.appendChild(A);
+  A.click();
+  A.remove();
+  setTimeout(function () {
+    URL.revokeObjectURL(Url);
+  }, 1500);
+  ShowToast('Project saved');
+});
+document.getElementById('ImportInput').addEventListener('change', function (E) {
+  var File = E.target.files[0];
+  if (!File) return;
+  var Reader = new FileReader();
+  Reader.onload = function () {
+    try {
+      var Data = JSON.parse(Reader.result);
+      if (!Data || typeof Data !== 'object' || !Array.isArray(Data.units)) throw new Error('Not a valid Unit Guide project file.');
+      Model = Data;
+      Normalize();
+      RenderAll();
+      Persist();
+      ShowToast('Project imported');
+    } catch (Err) {
+      alert('Could not import: ' + Err.message);
+    }
+  };
+  Reader.readAsText(File);
+  E.target.value = '';
+});
+document.getElementById('ClearBtn').addEventListener('click', function () {
+  if (!Model.units.length) return;
+  if (!confirm('Remove all unit pages? This cannot be undone.')) return;
+  Model = {
+    version: 2,
+    activeUnit: 0,
+    units: []
+  };
+  RenderAll();
+  Persist();
+  ShowToast('Cleared');
+});
+document.getElementById('ExportBtn').addEventListener('click', function () {
+  if (!Model.units.length) return;
+  window.print();
+});
+if (!LoadPersisted()) {
+  Model = {
+    version: 2,
+    activeUnit: 0,
+    units: [NewUnit()]
+  };
+}
+RenderAll();
+</script>
+</body>
+</html>

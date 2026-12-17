@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VEYA Account</title>
+  <meta name="description" content="Sign in to VEYA, for yourself or for your company.">
+  <link rel="icon" type="image/svg+xml" href="assets/veya-logo.svg">
+  <script src="core/veya-store.js"></script>
+  <script src="core/theme.js"></script>
+  <script src="core/auth.js"></script>
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
+  <link rel="stylesheet" href="ui/style.css">
+  <link rel="stylesheet" href="ui/account.css">
+  <script src="core/registry.js" defer></script>
+  <script src="core/settings.js" defer></script>
+  <script src="core/finder.js" defer></script>
+  <script src="core/tool-chrome.js" defer></script>
+  <script src="core/shell.js" defer></script>
+  <script src="core/drive.js" defer></script>
+  <script src="core/account.js" defer></script>
+</head>
+<body data-page="account">
+
+<div class="Backdrop" id="SidebarBackdrop"></div>
+
+<div class="Shell">
+
+  <nav class="Sidebar" id="Sidebar" aria-label="Account">
+    <a class="SidebarBrand" href="index.html" aria-label="VEYA home">
+      <img src="assets/veya-logo.svg" alt="" class="SidebarLogo" width="30" height="30">
+      <span class="SidebarTitle">VEYA</span>
+    </a>
+    <div class="SidebarScroll">
+      <div class="SidebarSection">
+        <span class="SidebarSectionLabel">Account</span>
+        <ul class="SidebarNav">
+          <li>
+            <a class="NavItem IsActive" href="account.html" aria-current="page">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+              <span class="NavItemLabel" id="NavLabel">Sign in</span>
+            </a>
+          </li>
+          <li>
+            <a class="NavItem" href="company.html">
+              <span class="NavItemIcon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
+              <span class="NavItemLabel">Company</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+    <div class="SidebarFooter">
+      <a href="index.html" class="SidebarBack">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        <span class="SidebarBackLabel">All tools</span>
+      </a>
+    </div>
+  </nav>
+
+  <div class="ShellRight">
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="Hamburger" onclick="ToggleSidebar();" aria-label="Toggle sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <div class="TopbarBreadcrumb">
+          <a class="TopbarBcHome" href="index.html">All tools</a>
+          <span class="TopbarBcSep IsVisible">/</span>
+          <span class="TopbarBcPage IsVisible">Account</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="Main" id="Main" tabindex="-1">
+      <div class="View" id="View">
+        <section class="AuthStage" aria-live="polite">
+
+          <div class="AuthCard AuthWait" id="ViewLoading">
+            <span class="AuthPulse" aria-hidden="true"></span>
+            <p>Checking your sign-in…</p>
+          </div>
+
+          <div class="AuthCard" id="ViewError" hidden>
+            <img src="assets/veya-logo.svg" alt="" class="AuthMark" width="44" height="44">
+            <h1 class="AuthTitle">Sign-in didn’t work</h1>
+            <div class="Alert AlertError AuthAlert" role="alert">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+              <span id="ErrorText"></span>
+            </div>
+            <div class="AuthActions">
+              <button type="button" class="Btn AuthWide" id="RetryBtn">Try again</button>
+              <a class="Btn BtnGhost AuthWide" href="index.html">Back to tools</a>
+            </div>
+          </div>
+
+          <div class="AuthCard" id="ViewOut" hidden>
+           <div id="StepChoose">
+            <img src="assets/veya-logo.svg" alt="" class="AuthMark" width="44" height="44">
+            <h1 class="AuthTitle">Sign in to VEYA</h1>
+            <p class="AuthSub">Sign in with Google. Your work is kept in your own Google Drive, not on VEYA servers.</p>
+
+            <div class="AuthGo">
+              <button type="button" class="Btn BtnGhost AuthWide AuthGoogle" data-auth="google" data-kind="">
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>
+                <span id="GoogleLabel">Continue with Google</span>
+              </button>
+              <button type="button" class="AuthSwitch" id="OtherAccount" data-auth="other" hidden>Use a different Google account</button>
+            </div>
+
+            <p class="AuthSplit"><span>New to VEYA? Set up an account for</span></p>
+            <div class="AuthPaths">
+              <button type="button" class="AuthPath" data-auth="google" data-kind="personal" style="--tone:var(--tone-marine)">
+                <span class="AuthChip"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
+                <span class="AuthPathName">Just me</span>
+                <span class="AuthPathText">A personal profile for your own units and tools.</span>
+              </button>
+              <button type="button" class="AuthPath" data-auth="google" data-kind="company" style="--tone:var(--tone-teal)">
+                <span class="AuthChip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/></svg></span>
+                <span class="AuthPathName">My company</span>
+                <span class="AuthPathText">A company profile you run as admin, with managers and staff.</span>
+              </button>
+            </div>
+
+            <p class="AuthNote">Invited by your company? Continue with the Google account the invite was sent to.</p>
+           </div>
+
+           <div id="StepConsent" hidden>
+            <span class="ConsentIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.6 3.4 8.3 8 9 4.6-.7 8-4.4 8-9V6z"/><path d="M12 8v5M12 16.5v.01"/></svg></span>
+            <h1 class="AuthTitle ConsentTitle" id="ConsentTitle" tabindex="-1">Before you continue</h1>
+            <p class="AuthSub">VEYA keeps your work in <strong>your own Google Drive</strong>. Here’s what that means.</p>
+
+            <section class="Consent">
+              <h2 class="ConsentHead">What VEYA uses today</h2>
+              <ul class="ConsentList">
+                <li class="IsYes">Your name and email, to sign you in and show who did what.</li>
+                <li class="IsYes">The files VEYA creates in your Drive, and company files you choose to open in VEYA.</li>
+              </ul>
+            </section>
+
+            <section class="Consent">
+              <h2 class="ConsentHead">What VEYA will create in your Drive</h2>
+              <ul class="ConsentList">
+                <li class="IsYes" data-for="personal">A folder named <b>VEYA</b>.</li>
+                <li class="IsYes" data-for="company">A folder for your company, shared with your managers and staff. What each person can change depends on their role.</li>
+                <li class="IsYes">Small text files (JSON) holding your units, checklists, inspections and other tool records. VEYA adds and updates them as you work.</li>
+                <li class="IsYes">The photos and files you add in VEYA (inspection photos, receipts, invoices), each saved as its own file, so they follow you to other devices.<span data-for="company"> Yours sit in your own Drive and are shared read-only with your team.</span></li>
+                <li class="IsInfo" data-for="company">Company files live in the admin’s Google Drive. If that Google account is closed, the company’s VEYA data goes with it.</li>
+              </ul>
+              <div class="StorageFlag">
+                <span class="StorageFlagIcon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/><path d="M12 15.6s-2.6-1.5-2.6-3.2a1.4 1.4 0 0 1 2.6-.7 1.4 1.4 0 0 1 2.6.7c0 1.7-2.6 3.2-2.6 3.2z"/></svg></span>
+                <div>
+                  <p class="StorageFlagTitle">Your Drive, your space</p>
+                  <p>All of it uses your own Google storage (shared with Gmail and Google Photos). VEYA stores nothing on its own servers (because we have none!), so space and deleting files are up to you; your Account page shows how full it is.</p>
+                </div>
+              </div>
+            </section>
+
+            <section class="Consent">
+              <h2 class="ConsentHead">What VEYA can’t do</h2>
+              <ul class="ConsentList">
+                <li class="IsNo">See your Google password.</li>
+                <li class="IsNo">Keep a copy of your files. VEYA has no servers of its own.</li>
+              </ul>
+              <p class="OpenNote">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+                <span>Don’t just take our word for it. VEYA is open source, so anyone can read exactly what it does. <a href="https://github.com/VEYA-OFFICE" target="_blank" rel="noopener">Read the code on GitHub</a></span>
+              </p>
+            </section>
+
+            <div class="AuthActions">
+              <button type="button" class="Btn BtnGhost AuthWide" id="ConsentBack">Back</button>
+              <button type="button" class="Btn AuthWide" id="ConsentGo">Continue to Google</button>
+            </div>
+           </div>
+          </div>
+
+          <div class="AuthCard" id="ViewIn" hidden>
+            <div class="Alert AlertSuccess AuthAlert" id="WelcomeNote" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              <span id="WelcomeText"></span>
+            </div>
+            <div class="ProfileHead">
+              <span id="ProfileAvatar"></span>
+              <div class="ProfileWho">
+                <h1 class="ProfileName" id="ProfileName"></h1>
+                <p class="ProfileEmail" id="ProfileEmail"></p>
+              </div>
+            </div>
+            <dl class="ProfileList">
+              <div class="ProfileRow">
+                <dt>Email</dt>
+                <dd id="ProfileVerified"></dd>
+              </div>
+              <div class="ProfileRow">
+                <dt>Signs in with</dt>
+                <dd id="ProfileMethod"></dd>
+              </div>
+              <div class="ProfileRow">
+                <dt>Company</dt>
+                <dd id="ProfileCompany"></dd>
+              </div>
+              <div class="ProfileRow" id="WorkspaceRow" hidden>
+                <dt>Workspace</dt>
+                <dd>
+                  <span class="WsSwitch" id="WsSwitch" role="group" aria-label="Workspace"></span>
+                  <span class="ProfileHint">Personal and company work are kept apart. Each saves to its own place in Google Drive.</span>
+                </dd>
+              </div>
+            </dl>
+
+            <section class="DrivePanel" id="drive" aria-labelledby="DriveTitle">
+              <div class="DriveHead">
+                <span class="DriveMark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 18.5h10.5a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.6 9.1 4.75 4.75 0 0 0 7 18.5z"/></svg></span>
+                <div class="DriveWho">
+                  <h2 class="DriveTitle" id="DriveTitle">Google Drive</h2>
+                  <p class="DriveText" id="DriveText"></p>
+                </div>
+                <span class="Badge" id="DriveBadge"></span>
+              </div>
+              <div class="Alert AlertError DriveAlert" id="DriveError" role="alert" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>
+                <span id="DriveErrorText"></span>
+              </div>
+              <div class="DriveUsage" id="DriveUsage" hidden></div>
+              <div class="DriveActions" id="DriveActions"></div>
+            </section>
+
+            <div class="AuthActions">
+              <a class="Btn AuthWide" href="index.html">Open tools</a>
+              <button type="button" class="Btn BtnGhost AuthWide" data-auth="logout">Sign out</button>
+            </div>
+          </div>
+
+          <p class="AuthSecure">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            <span>Sign-in is handled by Google and Auth0. VEYA never sees your password.</span>
+          </p>
+
+        </section>
+      </div>
+    </main>
+  </div>
+
+</div>
+
+</body>
+</html>

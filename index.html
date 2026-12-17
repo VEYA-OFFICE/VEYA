@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>VEYA Office Tools</title>
+  <meta name="description" content="Inspections, turnovers, guest guides and billing for short-term rentals, in one place.">
+  <link rel="icon" type="image/svg+xml" href="assets/veya-logo.svg">
+  <script src="core/veya-store.js"></script>
+  <script src="core/theme.js"></script>
+  <script src="core/auth.js"></script>
+  <script src="https://cdn.auth0.com/js/auth0-spa-js/2.18/auth0-spa-js.production.js" defer></script>
+  <link rel="stylesheet" href="ui/style.css">
+  <link rel="stylesheet" href="ui/home.css">
+  <link rel="stylesheet" href="ui/intro.css">
+</head>
+<body>
+
+<a class="SkipLink" href="#Main">Skip to tools</a>
+<div class="Backdrop" id="Backdrop"></div>
+
+<div class="Shell">
+
+  <nav class="Sidebar" id="Sidebar" aria-label="Tools">
+
+    <a class="SidebarBrand" href="index.html" aria-label="VEYA home">
+      <img src="assets/veya-logo.svg" alt="" class="SidebarLogo" width="30" height="30">
+      <span class="SidebarTitle">VEYA</span>
+    </a>
+
+    <div class="SidebarScroll">
+      <div id="SidebarNav"></div>
+    </div>
+
+    <div class="SidebarFoot">
+      <a class="SidebarAction" id="AccountBtnSide" href="account.html">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>
+        <span class="SidebarActionLabel">Sign in</span>
+      </a>
+      <button class="SidebarAction" id="SettingsBtnSide" aria-label="Branding &amp; setup">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+        <span class="SidebarActionLabel">Branding &amp; setup</span>
+      </button>
+      <button class="SidebarAction" id="TourBtnSide" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg>
+        <span class="SidebarActionLabel">Take the tour</span>
+      </button>
+      <a class="SidebarAction" href="https://github.com/VEYA-OFFICE" target="_blank" rel="noopener" title="VEYA is open source: read the code on GitHub">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/></svg>
+        <span class="SidebarActionLabel">Open source on GitHub</span>
+      </a>
+      <p class="SidebarStatus">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span class="SidebarStatusLabel">Your work is saved in this browser, on this device only.</span>
+      </p>
+    </div>
+
+  </nav>
+
+  <div class="ShellRight">
+
+    <header class="Topbar">
+      <div class="TopbarLeft">
+        <button class="TopbarMenu" id="MenuBtn" aria-label="Toggle menu"
+                aria-expanded="false" aria-controls="Sidebar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+        <span class="TopbarBrand">Office Tools</span>
+      </div>
+      <div class="TopbarActions" id="TopbarActions">
+        <a class="TopbarFeature" id="ProjectBtnTop" href="tools/project-flow/index.html" title="Project Manager">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6" rx="1"/><rect x="12" y="8" width="3" height="10" rx="1"/><rect x="17" y="5" width="3" height="13" rx="1"/></svg>
+          <span>Project Manager</span>
+        </a>
+        <button class="TopbarIcon" id="SettingsBtn" aria-label="Branding &amp; setup" title="Branding &amp; setup">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="Main" id="Main" tabindex="-1">
+      <div class="View" id="View">
+
+        <section class="Start Band" id="Hero" data-panel="Start">
+          <div class="StartArt" id="HeroArt" aria-hidden="true"></div>
+          <div class="StartLead">
+            <h1 class="StartTitle">What needs doing?</h1>
+            <p class="StartSub" id="HeroSub"></p>
+
+            <label class="StartSearch">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20.5 20.5-4.2-4.2"/></svg>
+              <input type="search" id="ToolSearch" placeholder="Search tools, or say what you need" aria-label="Search tools"
+                     aria-controls="Results" autocomplete="off" spellcheck="false">
+              <kbd aria-hidden="true">/</kbd>
+            </label>
+
+            <div class="StartJobs" id="Jobs"></div>
+          </div>
+          <div class="Rail" id="Rail" role="region" aria-label="All tools, moving past"></div>
+        </section>
+
+        <section class="Wrap Results" id="Results" hidden aria-live="polite">
+          <h2 class="H2" id="ResultsTitle">Results</h2>
+          <div class="Grid" id="ResultsGrid"></div>
+          <div class="EmptyState" id="DashEmpty" hidden>
+            <div class="EmptyStateTitle">No tool matches that</div>
+            <p class="EmptyStateText">Try the job instead of the name, like “clean”, “bill” or “wifi”.</p>
+            <button class="Btn BtnGhost EmptyStateBtn" id="ClearSearch" type="button">Show all tools</button>
+          </div>
+        </section>
+
+        <div id="Home">
+          <section class="Yours Band" id="Yours" data-panel="Recent and favourites" aria-label="Recent and favourites" hidden>
+            <div class="Wrap" id="QuickAccess"></div>
+          </section>
+
+          <section class="Browse Band" data-panel="Browse by kind of work" aria-labelledby="BrowseTitle">
+            <div class="Wrap">
+              <h2 class="BrowseTitle" id="BrowseTitle">Browse by kind of work</h2>
+              <div class="Stage" id="Stage" data-open=""></div>
+            </div>
+          </section>
+
+          <section class="All Band" data-panel="All tools" aria-labelledby="AllTitle">
+            <div class="Wrap">
+              <div class="AllHead">
+                <h2 class="H2" id="AllTitle">All tools</h2>
+                <div class="Filters" id="Filters" role="group" aria-label="Filter by category"></div>
+              </div>
+              <div id="ToolGrid"></div>
+            </div>
+          </section>
+        </div>
+
+      </div>
+
+      <nav class="Guide" id="Guide" aria-label="On this page"></nav>
+    </main>
+
+  </div>
+
+</div>
+
+<script src="core/registry.js"></script>
+<script src="core/settings.js"></script>
+<script src="core/finder.js"></script>
+<script src="core/rail.js"></script>
+<script src="core/backdrop.js"></script>
+<script src="core/app.js"></script>
+<script src="core/drive.js"></script>
+<script src="core/intro.js"></script>
+</body>
+</html>

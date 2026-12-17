@@ -1,0 +1,18 @@
+@media all {
+  .View .TriCheck { width: 24px; height: 24px; min-height: 0; padding: 0; flex: none; border: 1.5px solid var(--c-border-2); border-radius: 6px; background: var(--c-card); font-size: 14px; font-weight: 800; line-height: 1; }
+  .View .TriCheck[data-state="pass"] { background: var(--c-success); border-color: var(--c-success); color: #fff; }
+  .View .TriCheck[data-state="fail"] { background: var(--c-danger); border-color: var(--c-danger); color: #fff; }
+  :root[data-theme="dark"] .View .TriCheck:is([data-state="pass"], [data-state="fail"]) { color: #0c1527; }
+  .TriCheck[data-state="pass"]::after { content: "✓"; }
+  .TriCheck[data-state="fail"]::after { content: "✕"; }
+  .CheckItem:has(.TriCheck[data-state="pass"]) label { color: var(--c-muted); }
+  .CheckItem:has(.TriCheck[data-state="fail"]) label { color: var(--c-danger-text); font-weight: 600; }
+
+  .PhotoSlot { margin-bottom: 14px; padding: 18px; border: 1px solid var(--c-border); border-radius: var(--r-md); background: var(--c-panel); }
+  .PhotoSlotLabel { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; font-weight: 650; }
+  .PhotoSlotDesc { margin-bottom: 12px; color: var(--c-muted); font-size: var(--fs-sm); }
+  .PhotoSlot label:has(input[type="checkbox"]) { display: flex; align-items: center; gap: 10px; min-height: 40px; color: var(--c-muted); font-size: var(--fs-sm); cursor: pointer; }
+  .RequiredTag { padding: 2px 8px; border-radius: 5px; background: var(--c-warning-soft); color: var(--c-warning-text); font-size: 12px; font-weight: 600; }
+  .ImageDownload { position: absolute; left: 4px; bottom: 4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(14, 24, 48, 0.72); color: #fff; }
+  .ImageDownload:hover { background: var(--c-success); }
+}
